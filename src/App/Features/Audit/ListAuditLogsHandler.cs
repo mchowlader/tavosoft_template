@@ -99,17 +99,25 @@ public sealed class ListAuditLogsHandler(AppDbContext dbContext)
         PagedResult<AuditLogItemDto> page = await query
             .OrderByDescending(x => x.OccurredAtUtc)
             .ThenByDescending(x => x.Id)
-            .Select(x => new AuditLogItemDto(
-                x.Id,
-                x.OccurredAtUtc,
-                x.ActorUserId,
-                x.ActorType,
-                x.Action,
-                x.EntityType,
-                x.EntityId,
-                x.ClientIp != null ? x.ClientIp.ToString() : null,
-                x.RequestId,
-                x.Summary))
+            .GroupJoin(
+                dbContext.Users.AsNoTracking(),
+                log => log.ActorUserId,
+                user => (Guid?)user.Id,
+                (log, users) => new { log, users })
+            .SelectMany(
+                x => x.users.DefaultIfEmpty(),
+                (x, actor) => new AuditLogItemDto(
+                    x.log.Id,
+                    x.log.OccurredAtUtc,
+                    x.log.ActorUserId,
+                    x.log.ActorType,
+                    x.log.Action,
+                    x.log.EntityType,
+                    x.log.EntityId,
+                    x.log.ClientIp != null ? x.log.ClientIp.ToString() : null,
+                    x.log.RequestId,
+                    x.log.Summary,
+                    actor != null ? actor.Email : null))
             .ToPagedResultAsync(request.ToPagedRequest(), cancellationToken);
 
         return Result.Ok(page);

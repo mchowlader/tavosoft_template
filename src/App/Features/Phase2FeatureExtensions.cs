@@ -23,6 +23,8 @@ public static class Phase2FeatureExtensions
 
         // Staff
         services.AddScoped<InviteStaffHandler>();
+        services.AddScoped<ResendStaffInviteHandler>();
+        services.AddScoped<UpdateStaffHandler>();
         services.AddScoped<AcceptStaffInviteHandler>();
         services.AddScoped<ListStaffHandler>();
         services.AddScoped<ToggleStaffStatusHandler>();

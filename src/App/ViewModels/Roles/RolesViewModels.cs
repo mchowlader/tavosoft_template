@@ -28,6 +28,7 @@ public sealed class RoleEditViewModel
     public RoleDetailDto? Role { get; init; }
     public IReadOnlyList<PermissionGroupDto> PermissionGroups { get; init; } = [];
     public RoleFormInput Input { get; init; } = new();
+    public bool IsReadOnly { get; init; }
 }
 
 public sealed class RoleFormInput
@@ -41,3 +42,8 @@ public sealed class RoleFormInput
 
     public List<string> PermissionCodes { get; set; } = [];
 }
+
+public sealed record PermissionMatrixViewModel(
+    IReadOnlyList<PermissionGroupDto> PermissionGroups,
+    IReadOnlyList<string> SelectedCodes,
+    bool IsReadOnly);

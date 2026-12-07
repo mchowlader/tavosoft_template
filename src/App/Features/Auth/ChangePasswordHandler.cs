@@ -51,10 +51,12 @@ public sealed class ChangePasswordHandler(
         if (!string.IsNullOrWhiteSpace(user.Email))
         {
             await emailSender.SendAsync(
-                new EmailMessage(
-                    user.Email,
-                    "Security Alert: Password Changed",
-                    "Your account password was recently changed. If this was not you, contact support immediately."),
+                EmailTemplateBuilder.BuildNotificationEmail(
+                    toEmail: user.Email,
+                    subject: "Security Alert: Password Changed",
+                    greeting: $"Hello {user.FullName},",
+                    bodyLine: "Your TavoSoft account password was changed and other active sessions were signed out.",
+                    securityFooter: "If you did not make this change, reset your password or contact your administrator immediately."),
                 cancellationToken);
         }
 

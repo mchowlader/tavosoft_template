@@ -6,108 +6,146 @@
     int endPage = Math.Min(Model.TotalPages, startPage + 4);
     startPage = Math.Max(1, endPage - 4);
     bool useHtmx = !string.IsNullOrWhiteSpace(Model.HtmxTarget);
+    int[] pageSizeOptions = [10, 20, 50, 100];
 
-    <nav aria-label="Pagination" class="mt-5 flex flex-col gap-3 border-t border-[var(--ts-border)] pt-4 sm:flex-row sm:items-center sm:justify-between">
-        @if (Model.IsOutOfRange)
-        {
-            <p class="ts-num text-sm text-[var(--ts-text-muted)]">
-                Page <span class="font-semibold text-[var(--ts-text)]">@Model.Page</span> of <span class="font-semibold text-[var(--ts-text)]">@Model.TotalPages</span>
-                (<span class="font-semibold text-[var(--ts-text)]">@Model.TotalCount</span> total)
-            </p>
-        }
-        else
-        {
-            <p class="ts-num text-sm text-[var(--ts-text-muted)]">
-                Showing <span class="font-semibold text-[var(--ts-text)]">@Model.StartItem</span>&ndash;<span class="font-semibold text-[var(--ts-text)]">@Model.EndItem</span>
-                of <span class="font-semibold text-[var(--ts-text)]">@Model.TotalCount</span>
-            </p>
-        }
+    <nav aria-label="Pagination" class="mt-5 flex flex-col gap-3 border-t border-[var(--ts-border)] pt-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+            @if (Model.IsOutOfRange)
+            {
+                <p class="ts-num text-sm text-[var(--ts-text-muted)]">
+                    Page <span class="font-semibold text-[var(--ts-text)]">@Model.Page</span> of <span class="font-semibold text-[var(--ts-text)]">@Model.TotalPages</span>
+                    (<span class="font-semibold text-[var(--ts-text)]">@Model.TotalCount</span> total)
+                </p>
+            }
+            else
+            {
+                <p class="ts-num text-sm text-[var(--ts-text-muted)]">
+                    Showing <span class="font-semibold text-[var(--ts-text)]">@Model.StartItem</span>&ndash;<span class="font-semibold text-[var(--ts-text)]">@Model.EndItem</span>
+                    of <span class="font-semibold text-[var(--ts-text)]">@Model.TotalCount</span>
+                    (Page <span class="font-semibold text-[var(--ts-text)]">@Model.Page</span> of <span class="font-semibold text-[var(--ts-text)]">@Model.TotalPages</span>)
+                </p>
+            }
 
-        @if (Model.TotalPages > 1 || Model.IsOutOfRange)
-        {
-            <div class="flex flex-wrap items-center gap-1.5">
-                @if (Model.IsOutOfRange)
+            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Items per page">
+                <span class="text-xs font-medium text-[var(--ts-text-muted)]">Per page</span>
+                @foreach (int size in pageSizeOptions)
                 {
-                    string firstUrl = Model.BuildPageUrl(1);
-                    if (useHtmx)
+                    bool isSelectedSize = Model.SafePageSize == size;
+                    if (isSelectedSize)
                     {
-                        <a href="@firstUrl"
-                           hx-get="@firstUrl"
-                           hx-target="@Model.HtmxTarget"
-                           hx-push-url="true"
-                           class="ts-btn-primary px-3">
-                            Back to Page 1
-                        </a>
+                        <span aria-current="true" class="ts-btn-primary ts-num px-2.5 text-xs">@size</span>
                     }
                     else
                     {
-                        <a href="@firstUrl" class="ts-btn-primary px-3">Back to Page 1</a>
-                    }
-                }
-                @if (Model.HasPrevious)
-                {
-                    string prevUrl = Model.BuildPageUrl(Model.Page - 1);
-                    if (useHtmx)
-                    {
-                        <a href="@prevUrl"
-                           hx-get="@prevUrl"
-                           hx-target="@Model.HtmxTarget"
-                           hx-push-url="true"
-                           class="ts-btn-secondary px-3">
-                            Previous
-                        </a>
-                    }
-                    else
-                    {
-                        <a href="@prevUrl" class="ts-btn-secondary px-3">Previous</a>
-                    }
-                }
-
-                @for (int p = startPage; p <= endPage; p++)
-                {
-                    bool isCurrent = p == Model.Page;
-                    string pageUrl = Model.BuildPageUrl(p);
-                    string cls = isCurrent
-                        ? "ts-btn-primary px-3"
-                        : "ts-btn-secondary px-3";
-
-                    if (isCurrent)
-                    {
-                        <span aria-current="page" class="@cls">@p</span>
-                    }
-                    else if (useHtmx)
-                    {
-                        <a href="@pageUrl"
-                           hx-get="@pageUrl"
-                           hx-target="@Model.HtmxTarget"
-                           hx-push-url="true"
-                           class="@cls">@p</a>
-                    }
-                    else
-                    {
-                        <a href="@pageUrl" class="@cls">@p</a>
-                    }
-                }
-
-                @if (Model.HasNext)
-                {
-                    string nextUrl = Model.BuildPageUrl(Model.Page + 1);
-                    if (useHtmx)
-                    {
-                        <a href="@nextUrl"
-                           hx-get="@nextUrl"
-                           hx-target="@Model.HtmxTarget"
-                           hx-push-url="true"
-                           class="ts-btn-secondary px-3">
-                            Next
-                        </a>
-                    }
-                    else
-                    {
-                        <a href="@nextUrl" class="ts-btn-secondary px-3">Next</a>
+                        string sizeUrl = Model.BuildPageSizeUrl(size);
+                        if (useHtmx)
+                        {
+                            <a href="@sizeUrl"
+                               hx-get="@sizeUrl"
+                               hx-target="@Model.HtmxTarget"
+                               hx-push-url="true"
+                               class="ts-btn-secondary ts-num px-2.5 text-xs">@size</a>
+                        }
+                        else
+                        {
+                            <a href="@sizeUrl" class="ts-btn-secondary ts-num px-2.5 text-xs">@size</a>
+                        }
                     }
                 }
             </div>
-        }
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+            @if (Model.IsOutOfRange)
+            {
+                string firstUrl = Model.BuildPageUrl(1);
+                if (useHtmx)
+                {
+                    <a href="@firstUrl"
+                       hx-get="@firstUrl"
+                       hx-target="@Model.HtmxTarget"
+                       hx-push-url="true"
+                       class="ts-btn-primary px-3">
+                        Back to Page 1
+                    </a>
+                }
+                else
+                {
+                    <a href="@firstUrl" class="ts-btn-primary px-3">Back to Page 1</a>
+                }
+            }
+
+            @if (Model.HasPrevious)
+            {
+                string prevUrl = Model.BuildPageUrl(Model.Page - 1);
+                if (useHtmx)
+                {
+                    <a href="@prevUrl"
+                       hx-get="@prevUrl"
+                       hx-target="@Model.HtmxTarget"
+                       hx-push-url="true"
+                       class="ts-btn-secondary px-3">
+                        Previous
+                    </a>
+                }
+                else
+                {
+                    <a href="@prevUrl" class="ts-btn-secondary px-3">Previous</a>
+                }
+            }
+            else
+            {
+                <span aria-disabled="true" class="ts-btn-secondary px-3 opacity-50 cursor-not-allowed">Previous</span>
+            }
+
+            @for (int p = startPage; p <= endPage; p++)
+            {
+                bool isCurrent = p == Model.Page;
+                string pageUrl = Model.BuildPageUrl(p);
+                string cls = isCurrent
+                    ? "ts-btn-primary ts-num px-3"
+                    : "ts-btn-secondary ts-num px-3";
+
+                if (isCurrent)
+                {
+                    <span aria-current="page" class="@cls">@p</span>
+                }
+                else if (useHtmx)
+                {
+                    <a href="@pageUrl"
+                       hx-get="@pageUrl"
+                       hx-target="@Model.HtmxTarget"
+                       hx-push-url="true"
+                       class="@cls">@p</a>
+                }
+                else
+                {
+                    <a href="@pageUrl" class="@cls">@p</a>
+                }
+            }
+
+            @if (Model.HasNext)
+            {
+                string nextUrl = Model.BuildPageUrl(Model.Page + 1);
+                if (useHtmx)
+                {
+                    <a href="@nextUrl"
+                       hx-get="@nextUrl"
+                       hx-target="@Model.HtmxTarget"
+                       hx-push-url="true"
+                       class="ts-btn-secondary px-3">
+                        Next
+                    </a>
+                }
+                else
+                {
+                    <a href="@nextUrl" class="ts-btn-secondary px-3">Next</a>
+                }
+            }
+            else
+            {
+                <span aria-disabled="true" class="ts-btn-secondary px-3 opacity-50 cursor-not-allowed">Next</span>
+            }
+        </div>
     </nav>
 }

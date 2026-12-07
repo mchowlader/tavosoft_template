@@ -19,10 +19,10 @@
         @DhakaTime.FormatDisplay(Model.Item.CreatedAtUtc)
     </td>
     <td class="px-4 py-3 text-right">
-        <div class="inline-flex items-center gap-2">
+        <div class="inline-flex items-center gap-1.5">
             @if (Model.CanEdit)
             {
-                <partial name="_Button" model="@ButtonModel.Edit($"/admin/categories/{Model.Item.Id}/edit", useModal: true)" />
+                <partial name="_Button" model="@ButtonModel.EditIcon($"/admin/categories/{Model.Item.Id}/edit", useModal: true)" />
             }
             @if (Model.CanDelete)
             {
@@ -33,7 +33,7 @@
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="Id" value="@Model.Item.Id" />
                     <input type="hidden" name="RowVersion" value="@Model.Item.RowVersion" />
-                    <partial name="_Button" model="@ButtonModel.Delete()" />
+                    <partial name="_Button" model="@ButtonModel.DeleteIcon()" />
                 </form>
             }
         </div>

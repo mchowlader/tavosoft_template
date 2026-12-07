@@ -1,0 +1,192 @@
+@model TavoSoft.App.ViewModels.Roles.PermissionMatrixViewModel
+@using System.Globalization
+@using TavoSoft.Contracts.Features.Roles
+@{
+    string[] standardActions = ["view", "create", "edit", "delete"];
+    HashSet<string> selectedSet = new(Model.SelectedCodes ?? [], StringComparer.Ordinal);
+    int totalPermissions = Model.PermissionGroups.Sum(g => g.Permissions.Count);
+    int selectedCount = Model.PermissionGroups.SelectMany(g => g.Permissions).Count(p => selectedSet.Contains(p.Code));
+
+    string FormatLabel(string raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            return string.Empty;
+        }
+
+        string normalized = raw.Replace('_', ' ').Replace('-', ' ').Replace('.', ' ');
+        return CultureInfo.InvariantCulture.TextInfo.ToTitleCase(normalized.ToLowerInvariant());
+    }
+}
+
+<div class="ts-card" data-perm-matrix="true">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+            <h2 class="text-base font-semibold text-[var(--ts-text)]">Permission Matrix</h2>
+            <span class="ts-badge-neutral ts-num" data-perm-count="true">@selectedCount / @totalPermissions selected</span>
+        </div>
+
+        @if (!Model.IsReadOnly)
+        {
+            <label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-md border border-[var(--ts-border)] bg-[var(--ts-surface-muted)] px-3 text-xs font-medium text-[var(--ts-text)] transition-colors hover:bg-[var(--ts-border)]">
+                <input type="checkbox"
+                       data-perm-select-all="true"
+                       class="ts-checkbox" />
+                <span>Select All</span>
+            </label>
+        }
+    </div>
+
+    <div class="overflow-hidden rounded-lg border border-[var(--ts-border)] bg-[var(--ts-surface)]">
+        <div class="hidden md:grid md:grid-cols-[11rem_4rem_4.5rem_4.5rem_4.5rem_4.5rem_1fr] items-center border-b border-[var(--ts-border)] bg-[var(--ts-surface-muted)] px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--ts-text-muted)]">
+            <div>Feature</div>
+            <div class="text-center">All</div>
+            <div class="text-center">View</div>
+            <div class="text-center">Create</div>
+            <div class="text-center">Edit</div>
+            <div class="text-center">Delete</div>
+            <div class="pl-2">Other Actions</div>
+        </div>
+
+        <div class="divide-y divide-[var(--ts-border)]">
+            @foreach (PermissionGroupDto group in Model.PermissionGroups)
+            {
+                string featureLabel = FormatLabel(group.Feature);
+                Dictionary<string, PermissionDescriptorEntry> byAction = new(StringComparer.OrdinalIgnoreCase);
+                List<PermissionItemDto> extraPermissions = [];
+
+                foreach (PermissionItemDto perm in group.Permissions)
+                {
+                    string actionKey = perm.Action.ToLowerInvariant();
+                    if (standardActions.Contains(actionKey, StringComparer.Ordinal) && !byAction.ContainsKey(actionKey))
+                    {
+                        byAction[actionKey] = new PermissionDescriptorEntry(perm);
+                    }
+                    else
+                    {
+                        extraPermissions.Add(perm);
+                    }
+                }
+
+                <div class="p-3 transition-colors hover:bg-[var(--ts-canvas)] md:grid md:grid-cols-[11rem_4rem_4.5rem_4.5rem_4.5rem_4.5rem_1fr] md:items-center md:px-3 md:py-1.5">
+                    <div class="mb-2 flex items-center justify-between gap-2 md:contents">
+                        <div class="text-sm font-semibold text-[var(--ts-text)]">@featureLabel</div>
+                        <div class="md:flex md:justify-center">
+                            @if (Model.IsReadOnly)
+                            {
+                                <span class="hidden text-xs text-[var(--ts-border-strong)] md:inline" aria-hidden="true">&mdash;</span>
+                            }
+                            else
+                            {
+                                <label class="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium text-[var(--ts-text-muted)] md:px-0">
+                                    <input type="checkbox"
+                                           data-perm-row-all="@group.Feature"
+                                           aria-label="Select all @featureLabel permissions"
+                                           class="ts-checkbox" />
+                                    <span class="md:hidden">All</span>
+                                </label>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5 md:contents">
+                        @foreach (string action in standardActions)
+                        {
+                            if (byAction.TryGetValue(action, out PermissionDescriptorEntry? entry))
+                            {
+                                PermissionItemDto perm = entry.Item;
+                                string actionLabel = FormatLabel(action);
+                                bool isChecked = selectedSet.Contains(perm.Code);
+
+                                <div class="md:flex md:justify-center">
+                                    @if (Model.IsReadOnly)
+                                    {
+                                        <span class="inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-2 text-xs font-medium @(isChecked ? "text-[var(--ts-accent)]" : "text-[var(--ts-border-strong)]")" title="@perm.Description">
+                                            @if (isChecked)
+                                            {
+                                                <span class="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[var(--ts-accent-soft)] text-[var(--ts-accent)]">
+                                                    <partial name="_Icon" model="@("save")" />
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span aria-hidden="true">&mdash;</span>
+                                            }
+                                            <span class="md:hidden @(isChecked ? "text-[var(--ts-text)]" : "text-[var(--ts-text-muted)]")">@actionLabel</span>
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <label class="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-2 rounded-md border border-[var(--ts-border)] px-2.5 text-xs font-medium text-[var(--ts-text)] hover:bg-[var(--ts-surface-muted)] md:border-0 md:px-0"
+                                               title="@perm.Description">
+                                            <input type="checkbox"
+                                                   name="Input.PermissionCodes"
+                                                   value="@perm.Code"
+                                                   checked="@isChecked"
+                                                   data-perm-feature="@group.Feature"
+                                                   aria-label="@featureLabel @actionLabel"
+                                                   class="ts-checkbox" />
+                                            <span class="md:hidden">@actionLabel</span>
+                                        </label>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="hidden text-center text-xs text-[var(--ts-border-strong)] md:block" aria-hidden="true">&mdash;</div>
+                            }
+                        }
+
+                        @if (extraPermissions.Count > 0)
+                        {
+                            <div class="flex flex-wrap items-center gap-1.5 md:pl-2">
+                                @foreach (PermissionItemDto perm in extraPermissions)
+                                {
+                                    string extraLabel = FormatLabel(perm.Action);
+                                    bool isChecked = selectedSet.Contains(perm.Code);
+
+                                    if (Model.IsReadOnly)
+                                    {
+                                        <span class="inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-2.5 text-xs font-medium @(isChecked ? "bg-[var(--ts-accent-soft)] text-[var(--ts-accent)]" : "border border-[var(--ts-border)] text-[var(--ts-text-muted)]")" title="@perm.Description">
+                                            @if (isChecked)
+                                            {
+                                                <partial name="_Icon" model="@("save")" />
+                                            }
+                                            else
+                                            {
+                                                <span aria-hidden="true">&mdash;</span>
+                                            }
+                                            <span>@extraLabel</span>
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-md border border-[var(--ts-border)] px-2.5 text-xs font-medium text-[var(--ts-text)] hover:bg-[var(--ts-surface-muted)]"
+                                               title="@perm.Description">
+                                            <input type="checkbox"
+                                                   name="Input.PermissionCodes"
+                                                   value="@perm.Code"
+                                                   checked="@isChecked"
+                                                   data-perm-feature="@group.Feature"
+                                                   aria-label="@featureLabel @extraLabel"
+                                                   class="ts-checkbox" />
+                                            <span>@extraLabel</span>
+                                        </label>
+                                    }
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="hidden pl-2 text-xs text-[var(--ts-border-strong)] md:block" aria-hidden="true">&mdash;</div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@functions {
+    private sealed record PermissionDescriptorEntry(PermissionItemDto Item);
+}

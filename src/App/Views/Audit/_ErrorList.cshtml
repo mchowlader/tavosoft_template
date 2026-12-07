@@ -33,15 +33,9 @@ else
                 <p class="truncate font-mono text-sm font-semibold text-[var(--ts-text)]">@err.RequestPath</p>
                 <p class="line-clamp-2 text-sm text-red-700">@err.ExceptionType: @err.Message</p>
                 <p class="truncate font-mono text-xs text-[var(--ts-text-muted)]">Req: @err.RequestId</p>
-                <partial name="_Button" model="@(new ButtonModel(
-                    Label: "Inspect Details",
-                    Variant: ButtonVariant.Secondary,
-                    Size: ButtonSize.Compact,
-                    Href: $"/admin/logs/{err.Id}",
-                    Icon: "search",
-                    HtmxGet: $"/admin/logs/{err.Id}",
-                    HtmxTarget: "#app-modal-body",
-                    CssClass: "w-full"))" />
+                <div class="flex justify-end">
+                    <partial name="_Button" model="@ButtonModel.ViewIcon($"/admin/logs/{err.Id}", useModal: true, label: "Inspect Details")" />
+                </div>
             </article>
         }
     </div>
@@ -76,14 +70,7 @@ else
                             </td>
                             <td class="px-4 py-3 font-mono text-xs text-[var(--ts-text-muted)]">@err.RequestId</td>
                             <td class="px-4 py-3 text-right">
-                                <partial name="_Button" model="@(new ButtonModel(
-                                    Label: "Inspect",
-                                    Variant: ButtonVariant.Secondary,
-                                    Size: ButtonSize.Compact,
-                                    Href: $"/admin/logs/{err.Id}",
-                                    Icon: "search",
-                                    HtmxGet: $"/admin/logs/{err.Id}",
-                                    HtmxTarget: "#app-modal-body"))" />
+                                <partial name="_Button" model="@ButtonModel.ViewIcon($"/admin/logs/{err.Id}", useModal: true, label: "Inspect Details")" />
                             </td>
                         </tr>
                     }

@@ -27,16 +27,18 @@
     @Html.AntiForgeryToken()
     <partial name="_ValidationSummary" model="@("ModelOnly")" />
 
-    <div>
-        <label asp-for="Input.FullName" class="ts-label">Full Name</label>
-        <input asp-for="Input.FullName" class="ts-input" autocomplete="name" required minlength="2" maxlength="150" placeholder="Staff full name" />
-        <span asp-validation-for="Input.FullName" class="ts-field-error"></span>
-    </div>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+            <label asp-for="Input.FullName" class="ts-label">Full Name</label>
+            <input asp-for="Input.FullName" class="ts-input" autocomplete="name" required minlength="2" maxlength="150" placeholder="Staff full name" />
+            <span asp-validation-for="Input.FullName" class="ts-field-error"></span>
+        </div>
 
-    <div>
-        <label asp-for="Input.Email" class="ts-label">Email Address</label>
-        <input asp-for="Input.Email" type="email" class="ts-input" autocomplete="email" required maxlength="256" placeholder="staff@company.com" />
-        <span asp-validation-for="Input.Email" class="ts-field-error"></span>
+        <div>
+            <label asp-for="Input.Email" class="ts-label">Email Address</label>
+            <input asp-for="Input.Email" type="email" class="ts-input" autocomplete="email" required maxlength="256" placeholder="staff@company.com" />
+            <span asp-validation-for="Input.Email" class="ts-field-error"></span>
+        </div>
     </div>
 
     <div>

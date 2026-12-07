@@ -104,10 +104,12 @@ public sealed class ResetPasswordHandler(
         if (!string.IsNullOrWhiteSpace(target.Email))
         {
             await emailSender.SendAsync(
-                new EmailMessage(
-                    target.Email,
-                    "Security Alert: Password Reset Completed",
-                    "Your password was reset successfully. Please sign in with your new password."),
+                EmailTemplateBuilder.BuildNotificationEmail(
+                    toEmail: target.Email,
+                    subject: "Security Alert: Password Reset Completed",
+                    greeting: "Hello,",
+                    bodyLine: "Your TavoSoft password has been reset successfully and all previous sessions have been signed out. You can now sign in with your new password.",
+                    securityFooter: "If you did not authorize this reset, contact your administrator immediately."),
                 cancellationToken);
         }
 

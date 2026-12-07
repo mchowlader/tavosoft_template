@@ -4,7 +4,7 @@
     Layout = "_AdminLayout";
 }
 
-<partial name="_PageHeader" model="@(new PageHeaderModel("Application Error Logs"))" />
+<partial name="_PageHeader" model="@(new PageHeaderModel("Application Error Logs", BackHref: "/admin", BackLabel: "Dashboard"))" />
 
 <form method="get"
       action="/admin/logs"

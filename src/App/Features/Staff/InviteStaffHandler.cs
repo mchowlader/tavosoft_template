@@ -21,6 +21,7 @@ public sealed class InviteStaffHandler(
     UserManager<AppUser> userManager,
     TransactionRunner transactionRunner,
     IEmailSender emailSender,
+    IPublicUrlBuilder publicUrlBuilder,
     IRequestContext requestContext,
     IAuditWriter auditWriter,
     IClock clock)
@@ -159,11 +160,17 @@ public sealed class InviteStaffHandler(
             return txResult;
         }
 
+        string acceptLink = publicUrlBuilder.Build($"/staff/accept-invite?token={Uri.EscapeDataString(rawToken)}");
         await emailSender.SendAsync(
-            new EmailMessage(
-                email,
-                "TavoSoft Staff Invitation",
-                $"Hello {staffUser.FullName}, accept your staff invite within 24 hours using token: {rawToken}"),
+            EmailTemplateBuilder.BuildActionEmail(
+                toEmail: email,
+                subject: "TavoSoft Staff Invitation",
+                greeting: $"Hello {staffUser.FullName},",
+                introLine: "You have been invited to join TavoSoft as a staff member. Click the button below to set your password and activate your account.",
+                actionLabel: "Accept Invitation & Set Password",
+                actionUrl: acceptLink,
+                expiryNote: "This invitation link expires in 24 hours and can only be used once.",
+                manualToken: rawToken),
             cancellationToken);
 
         await auditWriter.WriteAsync(

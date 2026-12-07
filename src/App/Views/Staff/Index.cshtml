@@ -6,6 +6,8 @@
 
 <partial name="_PageHeader" model="@(new PageHeaderModel(
     Title: "Staff Management",
+    BackHref: "/admin",
+    BackLabel: "Dashboard",
     ActionLabel: Model.CanCreate ? "Invite Staff" : null,
     ActionHref: Model.CanCreate ? "/admin/staff/invite" : null,
     ActionUseModal: true))" />

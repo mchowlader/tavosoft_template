@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.ResponseCompression;
 using TavoSoft.App.Common.Errors;
 using TavoSoft.App.Common.Health;
 using TavoSoft.App.Common.Logging;
+using TavoSoft.App.Common.Notifications;
 using TavoSoft.App.Common.Options;
 using TavoSoft.App.Common.Request;
 using TavoSoft.App.Common.Security;
@@ -33,6 +34,8 @@ public static class PlatformExtensions
             .Bind(configuration.GetSection(Options.DataProtectionOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
+
+        services.AddAppEmail(configuration, environment);
 
         services.AddOptions<ProxyOptions>()
             .Bind(configuration.GetSection(ProxyOptions.SectionName))
@@ -113,6 +116,40 @@ public static class PlatformExtensions
         });
 
         return services;
+    }
+
+    private static void AddAppEmail(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        IHostEnvironment environment)
+    {
+        services.AddOptions<EmailOptions>()
+            .Bind(configuration.GetSection(EmailOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddScoped<IPublicUrlBuilder, PublicUrlBuilder>();
+
+        EmailOptions email = configuration.GetSection(EmailOptions.SectionName).Get<EmailOptions>() ?? new EmailOptions();
+        if (!email.IsSmtpConfigured)
+        {
+            services.AddScoped<IEmailSender, ConsoleEmailSender>();
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(email.FromAddress))
+        {
+            throw new InvalidOperationException("Email:FromAddress is required when Email:Host is configured.");
+        }
+
+        if (string.IsNullOrWhiteSpace(email.PublicBaseUrl)
+            && !environment.IsDevelopment()
+            && !environment.IsEnvironment("Testing"))
+        {
+            throw new InvalidOperationException("Email:PublicBaseUrl is required outside Development when Email:Host is configured.");
+        }
+
+        services.AddScoped<IEmailSender, SmtpEmailSender>();
     }
 
     public static WebApplication UseAppPlatform(this WebApplication app)

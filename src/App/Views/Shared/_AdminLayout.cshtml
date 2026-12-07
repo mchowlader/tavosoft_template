@@ -3,6 +3,7 @@
     string csrfToken = Antiforgery.GetAndStoreTokens(Context).RequestToken ?? string.Empty;
     string pageTitle = ViewData["Title"] as string ?? "Admin Console";
     string userEmail = User.FindFirstValue(ClaimTypes.Email) ?? User.Identity?.Name ?? "Staff";
+    bool sidebarCollapsed = string.Equals(Context.Request.Cookies["ts_sidebar"], "collapsed", StringComparison.Ordinal);
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -19,14 +20,14 @@
     <script src="~/js/htmx.min.js" asp-append-version="true" defer></script>
     <script src="~/js/app.js" asp-append-version="true" defer></script>
 </head>
-<body class="min-h-dvh bg-[var(--ts-canvas)] text-[var(--ts-text)] antialiased">
+<body class="min-h-dvh bg-[var(--ts-canvas)] text-[var(--ts-text)] antialiased" data-sidebar="@(sidebarCollapsed ? "collapsed" : "expanded")">
     <div class="flex min-h-dvh">
         <!-- Desktop Fixed Sidebar (Light Neutral Shell) -->
-        <aside class="hidden w-64 shrink-0 flex-col border-r border-[var(--ts-sidebar-border)] bg-[var(--ts-sidebar-bg)] text-[var(--ts-text)] lg:flex">
-            <div class="flex h-14 items-center gap-2.5 border-b border-[var(--ts-sidebar-border)] px-4">
-                <a href="/admin" class="flex min-h-[44px] items-center gap-2.5 text-sm font-semibold tracking-tight text-[var(--ts-text)]">
+        <aside class="ts-sidebar hidden w-64 shrink-0 flex-col border-r border-[var(--ts-sidebar-border)] bg-[var(--ts-sidebar-bg)] text-[var(--ts-text)] lg:flex">
+            <div class="ts-sidebar-brand-row flex h-14 items-center gap-2.5 border-b border-[var(--ts-sidebar-border)] px-4">
+                <a href="/admin" title="TavoSoft" class="ts-sidebar-brand flex min-h-[44px] items-center gap-2.5 text-sm font-semibold tracking-tight text-[var(--ts-text)]">
                     <span class="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--ts-primary)] text-xs font-bold text-[var(--ts-primary-fg)]">T</span>
-                    <span>TavoSoft</span>
+                    <span class="ts-nav-label">TavoSoft</span>
                 </a>
             </div>
 
@@ -35,12 +36,12 @@
             </div>
 
             <div class="border-t border-[var(--ts-sidebar-border)] p-3">
-                <a href="/account" class="mb-2 flex min-h-[44px] items-center truncate rounded-md px-2.5 py-2 text-xs font-medium text-[var(--ts-sidebar-text)] transition-colors hover:bg-[var(--ts-sidebar-hover-bg)] hover:text-[var(--ts-text)]">
+                <a href="/account" class="ts-sidebar-account mb-2 flex min-h-[44px] items-center truncate rounded-md px-2.5 py-2 text-xs font-medium text-[var(--ts-sidebar-text)] transition-colors hover:bg-[var(--ts-sidebar-hover-bg)] hover:text-[var(--ts-text)]">
                     <span class="truncate">@userEmail</span>
                 </a>
                 <form method="post" action="/logout">
                     @Html.AntiForgeryToken()
-                    <button type="submit" class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-[var(--ts-border-strong)] bg-[var(--ts-surface)] px-3 py-2 text-sm font-medium text-[var(--ts-text)] transition-colors hover:bg-[var(--ts-sidebar-hover-bg)]">
+                    <button type="submit" title="Sign Out" aria-label="Sign Out" class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-[var(--ts-border-strong)] bg-[var(--ts-surface)] px-3 py-2 text-sm font-medium text-[var(--ts-text)] transition-colors hover:bg-[var(--ts-sidebar-hover-bg)]">
                         <partial name="_Icon" model="@("logout")" />
                         <span>Sign Out</span>
                     </button>
@@ -74,7 +75,7 @@
                 </a>
                 <form method="post" action="/logout">
                     @Html.AntiForgeryToken()
-                    <button type="submit" class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-[var(--ts-border-strong)] bg-[var(--ts-surface)] px-3 py-2 text-sm font-medium text-[var(--ts-text)] transition-colors hover:bg-[var(--ts-sidebar-hover-bg)]">
+                    <button type="submit" title="Sign Out" aria-label="Sign Out" class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-[var(--ts-border-strong)] bg-[var(--ts-surface)] px-3 py-2 text-sm font-medium text-[var(--ts-text)] transition-colors hover:bg-[var(--ts-sidebar-hover-bg)]">
                         <partial name="_Icon" model="@("logout")" />
                         <span>Sign Out</span>
                     </button>
@@ -102,8 +103,18 @@
             </header>
 
             <!-- Desktop Top Subbar -->
-            <header class="hidden h-14 items-center justify-between border-b border-[var(--ts-border)] bg-[var(--ts-surface)] px-6 lg:flex">
-                <span class="text-sm font-semibold text-[var(--ts-text)]">@pageTitle</span>
+            <header class="hidden h-14 items-center justify-between border-b border-[var(--ts-border)] bg-[var(--ts-surface)] px-4 lg:flex">
+                <div class="flex items-center gap-2">
+                    <button type="button"
+                            data-sidebar-toggle="true"
+                            aria-expanded="@(sidebarCollapsed ? "false" : "true")"
+                            aria-label="Toggle sidebar"
+                            title="Toggle sidebar"
+                            class="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-[var(--ts-text)] transition-colors hover:bg-[var(--ts-surface-muted)]">
+                        <partial name="_Icon" model="@("menu")" />
+                    </button>
+                    <span class="text-sm font-semibold text-[var(--ts-text)]">@pageTitle</span>
+                </div>
                 <div class="flex items-center gap-3 text-sm">
                     <a href="/" class="text-[var(--ts-text-muted)] transition-colors hover:text-[var(--ts-text)]">Home</a>
                     <span class="text-[var(--ts-border-strong)]" aria-hidden="true">/</span>
@@ -121,7 +132,7 @@
     </div>
 
     <!-- Mobile Fixed Bottom Navigation Bar -->
-    <nav aria-label="Mobile admin navigation" class="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--ts-border)] bg-[var(--ts-surface)] text-[var(--ts-text-muted)] pb-safe lg:hidden">
+    <nav aria-label="Mobile admin navigation" class="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--ts-nav-border)] bg-[var(--ts-nav-bg)] pb-safe lg:hidden">
         @await Component.InvokeAsync("AdminSidebar", new { variant = "bottom" })
     </nav>
 

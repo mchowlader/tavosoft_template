@@ -1,0 +1,57 @@
+@model TavoSoft.App.ViewModels.Staff.StaffEditViewModel
+@{
+    bool isHtmx = Context.Request.IsHtmxRequest();
+    Guid staffId = Model.Staff?.Id ?? Guid.Empty;
+    string actionUrl = $"/admin/staff/{staffId}/edit";
+}
+
+<div class="mb-4 flex items-center justify-between gap-3">
+    <h2 class="text-lg font-semibold text-[var(--ts-text)]">Edit Staff Member</h2>
+    @if (isHtmx)
+    {
+        <button type="button"
+                data-modal-close="true"
+                class="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-[var(--ts-text-muted)] transition-colors hover:bg-[var(--ts-surface-muted)] hover:text-[var(--ts-text)]"
+                aria-label="Close modal">
+            <partial name="_Icon" model="@("x")" />
+        </button>
+    }
+</div>
+
+<form method="post"
+      action="@actionUrl"
+      hx-post="@(isHtmx ? actionUrl : null)"
+      hx-target="@(isHtmx ? "#app-modal-body" : null)"
+      hx-swap="@(isHtmx ? "innerHTML" : null)"
+      class="space-y-4">
+    @Html.AntiForgeryToken()
+    <partial name="_ValidationSummary" model="@("ModelOnly")" />
+
+    @if (Model.Staff is not null)
+    {
+        <div>
+            <span class="ts-label">Email Address</span>
+            <div class="rounded-md border border-[var(--ts-border)] bg-[var(--ts-surface-muted)] px-3.5 py-2.5 text-base text-[var(--ts-text-muted)]">
+                @Model.Staff.Email
+            </div>
+        </div>
+    }
+
+    <div>
+        <label asp-for="Input.FullName" class="ts-label">Full Name</label>
+        <input asp-for="Input.FullName" class="ts-input" autocomplete="name" required minlength="2" maxlength="150" />
+        <span asp-validation-for="Input.FullName" class="ts-field-error"></span>
+    </div>
+
+    <div>
+        <label asp-for="Input.PhoneNumber" class="ts-label">Phone Number <span class="font-normal text-[var(--ts-text-muted)]">(optional)</span></label>
+        <input asp-for="Input.PhoneNumber" type="tel" class="ts-input" autocomplete="tel" maxlength="30" placeholder="+88017..." />
+        <span asp-validation-for="Input.PhoneNumber" class="ts-field-error"></span>
+    </div>
+
+    <partial name="_FormActions" model="@(new FormActionsModel(
+        SubmitLabel: "Save Changes",
+        SubmitIcon: "save",
+        CancelHref: isHtmx ? null : "/admin/staff",
+        IsModal: isHtmx))" />
+</form>

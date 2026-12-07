@@ -29,36 +29,8 @@
         </div>
     </div>
 
-    <div class="ts-card">
-        <h2 class="mb-4 text-base font-semibold text-[var(--ts-text)]">Permission Matrix</h2>
-
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-            @foreach (var group in Model.PermissionGroups)
-            {
-                <fieldset class="rounded-lg border border-[var(--ts-border)] p-4">
-                    <legend class="px-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--ts-text-muted)]">@group.Feature</legend>
-                    <div class="mt-2 space-y-2">
-                        @foreach (var perm in group.Permissions)
-                        {
-                            bool isChecked = Model.Input.PermissionCodes.Contains(perm.Code, StringComparer.Ordinal);
-                            <label class="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-md p-1.5 transition-colors hover:bg-[var(--ts-surface-muted)]">
-                                <input type="checkbox"
-                                       name="Input.PermissionCodes"
-                                       value="@perm.Code"
-                                       checked="@isChecked"
-                                       class="ts-checkbox mt-0.5" />
-                                <span class="min-w-0 flex-1">
-                                    <span class="block text-sm font-medium text-[var(--ts-text)]">@perm.Code</span>
-                                    <span class="block text-xs text-[var(--ts-text-muted)]">@perm.Description</span>
-                                </span>
-                            </label>
-                        }
-                    </div>
-                </fieldset>
-            }
-        </div>
-        <span asp-validation-for="Input.PermissionCodes" class="ts-field-error"></span>
-    </div>
+    <partial name="_PermissionMatrix" model="@(new TavoSoft.App.ViewModels.Roles.PermissionMatrixViewModel(Model.PermissionGroups, Model.Input.PermissionCodes, IsReadOnly: false))" />
+    <span asp-validation-for="Input.PermissionCodes" class="ts-field-error"></span>
 
     <partial name="_FormActions" model="@(new FormActionsModel(
         SubmitLabel: "Create Role",

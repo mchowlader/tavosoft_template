@@ -38,7 +38,8 @@ public sealed record ButtonModel(
     bool ShowLoadingIndicator = false,
     string? CssClass = null,
     string? AriaLabel = null,
-    IReadOnlyDictionary<string, string>? DataAttributes = null)
+    IReadOnlyDictionary<string, string>? DataAttributes = null,
+    string? Title = null)
 {
     public static ButtonModel Save(
         string label = "Save",
@@ -80,6 +81,49 @@ public sealed record ButtonModel(
             Icon: "edit",
             HtmxGet: useModal ? href : null,
             HtmxTarget: useModal ? "#app-modal-body" : null);
+
+    public static ButtonModel ViewIcon(
+        string href,
+        bool useModal = false,
+        string label = "View") =>
+        new(
+            Label: label,
+            Variant: ButtonVariant.Secondary,
+            Size: ButtonSize.Icon,
+            Href: href,
+            Icon: "eye",
+            HtmxGet: useModal ? href : null,
+            HtmxTarget: useModal ? "#app-modal-body" : null,
+            AriaLabel: label,
+            Title: label);
+
+    public static ButtonModel EditIcon(
+        string href,
+        bool useModal = false,
+        string label = "Edit") =>
+        new(
+            Label: label,
+            Variant: ButtonVariant.Secondary,
+            Size: ButtonSize.Icon,
+            Href: href,
+            Icon: "edit",
+            HtmxGet: useModal ? href : null,
+            HtmxTarget: useModal ? "#app-modal-body" : null,
+            AriaLabel: label,
+            Title: label);
+
+    public static ButtonModel DeleteIcon(
+        string? confirmMessage = null,
+        string label = "Delete") =>
+        new(
+            Label: label,
+            Variant: ButtonVariant.Danger,
+            Size: ButtonSize.Icon,
+            Type: "submit",
+            Icon: "trash",
+            ConfirmMessage: confirmMessage,
+            AriaLabel: label,
+            Title: label);
 
     public static ButtonModel Delete(
         string label = "Delete",
@@ -189,7 +233,11 @@ public sealed record PaginationModel(
     public int StartItem => TotalCount == 0 || IsOutOfRange ? 0 : ((Page - 1) * SafePageSize) + 1;
     public int EndItem => TotalCount == 0 || IsOutOfRange ? 0 : Math.Min(TotalCount, Page * SafePageSize);
 
-    public string BuildPageUrl(int targetPage)
+    public string BuildPageUrl(int targetPage) => BuildUrl(Math.Max(1, targetPage), SafePageSize);
+
+    public string BuildPageSizeUrl(int targetPageSize) => BuildUrl(1, Math.Clamp(targetPageSize, 1, 100));
+
+    private string BuildUrl(int targetPage, int targetPageSize)
     {
         QueryBuilder qb = new();
         if (QueryParams is not null)
@@ -204,7 +252,7 @@ public sealed record PaginationModel(
         }
 
         qb.Add("Page", targetPage.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        qb.Add("PageSize", SafePageSize.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        qb.Add("PageSize", targetPageSize.ToString(System.Globalization.CultureInfo.InvariantCulture));
         return $"{BaseUrl}{qb.ToQueryString()}";
     }
 }

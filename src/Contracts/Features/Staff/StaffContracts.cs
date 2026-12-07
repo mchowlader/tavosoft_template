@@ -48,6 +48,28 @@ public sealed class ToggleStaffStatusRequest
     public bool IsActive { get; init; }
 }
 
+public sealed class ResendStaffInviteRequest
+{
+    [Required(ErrorMessage = "Staff user id is required.")]
+    [NonEmptyGuid(ErrorMessage = "Staff user id is required.")]
+    public Guid StaffUserId { get; init; }
+}
+
+public sealed class UpdateStaffRequest
+{
+    [Required(ErrorMessage = "Staff user id is required.")]
+    [NonEmptyGuid(ErrorMessage = "Staff user id is required.")]
+    public Guid StaffUserId { get; init; }
+
+    [Required(ErrorMessage = "Full name is required.")]
+    [TrimmedStringLength(2, 150, ErrorMessage = "Full name must be between 2 and 150 characters.")]
+    public string FullName { get; init; } = string.Empty;
+
+    [Phone(ErrorMessage = "Enter a valid phone number.")]
+    [StringLength(30, ErrorMessage = "Phone number cannot exceed 30 characters.")]
+    public string? PhoneNumber { get; init; }
+}
+
 public sealed record StaffInviteResultDto(
     Guid UserId,
     string Email,
@@ -70,4 +92,5 @@ public sealed record StaffDetailDto(
     bool HasAcceptedInvite,
     DateTimeOffset CreatedAtUtc,
     IReadOnlyList<Guid> RoleIds,
-    IReadOnlyList<string> RoleNames);
+    IReadOnlyList<string> RoleNames,
+    string? PhoneNumber = null);

@@ -60,8 +60,11 @@ public sealed class AuthorizationMatrixTests
         AssertHasPolicy(routeEndpoints, "/admin", IdentitySecurityExtensions.StaffOnlyPolicy);
         AssertHasPolicy(routeEndpoints, "/admin/staff", $"{PermissionPolicyNames.Prefix}staff.view");
         AssertHasPolicy(routeEndpoints, "/admin/staff/invite", $"{PermissionPolicyNames.Prefix}staff.create");
+        AssertHasPolicy(routeEndpoints, "/admin/staff/resend-invite", $"{PermissionPolicyNames.Prefix}staff.create");
+        AssertHasPolicy(routeEndpoints, "/admin/staff/{id:guid}/edit", $"{PermissionPolicyNames.Prefix}staff.edit");
         AssertHasPolicy(routeEndpoints, "/admin/staff/toggle-status", $"{PermissionPolicyNames.Prefix}staff.disable");
         AssertHasPolicy(routeEndpoints, "/admin/roles", $"{PermissionPolicyNames.Prefix}roles.view");
+        AssertHasPolicy(routeEndpoints, "/admin/roles/{id:guid}", $"{PermissionPolicyNames.Prefix}roles.view");
         AssertHasPolicy(routeEndpoints, "/admin/roles/create", $"{PermissionPolicyNames.Prefix}roles.create");
         AssertHasPolicy(routeEndpoints, "/admin/roles/delete", $"{PermissionPolicyNames.Prefix}roles.delete");
         AssertHasPolicy(routeEndpoints, "/admin/audit", $"{PermissionPolicyNames.Prefix}audit.view");

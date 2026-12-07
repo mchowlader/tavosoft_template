@@ -33,7 +33,7 @@ else
                         <h2 class="truncate text-base font-semibold text-[var(--ts-text)]">@staff.FullName</h2>
                         <p class="truncate text-sm text-[var(--ts-text-muted)]">@staff.Email</p>
                     </div>
-                    <span class="@(staff.IsActive ? "ts-badge-success" : "ts-badge-danger") shrink-0">
+                    <span class="@(staff.IsActive ? "ts-badge-success" : staff.HasAcceptedInvite ? "ts-badge-danger" : "ts-badge-warning") shrink-0">
                         @(staff.IsActive ? "Active" : staff.HasAcceptedInvite ? "Disabled" : "Pending Invite")
                     </span>
                 </div>
@@ -54,21 +54,34 @@ else
 
                 <p class="ts-num text-xs text-[var(--ts-text-muted)]">Created: @DhakaTime.FormatDisplay(staff.CreatedAtUtc)</p>
 
-                <div class="flex flex-wrap gap-2 pt-1">
+                <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                    @if (Model.CanEdit)
+                    {
+                        <partial name="_Button" model="@ButtonModel.EditIcon($"/admin/staff/{staff.Id}/edit", useModal: true)" />
+                    }
+                    @if (Model.CanCreate && !staff.IsActive && !staff.HasAcceptedInvite)
+                    {
+                        <form method="post" action="/admin/staff/resend-invite" data-confirm-message="Send a new 24-hour invitation link to @staff.Email? Any previous invite link will be invalidated." class="inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="StaffUserId" value="@staff.Id" />
+                            <partial name="_Button" model="@(new ButtonModel("Resend Invite", ButtonVariant.Secondary, ButtonSize.Icon, Type: "submit", Icon: "reset", AriaLabel: "Resend Invite", Title: "Resend Invite"))" />
+                        </form>
+                    }
                     @if (Model.CanAssignRoles)
                     {
-                        <partial name="_Button" model="@(ButtonModel.SecondaryLink("Assign Roles", $"/admin/staff/{staff.Id}/roles", "shield", ButtonSize.Compact) with { CssClass = "flex-1" })" />
+                        <partial name="_Button" model="@(new ButtonModel("Assign Roles", ButtonVariant.Secondary, ButtonSize.Icon, Href: $"/admin/staff/{staff.Id}/roles", Icon: "shield", AriaLabel: "Assign Roles", Title: "Assign Roles"))" />
                     }
                     @if (Model.CanToggleStatus)
                     {
                         string confirmMsg = staff.IsActive
                             ? $"Disable {staff.FullName} and revoke active sessions?"
                             : $"Re-enable {staff.FullName}?";
-                        <form method="post" action="/admin/staff/toggle-status" data-confirm-message="@confirmMsg" class="flex-1">
+                        string toggleLabel = staff.IsActive ? "Disable" : "Enable";
+                        <form method="post" action="/admin/staff/toggle-status" data-confirm-message="@confirmMsg" class="inline">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="StaffUserId" value="@staff.Id" />
                             <input type="hidden" name="IsActive" value="@(!staff.IsActive ? "true" : "false")" />
-                            <partial name="_Button" model="@(new ButtonModel(staff.IsActive ? "Disable" : "Enable", staff.IsActive ? ButtonVariant.Danger : ButtonVariant.Primary, ButtonSize.Compact, Type: "submit", CssClass: "w-full"))" />
+                            <partial name="_Button" model="@(new ButtonModel(toggleLabel, staff.IsActive ? ButtonVariant.Danger : ButtonVariant.Primary, ButtonSize.Icon, Type: "submit", Icon: staff.IsActive ? "lock" : "save", AriaLabel: toggleLabel, Title: toggleLabel))" />
                         </form>
                     }
                 </div>
@@ -98,7 +111,7 @@ else
                                 <div class="text-xs text-[var(--ts-text-muted)]">@staff.Email</div>
                             </td>
                             <td class="px-4 py-3">
-                                <span class="@(staff.IsActive ? "ts-badge-success" : "ts-badge-danger")">
+                                <span class="@(staff.IsActive ? "ts-badge-success" : staff.HasAcceptedInvite ? "ts-badge-danger" : "ts-badge-warning")">
                                     @(staff.IsActive ? "Active" : staff.HasAcceptedInvite ? "Disabled" : "Pending Invite")
                                 </span>
                             </td>
@@ -121,21 +134,34 @@ else
                                 @DhakaTime.FormatDisplay(staff.CreatedAtUtc)
                             </td>
                             <td class="px-4 py-3 text-right">
-                                <div class="inline-flex items-center gap-2">
+                                <div class="inline-flex items-center gap-1.5">
+                                    @if (Model.CanEdit)
+                                    {
+                                        <partial name="_Button" model="@ButtonModel.EditIcon($"/admin/staff/{staff.Id}/edit", useModal: true)" />
+                                    }
+                                    @if (Model.CanCreate && !staff.IsActive && !staff.HasAcceptedInvite)
+                                    {
+                                        <form method="post" action="/admin/staff/resend-invite" data-confirm-message="Send a new 24-hour invitation link to @staff.Email? Any previous invite link will be invalidated." class="inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="StaffUserId" value="@staff.Id" />
+                                            <partial name="_Button" model="@(new ButtonModel("Resend Invite", ButtonVariant.Secondary, ButtonSize.Icon, Type: "submit", Icon: "reset", AriaLabel: "Resend Invite", Title: "Resend Invite"))" />
+                                        </form>
+                                    }
                                     @if (Model.CanAssignRoles)
                                     {
-                                        <partial name="_Button" model="@ButtonModel.SecondaryLink("Roles", $"/admin/staff/{staff.Id}/roles", "shield", ButtonSize.Compact)" />
+                                        <partial name="_Button" model="@(new ButtonModel("Assign Roles", ButtonVariant.Secondary, ButtonSize.Icon, Href: $"/admin/staff/{staff.Id}/roles", Icon: "shield", AriaLabel: "Assign Roles", Title: "Assign Roles"))" />
                                     }
                                     @if (Model.CanToggleStatus)
                                     {
                                         string confirmMsg = staff.IsActive
                                             ? $"Disable {staff.FullName} and revoke active sessions?"
                                             : $"Re-enable {staff.FullName}?";
+                                        string toggleLabel = staff.IsActive ? "Disable" : "Enable";
                                         <form method="post" action="/admin/staff/toggle-status" data-confirm-message="@confirmMsg" class="inline">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="StaffUserId" value="@staff.Id" />
                                             <input type="hidden" name="IsActive" value="@(!staff.IsActive ? "true" : "false")" />
-                                            <partial name="_Button" model="@(new ButtonModel(staff.IsActive ? "Disable" : "Enable", staff.IsActive ? ButtonVariant.Danger : ButtonVariant.Primary, ButtonSize.Compact, Type: "submit"))" />
+                                            <partial name="_Button" model="@(new ButtonModel(toggleLabel, staff.IsActive ? ButtonVariant.Danger : ButtonVariant.Primary, ButtonSize.Icon, Type: "submit", Icon: staff.IsActive ? "lock" : "save", AriaLabel: toggleLabel, Title: toggleLabel))" />
                                         </form>
                                     }
                                 </div>

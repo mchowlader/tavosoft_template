@@ -89,15 +89,116 @@
     }
   });
 
+  function syncPermissionMatrix(matrix) {
+    if (!matrix) {
+      return;
+    }
+
+    var allBoxes = matrix.querySelectorAll("[data-perm-feature]");
+    var totalCount = allBoxes.length;
+    var checkedCount = 0;
+    var rowGroups = {};
+
+    for (var i = 0; i < allBoxes.length; i++) {
+      var box = allBoxes[i];
+      var feat = box.getAttribute("data-perm-feature") || "";
+      if (!rowGroups[feat]) {
+        rowGroups[feat] = { total: 0, checked: 0 };
+      }
+      rowGroups[feat].total += 1;
+      if (box.checked) {
+        checkedCount += 1;
+        rowGroups[feat].checked += 1;
+      }
+    }
+
+    var rowAllBoxes = matrix.querySelectorAll("[data-perm-row-all]");
+    for (var j = 0; j < rowAllBoxes.length; j++) {
+      var rowAll = rowAllBoxes[j];
+      var rowFeat = rowAll.getAttribute("data-perm-row-all") || "";
+      var stats = rowGroups[rowFeat];
+      if (!stats || stats.total === 0) {
+        rowAll.checked = false;
+        rowAll.indeterminate = false;
+      } else {
+        rowAll.checked = stats.checked === stats.total;
+        rowAll.indeterminate = stats.checked > 0 && stats.checked < stats.total;
+      }
+    }
+
+    var selectAll = matrix.querySelector("[data-perm-select-all]");
+    if (selectAll) {
+      selectAll.checked = totalCount > 0 && checkedCount === totalCount;
+      selectAll.indeterminate = checkedCount > 0 && checkedCount < totalCount;
+    }
+
+    var countBadge = matrix.querySelector("[data-perm-count]");
+    if (countBadge) {
+      countBadge.textContent = checkedCount + " / " + totalCount + " selected";
+    }
+  }
+
+  function syncAllPermissionMatrices(root) {
+    var scope = root || document;
+    var matrices = scope.querySelectorAll("[data-perm-matrix]");
+    for (var i = 0; i < matrices.length; i++) {
+      syncPermissionMatrix(matrices[i]);
+    }
+  }
+
   // Open <dialog id="app-modal"> automatically when htmx swaps content into #app-modal-body
   document.addEventListener("htmx:afterSwap", function (event) {
-    if (event.detail && event.detail.target && event.detail.target.id === "app-modal-body") {
-      var modal = getModal();
-      if (modal && typeof modal.showModal === "function" && !modal.open) {
-        modal.showModal();
+    if (event.detail && event.detail.target) {
+      syncAllPermissionMatrices(event.detail.target);
+      if (event.detail.target.id === "app-modal-body") {
+        var modal = getModal();
+        if (modal && typeof modal.showModal === "function" && !modal.open) {
+          modal.showModal();
+        }
       }
     }
   });
+
+  document.addEventListener("change", function (event) {
+    var target = event.target;
+    if (!(target instanceof HTMLInputElement) || target.type !== "checkbox") {
+      return;
+    }
+
+    var matrix = target.closest("[data-perm-matrix]");
+    if (!matrix) {
+      return;
+    }
+
+    if (target.hasAttribute("data-perm-select-all")) {
+      var allBoxes = matrix.querySelectorAll("[data-perm-feature]");
+      for (var i = 0; i < allBoxes.length; i++) {
+        if (!allBoxes[i].disabled) {
+          allBoxes[i].checked = target.checked;
+        }
+      }
+      syncPermissionMatrix(matrix);
+      return;
+    }
+
+    if (target.hasAttribute("data-perm-row-all")) {
+      var feat = target.getAttribute("data-perm-row-all");
+      var featBoxes = matrix.querySelectorAll("[data-perm-feature]");
+      for (var j = 0; j < featBoxes.length; j++) {
+        if (featBoxes[j].getAttribute("data-perm-feature") === feat && !featBoxes[j].disabled) {
+          featBoxes[j].checked = target.checked;
+        }
+      }
+      syncPermissionMatrix(matrix);
+      return;
+    }
+
+    if (target.hasAttribute("data-perm-feature")) {
+      syncPermissionMatrix(matrix);
+    }
+  });
+
+  syncAllPermissionMatrices(document);
 
   // Graceful feedback on 401/403/500 htmx responses
   document.addEventListener("htmx:responseError", function (event) {
@@ -179,6 +280,16 @@
 
     if (target.closest("[data-drawer-open]")) {
       setDrawerOpen(true);
+      return;
+    }
+
+    var sidebarToggle = target.closest("[data-sidebar-toggle]");
+    if (sidebarToggle) {
+      var current = document.body.getAttribute("data-sidebar") === "collapsed" ? "collapsed" : "expanded";
+      var next = current === "collapsed" ? "expanded" : "collapsed";
+      document.body.setAttribute("data-sidebar", next);
+      sidebarToggle.setAttribute("aria-expanded", next === "expanded" ? "true" : "false");
+      document.cookie = "ts_sidebar=" + next + "; path=/; max-age=31536000; SameSite=Lax";
       return;
     }
 

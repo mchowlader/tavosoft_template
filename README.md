@@ -57,8 +57,18 @@ dotnet test TavoSoft.slnx --no-build -c Release
 dotnet list TavoSoft.slnx package --vulnerable --include-transitive
 ```
 
-## Run
+## Visual Studio / Local Run
 
-```powershell
-dotnet run --project src/App/App.csproj
-```
+1. Store your local PostgreSQL connection string in `.NET User Secrets` (never commit secrets; `appsettings.Development.json` already enables `Database:AutoMigrate` for Development only):
+   ```powershell
+   dotnet user-secrets set "Database:ConnectionString" "Host=127.0.0.1;Port=5432;Database=tavosoft_dev;Username=tavosoft_test;Password=YOUR_LOCAL_PASSWORD" --project src/App/App.csproj
+   ```
+2. Press **F5** in Visual Studio (`https` profile) or run from CLI:
+   ```powershell
+   dotnet run --project src/App/App.csproj
+   ```
+
+## Email & Staff Invitation Delivery
+
+- **Development (default):** When `Email:Host` is empty, `ConsoleEmailSender` prints the full email—including the 24-hour staff invite link (`/staff/accept-invite?token=...`) and 30-minute password reset link (`/reset-password?token=...`)—directly to the application console/logs.
+- **Production / Staging:** Configure `Email:Host`, `Email:Port`, `Email:UseSsl`, `Email:UserName`, `Email:Password`, `Email:FromAddress`, and `Email:PublicBaseUrl` via environment variables or user-secrets (see `.env.example`) to send via `SmtpEmailSender`.

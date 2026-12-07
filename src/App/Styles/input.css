@@ -29,6 +29,12 @@
   --ts-sidebar-active-bg: #FFFFFF;
   --ts-sidebar-active-border: #DCDCD7;
   --ts-sidebar-active-text: #161615;
+
+  --ts-nav-bg: #E3EEEB;
+  --ts-nav-border: #BCD3CE;
+  --ts-nav-text: #3A5A54;
+  --ts-nav-active-text: #0B5249;
+  --ts-nav-active-bg: rgba(255, 255, 255, 0.7);
 }
 
 @layer base {
@@ -93,7 +99,8 @@ dialog.ts-modal {
 @media (min-width: 640px) {
   dialog.ts-modal {
     margin: auto;
-    max-width: 34rem;
+    width: calc(100% - 2rem);
+    max-width: 44rem;
     border-radius: 0.5rem;
     box-shadow: 0 20px 40px -12px rgba(22, 22, 21, 0.24);
   }
@@ -142,6 +149,35 @@ dialog.ts-modal::backdrop {
 
 .ts-num {
   font-variant-numeric: tabular-nums;
+}
+
+/* Desktop sidebar: collapses to an icon rail; state is stored in the ts_sidebar cookie (never web storage). */
+.ts-sidebar {
+  transition: width 180ms ease;
+}
+
+body[data-sidebar="collapsed"] .ts-sidebar {
+  width: 4.5rem;
+}
+
+body[data-sidebar="collapsed"] .ts-sidebar .ts-nav-label,
+body[data-sidebar="collapsed"] .ts-sidebar .ts-sidebar-account,
+body[data-sidebar="collapsed"] .ts-sidebar form button > span {
+  display: none;
+}
+
+body[data-sidebar="collapsed"] .ts-sidebar .ts-nav-item,
+body[data-sidebar="collapsed"] .ts-sidebar .ts-nav-item-active,
+body[data-sidebar="collapsed"] .ts-sidebar .ts-sidebar-brand {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+body[data-sidebar="collapsed"] .ts-sidebar .ts-sidebar-brand-row {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
 }
 
 .ts-nav-item-active svg,
@@ -242,11 +278,11 @@ dialog.ts-modal::backdrop {
   }
 
   .ts-bottom-nav-item {
-    @apply flex min-h-[44px] min-w-[44px] flex-1 flex-col items-center justify-center gap-0.5 border-t-2 border-transparent px-1 py-1.5 text-[11px] font-medium text-[var(--ts-text-muted)] transition-colors hover:text-[var(--ts-text)];
+    @apply flex min-h-[44px] min-w-[44px] flex-1 flex-col items-center justify-center gap-0.5 border-t-2 border-transparent px-1 py-1.5 text-[11px] font-medium text-[var(--ts-nav-text)] transition-colors hover:text-[var(--ts-nav-active-text)];
   }
 
   .ts-bottom-nav-item-active {
-    @apply flex min-h-[44px] min-w-[44px] flex-1 flex-col items-center justify-center gap-0.5 border-t-2 border-[var(--ts-accent)] px-1 py-1.5 text-[11px] font-semibold text-[var(--ts-text)];
+    @apply flex min-h-[44px] min-w-[44px] flex-1 flex-col items-center justify-center gap-0.5 border-t-2 border-[var(--ts-accent)] bg-[var(--ts-nav-active-bg)] px-1 py-1.5 text-[11px] font-semibold text-[var(--ts-nav-active-text)];
   }
 
   .ts-table-wrap {

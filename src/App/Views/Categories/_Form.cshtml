@@ -33,17 +33,19 @@
 
     <partial name="_ValidationSummary" model="@("ModelOnly")" />
 
-    <div>
-        <label asp-for="Input.Name" class="ts-label">Category Name</label>
-        <input asp-for="Input.Name" class="ts-input" required minlength="2" maxlength="100" placeholder="e.g. Electronics" />
-        <span asp-validation-for="Input.Name" class="ts-field-error"></span>
-    </div>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+            <label asp-for="Input.Name" class="ts-label">Category Name</label>
+            <input asp-for="Input.Name" class="ts-input" required minlength="2" maxlength="100" placeholder="e.g. Electronics" />
+            <span asp-validation-for="Input.Name" class="ts-field-error"></span>
+        </div>
 
-    <div>
-        <label asp-for="Input.Slug" class="ts-label">Slug <span class="font-normal text-[var(--ts-text-muted)]">(optional)</span></label>
-        <input asp-for="Input.Slug" class="ts-input font-mono" maxlength="120" pattern="^[a-z0-9]+(?:-[a-z0-9]+)*$" placeholder="e.g. electronics" />
-        <p class="mt-1 text-xs text-[var(--ts-text-muted)]">Lowercase letters, numbers, and hyphens only. Auto-generated if empty.</p>
-        <span asp-validation-for="Input.Slug" class="ts-field-error"></span>
+        <div>
+            <label asp-for="Input.Slug" class="ts-label">Slug <span class="font-normal text-[var(--ts-text-muted)]">(optional)</span></label>
+            <input asp-for="Input.Slug" class="ts-input font-mono" maxlength="120" pattern="^[a-z0-9]+(?:-[a-z0-9]+)*$" placeholder="e.g. electronics" />
+            <p class="mt-1 text-xs text-[var(--ts-text-muted)]">Lowercase letters, numbers, and hyphens only. Auto-generated if empty.</p>
+            <span asp-validation-for="Input.Slug" class="ts-field-error"></span>
+        </div>
     </div>
 
     <div>

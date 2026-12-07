@@ -109,6 +109,32 @@ public sealed class RolesController : Controller
         return Redirect("/admin/roles");
     }
 
+    [HttpGet("/admin/roles/{id:guid}")]
+    [RequirePermission(RolesPermissions.View)]
+    public async Task<IActionResult> ViewRole(
+        Guid id,
+        [FromServices] GetRoleDetailHandler getRoleDetailHandler,
+        [FromServices] ListPermissionGroupsHandler listPermissionGroupsHandler,
+        CancellationToken cancellationToken)
+    {
+        RoleEditViewModel? vm = await LoadEditViewModelAsync(
+            id,
+            getRoleDetailHandler,
+            listPermissionGroupsHandler,
+            submittedInput: null,
+            cancellationToken);
+
+        return vm is null
+            ? NotFound()
+            : View("Edit", new RoleEditViewModel
+            {
+                Role = vm.Role,
+                PermissionGroups = vm.PermissionGroups,
+                Input = vm.Input,
+                IsReadOnly = true
+            });
+    }
+
     [HttpGet("/admin/roles/{id:guid}/edit")]
     [RequirePermission(RolesPermissions.Edit)]
     public async Task<IActionResult> Edit(

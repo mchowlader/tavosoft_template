@@ -45,6 +45,11 @@ Warm neutral paper surfaces paired with deep graphite ink, crisp `1px` borders, 
 | `--ts-sidebar-active-bg` | `#FFFFFF` | Active sidebar item surface |
 | `--ts-sidebar-active-border` | `#DCDCD7` | Active sidebar item 1px border |
 | `--ts-sidebar-active-text` | `#161615` | Active sidebar item ink |
+| `--ts-nav-bg` | `#E3EEEB` | Soft muted-teal tint for mobile bottom navigation bar |
+| `--ts-nav-border` | `#BCD3CE` | Mobile bottom navigation top border |
+| `--ts-nav-text` | `#3A5A54` | Mobile bottom navigation default icon/label ink |
+| `--ts-nav-active-text` | `#0B5249` | Mobile bottom navigation active item ink |
+| `--ts-nav-active-bg` | `rgba(255, 255, 255, 0.7)` | Mobile bottom navigation active tab pill surface |
 
 ### Semantic Status Colors (Data Badges & Alerts ONLY)
 - **Success:** Emerald tint (`bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-200`)
@@ -76,7 +81,7 @@ When customizing `TavoSoft.Platform` for a specific client project, override ONL
 - **Touch Targets:** Minimum `44x44px` (`min-h-[44px] min-w-[44px]`) on every button, link CTA, nav item, checkbox label, and icon action.
 - **No iOS Auto-Zoom:** All `.ts-input`, `.ts-select`, and `.ts-textarea` controls use `text-base` (`16px`).
 - **Card-First Mobile Lists:** Tables use `.ts-table-wrap` (`hidden md:block`) on desktop and touch-friendly `.ts-card` stacks (`md:hidden`) on mobile.
-- **Navigation Shell:** Light fixed top bar + light slide-over drawer + light bottom nav bar on `< lg`, light fixed sidebar + crisp top bar on `>= lg`.
+- **Navigation Shell:** Light fixed top bar + light slide-over drawer + muted-teal tinted bottom nav bar (`--ts-nav-*`) on `< lg`, collapsible desktop sidebar (full `16rem` or collapsed `4.5rem` icon rail, persisted via `ts_sidebar` cookie) + crisp top bar on `>= lg`.
 
 ---
 

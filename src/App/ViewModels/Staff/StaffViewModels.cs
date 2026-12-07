@@ -16,6 +16,7 @@ public sealed class StaffIndexViewModel
     public PagedResult<StaffListItemDto> StaffPage { get; init; } =
         new([], 0, PagedRequest.DefaultPage, PagedRequest.DefaultPageSize);
     public bool CanCreate { get; init; }
+    public bool CanEdit { get; init; }
     public bool CanAssignRoles { get; init; }
     public bool CanToggleStatus { get; init; }
 }
@@ -45,6 +46,23 @@ public sealed class StaffAssignRolesViewModel
     public StaffDetailDto? Staff { get; init; }
     public IReadOnlyList<RoleListItemDto> AllRoles { get; init; } = [];
     public List<Guid> SelectedRoleIds { get; init; } = [];
+}
+
+public sealed class StaffEditViewModel
+{
+    public StaffDetailDto? Staff { get; init; }
+    public StaffEditInput Input { get; init; } = new();
+}
+
+public sealed class StaffEditInput
+{
+    [Required(ErrorMessage = "Full name is required.")]
+    [TrimmedStringLength(2, 150, ErrorMessage = "Full name must be between 2 and 150 characters.")]
+    public string FullName { get; set; } = string.Empty;
+
+    [Phone(ErrorMessage = "Enter a valid phone number.")]
+    [StringLength(30, ErrorMessage = "Phone number cannot exceed 30 characters.")]
+    public string? PhoneNumber { get; set; }
 }
 
 public sealed class AcceptInviteViewModel

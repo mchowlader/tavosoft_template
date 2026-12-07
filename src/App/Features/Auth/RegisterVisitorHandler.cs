@@ -111,10 +111,11 @@ public sealed class RegisterVisitorHandler(
         }
 
         await emailSender.SendAsync(
-            new EmailMessage(
-                email,
-                "Welcome to TavoSoft",
-                $"Hello {user.FullName}, your account has been created successfully."),
+            EmailTemplateBuilder.BuildNotificationEmail(
+                toEmail: email,
+                subject: "Welcome to TavoSoft",
+                greeting: $"Hello {user.FullName},",
+                bodyLine: "Your TavoSoft account has been created successfully. You can now sign in with your email and password."),
             cancellationToken);
 
         await auditWriter.WriteAsync(

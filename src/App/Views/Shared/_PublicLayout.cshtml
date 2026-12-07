@@ -23,7 +23,7 @@
 </head>
 <body class="min-h-dvh bg-[var(--ts-canvas)] text-[var(--ts-text)] antialiased">
     <header class="sticky top-0 z-30 border-b border-[var(--ts-border)] bg-[var(--ts-surface)] text-[var(--ts-text)] pt-safe">
-        <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+        <div class="flex h-14 w-full items-center justify-between gap-3 px-4 sm:px-6">
             <a href="/" class="flex min-h-[44px] items-center gap-2.5 text-sm font-semibold tracking-tight text-[var(--ts-text)]">
                 <span class="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--ts-primary)] text-xs font-bold text-[var(--ts-primary-fg)]">T</span>
                 <span>TavoSoft</span>
@@ -32,11 +32,14 @@
             <nav aria-label="Primary" class="flex items-center gap-2">
                 @if (isAuthenticated)
                 {
-                    if (isStaff)
+                    if (currentPath != "/")
                     {
-                        <partial name="_Button" model="@(new ButtonModel("Admin Console", ButtonVariant.Secondary, ButtonSize.Compact, Href: "/admin", Icon: "shield", CssClass: "hidden sm:inline-flex"))" />
+                        if (isStaff)
+                        {
+                            <partial name="_Button" model="@(new ButtonModel("Admin Console", ButtonVariant.Secondary, ButtonSize.Compact, Href: "/admin", Icon: "shield", CssClass: "hidden sm:inline-flex"))" />
+                        }
+                        <partial name="_Button" model="@(new ButtonModel("Account", ButtonVariant.Ghost, ButtonSize.Compact, Href: "/account", Icon: "users", CssClass: "hidden sm:inline-flex"))" />
                     }
-                    <partial name="_Button" model="@(new ButtonModel("Account", ButtonVariant.Ghost, ButtonSize.Compact, Href: "/account", Icon: "users", CssClass: "hidden sm:inline-flex"))" />
                     <form method="post" action="/logout" class="inline">
                         @Html.AntiForgeryToken()
                         <partial name="_Button" model="@(new ButtonModel("Sign Out", ButtonVariant.Secondary, ButtonSize.Compact, Type: "submit", Icon: "logout"))" />
@@ -58,7 +61,7 @@
         @RenderBody()
     </main>
 
-    <nav aria-label="Mobile navigation" class="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--ts-border)] bg-[var(--ts-surface)] text-[var(--ts-text-muted)] pb-safe lg:hidden">
+    <nav aria-label="Mobile navigation" class="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--ts-nav-border)] bg-[var(--ts-nav-bg)] pb-safe lg:hidden">
         <div class="flex items-stretch justify-around px-2">
             <a href="/" class="@(currentPath == "/" ? "ts-bottom-nav-item-active" : "ts-bottom-nav-item")">
                 <partial name="_Icon" model="@("dashboard")" />

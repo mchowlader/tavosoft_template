@@ -48,17 +48,18 @@ else
                     <span class="ts-badge-neutral">@role.AssignedStaffCount staff assigned</span>
                 </div>
 
-                <div class="flex flex-wrap gap-2 pt-1">
-                    @if (Model.CanEdit)
+                <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                    <partial name="_Button" model="@ButtonModel.ViewIcon($"/admin/roles/{role.Id}", useModal: false, label: "View Role")" />
+                    @if (Model.CanEdit && !role.IsSystem)
                     {
-                        <partial name="_Button" model="@(ButtonModel.Edit($"/admin/roles/{role.Id}/edit", useModal: false, label: role.IsSystem ? "View Permissions" : "Edit & Permissions") with { CssClass = "flex-1" })" />
+                        <partial name="_Button" model="@ButtonModel.EditIcon($"/admin/roles/{role.Id}/edit", useModal: false, label: "Edit Role")" />
                     }
                     @if (Model.CanDelete && !role.IsSystem)
                     {
-                        <form method="post" action="/admin/roles/delete" data-confirm-message="Delete role '@role.Name'? Roles with assigned staff cannot be deleted." class="flex-1">
+                        <form method="post" action="/admin/roles/delete" data-confirm-message="Delete role '@role.Name'? Roles with assigned staff cannot be deleted." class="inline">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="RoleId" value="@role.Id" />
-                            <partial name="_Button" model="@(ButtonModel.Delete() with { CssClass = "w-full" })" />
+                            <partial name="_Button" model="@ButtonModel.DeleteIcon()" />
                         </form>
                     }
                 </div>
@@ -103,17 +104,18 @@ else
                             <td class="ts-num px-4 py-3 font-medium text-[var(--ts-text)]">@role.PermissionCount</td>
                             <td class="ts-num px-4 py-3 font-medium text-[var(--ts-text)]">@role.AssignedStaffCount</td>
                             <td class="px-4 py-3 text-right">
-                                <div class="inline-flex items-center gap-2">
-                                    @if (Model.CanEdit)
+                                <div class="inline-flex items-center gap-1.5">
+                                    <partial name="_Button" model="@ButtonModel.ViewIcon($"/admin/roles/{role.Id}", useModal: false, label: "View")" />
+                                    @if (Model.CanEdit && !role.IsSystem)
                                     {
-                                        <partial name="_Button" model="@ButtonModel.Edit($"/admin/roles/{role.Id}/edit", useModal: false, label: role.IsSystem ? "View" : "Edit")" />
+                                        <partial name="_Button" model="@ButtonModel.EditIcon($"/admin/roles/{role.Id}/edit", useModal: false, label: "Edit")" />
                                     }
                                     @if (Model.CanDelete && !role.IsSystem)
                                     {
                                         <form method="post" action="/admin/roles/delete" data-confirm-message="Delete role '@role.Name'? Roles with assigned staff cannot be deleted." class="inline">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="RoleId" value="@role.Id" />
-                                            <partial name="_Button" model="@ButtonModel.Delete()" />
+                                            <partial name="_Button" model="@ButtonModel.DeleteIcon()" />
                                         </form>
                                     }
                                 </div>

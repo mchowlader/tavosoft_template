@@ -4,7 +4,7 @@
     Layout = "_AdminLayout";
 }
 
-<partial name="_PageHeader" model="@(new PageHeaderModel("Audit Timeline"))" />
+<partial name="_PageHeader" model="@(new PageHeaderModel("Audit Timeline", BackHref: "/admin", BackLabel: "Dashboard"))" />
 
 <form method="get"
       action="/admin/audit"

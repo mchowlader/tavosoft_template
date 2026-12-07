@@ -82,6 +82,7 @@ public sealed class AppTestFactory(
                 ["AllowedHosts"] = allowedHosts,
                 ["Database:ConnectionString"] = connectionString,
                 ["Database:AutoMigrate"] = "false",
+                ["Email:Host"] = string.Empty,
                 ["Database:SyncPermissionsOnStartup"] = environmentName == "Testing" && !connectionString.Contains("Port=1;", StringComparison.Ordinal)
                     ? "true"
                     : "false",

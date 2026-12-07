@@ -2,6 +2,7 @@
   <PropertyGroup>
     <AssemblyName>TavoSoft.App</AssemblyName>
     <RootNamespace>TavoSoft.App</RootNamespace>
+    <UserSecretsId>7b0f6c1e-3a52-4d8e-9a14-5e2f8c6d1b90</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

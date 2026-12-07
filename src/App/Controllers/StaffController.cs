@@ -56,6 +56,7 @@ public sealed class StaffController : Controller
                 ? result.Value
                 : new([], 0, query.Page, query.PageSize),
             CanCreate = perms.Contains(StaffPermissions.Create),
+            CanEdit = perms.Contains(StaffPermissions.Edit),
             CanAssignRoles = perms.Contains(StaffPermissions.AssignRoles),
             CanToggleStatus = perms.Contains(StaffPermissions.Disable)
         };
@@ -115,6 +116,116 @@ public sealed class StaffController : Controller
         }
 
         this.SetFlashSuccess($"Invitation sent to {result.Value.Email}.");
+        if (Request.IsHtmxRequest())
+        {
+            Response.TriggerModalCloseAndRedirect("/admin/staff");
+            return new EmptyResult();
+        }
+
+        return Redirect("/admin/staff");
+    }
+
+    [HttpPost("/admin/staff/resend-invite")]
+    [RequirePermission(StaffPermissions.Create)]
+    public async Task<IActionResult> ResendInvite(
+        [FromForm] Guid staffUserId,
+        [FromServices] ResendStaffInviteHandler resendInviteHandler,
+        CancellationToken cancellationToken)
+    {
+        Guid actorId = User.GetCurrentUserId();
+        Result<StaffInviteResultDto> result = await resendInviteHandler.HandleAsync(
+            actorId,
+            new ResendStaffInviteRequest { StaffUserId = staffUserId },
+            cancellationToken);
+
+        if (result.IsFailure)
+        {
+            this.SetFlashError(result.Error!.Message);
+        }
+        else
+        {
+            this.SetFlashSuccess($"A new invitation has been sent to {result.Value.Email}.");
+        }
+
+        return Redirect("/admin/staff");
+    }
+
+    [HttpGet("/admin/staff/{id:guid}/edit")]
+    [RequirePermission(StaffPermissions.Edit)]
+    public async Task<IActionResult> Edit(
+        Guid id,
+        [FromServices] GetStaffDetailHandler getStaffDetailHandler,
+        CancellationToken cancellationToken)
+    {
+        Result<StaffDetailDto> staffResult = await getStaffDetailHandler.HandleAsync(id, cancellationToken);
+        if (staffResult.IsFailure)
+        {
+            return NotFound();
+        }
+
+        StaffEditViewModel vm = new()
+        {
+            Staff = staffResult.Value,
+            Input = new StaffEditInput
+            {
+                FullName = staffResult.Value.FullName,
+                PhoneNumber = staffResult.Value.PhoneNumber
+            }
+        };
+
+        return Request.IsHtmxRequest() ? PartialView("_EditForm", vm) : View(vm);
+    }
+
+    [HttpPost("/admin/staff/{id:guid}/edit")]
+    [RequirePermission(StaffPermissions.Edit)]
+    public async Task<IActionResult> Edit(
+        Guid id,
+        [Bind(Prefix = nameof(StaffEditViewModel.Input))] StaffEditInput input,
+        [FromServices] GetStaffDetailHandler getStaffDetailHandler,
+        [FromServices] UpdateStaffHandler updateStaffHandler,
+        CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            Result<StaffDetailDto> detail = await getStaffDetailHandler.HandleAsync(id, cancellationToken);
+            if (detail.IsFailure)
+            {
+                return NotFound();
+            }
+
+            StaffEditViewModel invalidVm = new() { Staff = detail.Value, Input = input };
+            return Request.IsHtmxRequest() ? PartialView("_EditForm", invalidVm) : View(invalidVm);
+        }
+
+        Guid actorId = User.GetCurrentUserId();
+        Result result = await updateStaffHandler.HandleAsync(
+            actorId,
+            new UpdateStaffRequest
+            {
+                StaffUserId = id,
+                FullName = input.FullName,
+                PhoneNumber = input.PhoneNumber
+            },
+            cancellationToken);
+
+        if (result.IsFailure)
+        {
+            if (result.Error!.Kind == ErrorKind.NotFound)
+            {
+                return NotFound();
+            }
+
+            ModelState.ApplyAppError(result.Error);
+            Result<StaffDetailDto> detail = await getStaffDetailHandler.HandleAsync(id, cancellationToken);
+            StaffEditViewModel failedVm = new()
+            {
+                Staff = detail.IsSuccess ? detail.Value : null,
+                Input = input
+            };
+            return Request.IsHtmxRequest() ? PartialView("_EditForm", failedVm) : View(failedVm);
+        }
+
+        this.SetFlashSuccess("Staff details updated.");
         if (Request.IsHtmxRequest())
         {
             Response.TriggerModalCloseAndRedirect("/admin/staff");

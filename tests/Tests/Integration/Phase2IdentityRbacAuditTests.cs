@@ -521,6 +521,65 @@ public sealed class Phase2IdentityRbacAuditTests(RealPostgresFixture postgres) :
         Assert.Equal(PostgresErrorCodes.RestrictViolation, fkEx.SqlState);
     }
 
+    [Fact]
+    public async Task ResendStaffInvite_InvalidatesPriorToken_IssuesFreshToken_AndRejectsActivatedStaff()
+    {
+        await using AppTestFactory factory = new(postgres);
+        Guid ownerId = await EnsureOwnerBootstrappedAsync(factory);
+
+        await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
+        InviteStaffHandler inviteHandler = scope.ServiceProvider.GetRequiredService<InviteStaffHandler>();
+        ResendStaffInviteHandler resendHandler = scope.ServiceProvider.GetRequiredService<ResendStaffInviteHandler>();
+        AcceptStaffInviteHandler acceptHandler = scope.ServiceProvider.GetRequiredService<AcceptStaffInviteHandler>();
+        AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        string staffEmail = $"resend-{Guid.NewGuid():N}@example.com";
+        Result<StaffInviteResultDto> inviteRes = await inviteHandler.HandleAsync(
+            ownerId,
+            new InviteStaffRequest
+            {
+                FullName = "Pending Staff",
+                Email = staffEmail,
+                RoleIds = []
+            });
+        Assert.True(inviteRes.IsSuccess);
+        Guid staffId = inviteRes.Value.UserId;
+        string oldToken = factory.EmailSink.ExtractTokenFromLatestEmail(staffEmail);
+
+        Result<StaffInviteResultDto> resendRes = await resendHandler.HandleAsync(
+            ownerId,
+            new ResendStaffInviteRequest { StaffUserId = staffId });
+        Assert.True(resendRes.IsSuccess);
+        string newToken = factory.EmailSink.ExtractTokenFromLatestEmail(staffEmail);
+        Assert.NotEqual(oldToken, newToken);
+
+        Result<Guid> oldAcceptRes = await acceptHandler.HandleAsync(new AcceptStaffInviteRequest
+        {
+            Token = oldToken,
+            Password = StrongPassword1
+        });
+        Assert.True(oldAcceptRes.IsFailure);
+
+        Result<Guid> newAcceptRes = await acceptHandler.HandleAsync(new AcceptStaffInviteRequest
+        {
+            Token = newToken,
+            Password = StrongPassword1
+        });
+        Assert.True(newAcceptRes.IsSuccess);
+
+        Result<StaffInviteResultDto> afterActivationResend = await resendHandler.HandleAsync(
+            ownerId,
+            new ResendStaffInviteRequest { StaffUserId = staffId });
+        Assert.False(afterActivationResend.IsSuccess);
+        Assert.Equal(ErrorKind.Conflict, afterActivationResend.Error?.Kind);
+        Assert.Equal("staff.already_activated", afterActivationResend.Error?.Code);
+
+        bool hasAudit = await db.AuditLogs
+            .AsNoTracking()
+            .AnyAsync(a => a.Action == "staff.invite.resent" && a.EntityId == staffId.ToString());
+        Assert.True(hasAudit);
+    }
+
     private static async Task<Guid> EnsureOwnerBootstrappedAsync(AppTestFactory factory)
     {
         await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();

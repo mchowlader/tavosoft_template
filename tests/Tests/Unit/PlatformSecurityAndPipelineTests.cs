@@ -2,10 +2,14 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Hosting;
 using Serilog;
 using Serilog.Core;
 using Serilog.Events;
 using TavoSoft.App.Common.Logging;
+using TavoSoft.App.Common.Notifications;
 using TavoSoft.App.Common.Options;
 using TavoSoft.Contracts.Common.Validation;
 using TavoSoft.Tests.Infrastructure;
@@ -28,6 +32,97 @@ public sealed class PlatformSecurityAndPipelineTests
         public string Username { get; } = username;
         public string Password { get; } = password;
         public string Broken => throw new InvalidOperationException($"Getter exploded for {Username}");
+    }
+
+    private sealed class StubHostEnvironment(string environmentName) : IHostEnvironment
+    {
+        public string EnvironmentName { get; set; } = environmentName;
+        public string ApplicationName { get; set; } = "TavoSoft.App";
+        public string ContentRootPath { get; set; } = AppContext.BaseDirectory;
+        public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
+    }
+
+    private sealed class StubHttpContextAccessor(HttpContext? context) : IHttpContextAccessor
+    {
+        public HttpContext? HttpContext { get; set; } = context;
+    }
+
+    [Fact]
+    public void EmailOptionsAndPublicUrlBuilder_EnforceSafeConfigurationAndOriginRules()
+    {
+        EmailOptions defaultEmail = new();
+        Assert.False(defaultEmail.IsSmtpConfigured);
+        Assert.Empty(DtoValidator.Validate(defaultEmail));
+
+        EmailOptions configuredEmail = new() { Host = "smtp.example.com", Port = 587 };
+        Assert.True(configuredEmail.IsSmtpConfigured);
+        Assert.Empty(DtoValidator.Validate(configuredEmail));
+
+        Assert.NotEmpty(DtoValidator.Validate(new EmailOptions { Port = 0 }));
+        Assert.NotEmpty(DtoValidator.Validate(new EmailOptions { Port = 70000 }));
+
+        DefaultHttpContext httpContext = new();
+        httpContext.Request.Scheme = "https";
+        httpContext.Request.Host = new HostString("evil.invalid");
+
+        PublicUrlBuilder configuredProdBuilder = new(
+            Microsoft.Extensions.Options.Options.Create(new EmailOptions { PublicBaseUrl = "https://portal.example.com/" }),
+            new StubHttpContextAccessor(httpContext),
+            new StubHostEnvironment(Environments.Production));
+        Assert.Equal(
+            "https://portal.example.com/staff/accept-invite?token=abc",
+            configuredProdBuilder.Build("/staff/accept-invite?token=abc"));
+
+        PublicUrlBuilder unconfiguredProdBuilder = new(
+            Microsoft.Extensions.Options.Options.Create(new EmailOptions()),
+            new StubHttpContextAccessor(httpContext),
+            new StubHostEnvironment(Environments.Production));
+        Assert.Equal(
+            "/staff/accept-invite?token=abc",
+            unconfiguredProdBuilder.Build("/staff/accept-invite?token=abc"));
+
+        DefaultHttpContext devHttpContext = new();
+        devHttpContext.Request.Scheme = "https";
+        devHttpContext.Request.Host = new HostString("localhost", 7240);
+
+        PublicUrlBuilder devBuilder = new(
+            Microsoft.Extensions.Options.Options.Create(new EmailOptions()),
+            new StubHttpContextAccessor(devHttpContext),
+            new StubHostEnvironment(Environments.Development));
+        Assert.Equal(
+            "https://localhost:7240/staff/accept-invite?token=abc",
+            devBuilder.Build("/staff/accept-invite?token=abc"));
+    }
+
+    [Fact]
+    public void EmailTemplateBuilder_GeneratesEncodedHtmlButtonAndPlainTextFallback()
+    {
+        EmailMessage actionEmail = EmailTemplateBuilder.BuildActionEmail(
+            toEmail: "staff@example.com",
+            subject: "TavoSoft Staff Invitation",
+            greeting: "Hello <script>alert(1)</script>,",
+            introLine: "Accept your invite <b>now</b>.",
+            actionLabel: "Accept Invitation",
+            actionUrl: "https://app.example.com/staff/accept-invite?token=tok_123&a=1",
+            expiryNote: "Expires in 24 hours.",
+            manualToken: "tok_123");
+
+        Assert.NotNull(actionEmail.HtmlBody);
+        Assert.Contains("href=\"https://app.example.com/staff/accept-invite?token=tok_123&amp;a=1\"", actionEmail.HtmlBody, StringComparison.Ordinal);
+        Assert.Contains(">Accept Invitation</a>", actionEmail.HtmlBody, StringComparison.Ordinal);
+        Assert.Contains("&lt;script&gt;alert(1)&lt;/script&gt;", actionEmail.HtmlBody, StringComparison.Ordinal);
+        Assert.DoesNotContain("<script>", actionEmail.HtmlBody, StringComparison.OrdinalIgnoreCase);
+        Assert.EndsWith(": tok_123", actionEmail.Body, StringComparison.Ordinal);
+
+        EmailMessage notifyEmail = EmailTemplateBuilder.BuildNotificationEmail(
+            toEmail: "user@example.com",
+            subject: "Security Alert",
+            greeting: "Hello <img>,",
+            bodyLine: "Password updated.");
+
+        Assert.NotNull(notifyEmail.HtmlBody);
+        Assert.Contains("&lt;img&gt;", notifyEmail.HtmlBody, StringComparison.Ordinal);
+        Assert.Contains("Password updated.", notifyEmail.Body, StringComparison.Ordinal);
     }
 
     [Fact]

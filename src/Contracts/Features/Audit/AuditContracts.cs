@@ -43,7 +43,8 @@ public sealed record AuditLogItemDto(
     string EntityId,
     string? ClientIp,
     string RequestId,
-    string Summary);
+    string Summary,
+    string? ActorEmail = null);
 
 public sealed class ErrorLogQueryRequest
 {

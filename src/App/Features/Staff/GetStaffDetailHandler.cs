@@ -25,6 +25,7 @@ public sealed class GetStaffDetailHandler(AppDbContext dbContext)
                 u.Id,
                 u.FullName,
                 Email = u.Email ?? string.Empty,
+                u.PhoneNumber,
                 u.IsActive,
                 HasAcceptedInvite = u.PasswordHash != null,
                 u.CreatedAtUtc
@@ -55,6 +56,7 @@ public sealed class GetStaffDetailHandler(AppDbContext dbContext)
             staff.HasAcceptedInvite,
             staff.CreatedAtUtc,
             assignedRoles.Select(r => r.Id).ToArray(),
-            assignedRoles.Select(r => r.Name).ToArray()));
+            assignedRoles.Select(r => r.Name).ToArray(),
+            staff.PhoneNumber));
     }
 }

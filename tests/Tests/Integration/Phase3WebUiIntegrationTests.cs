@@ -832,6 +832,106 @@ public sealed partial class Phase3WebUiIntegrationTests(RealPostgresFixture post
         }
     }
 
+    [Fact]
+    public async Task StaffEdit_UpdatesDetails_EnforcesValidation_AndWritesAuditLog()
+    {
+        RealPostgresFixture freshPostgres = new();
+        await freshPostgres.InitializeAsync();
+        try
+        {
+            await using AppTestFactory factory = new(freshPostgres);
+            using HttpClient ownerClient = CreateBrowserClient(factory, clientIp: "198.51.100.75", allowAutoRedirect: false);
+
+            string setupHtml = await (await ownerClient.GetAsync(new Uri("/setup", UriKind.Relative))).Content.ReadAsStringAsync();
+            await PostFormWithTokenAsync(
+                ownerClient,
+                "/setup",
+                ExtractAntiforgeryToken(setupHtml),
+                new Dictionary<string, string>
+                {
+                    ["Input.FullName"] = "Staff Edit Owner",
+                    ["Input.Email"] = "edit-owner@example.com",
+                    ["Input.Password"] = StrongPassword1,
+                    ["Input.ConfirmPassword"] = StrongPassword1
+                });
+
+            string inviteHtml = await (await ownerClient.GetAsync(new Uri("/admin/staff/invite", UriKind.Relative))).Content.ReadAsStringAsync();
+            await PostFormWithTokenAsync(
+                ownerClient,
+                "/admin/staff/invite",
+                ExtractAntiforgeryToken(inviteHtml),
+                new Dictionary<string, string>
+                {
+                    ["Input.FullName"] = "Original Staff Name",
+                    ["Input.Email"] = "staff-edit-target@example.com"
+                });
+
+            Guid staffId;
+            await using (AsyncServiceScope scope = factory.Services.CreateAsyncScope())
+            {
+                AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                staffId = await db.Users.AsNoTracking()
+                    .Where(u => u.Email == "staff-edit-target@example.com")
+                    .Select(u => u.Id)
+                    .SingleAsync();
+            }
+
+            // 1. Staff list exposes Edit button/route for Owner
+            string staffListHtml = await (await ownerClient.GetAsync(new Uri("/admin/staff", UriKind.Relative))).Content.ReadAsStringAsync();
+            Assert.Contains($"/admin/staff/{staffId}/edit", staffListHtml, StringComparison.Ordinal);
+
+            // 2. GET edit form renders existing details
+            HttpResponseMessage getEditResp = await ownerClient.GetAsync(new Uri($"/admin/staff/{staffId}/edit", UriKind.Relative));
+            Assert.Equal(HttpStatusCode.OK, getEditResp.StatusCode);
+            string editHtml = await getEditResp.Content.ReadAsStringAsync();
+            Assert.Contains("Original Staff Name", editHtml, StringComparison.Ordinal);
+
+            // 3. Invalid empty FullName is rejected
+            HttpResponseMessage invalidPost = await PostFormWithTokenAsync(
+                ownerClient,
+                $"/admin/staff/{staffId}/edit",
+                ExtractAntiforgeryToken(editHtml),
+                new Dictionary<string, string>
+                {
+                    ["Input.FullName"] = " ",
+                    ["Input.PhoneNumber"] = "+8801710025023"
+                });
+            Assert.Equal(HttpStatusCode.OK, invalidPost.StatusCode);
+            Assert.Contains("Full name is required", await invalidPost.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+
+            // 4. Valid POST updates FullName + PhoneNumber and writes audit log
+            HttpResponseMessage validPost = await PostFormWithTokenAsync(
+                ownerClient,
+                $"/admin/staff/{staffId}/edit",
+                ExtractAntiforgeryToken(editHtml),
+                new Dictionary<string, string>
+                {
+                    ["Input.FullName"] = "Updated Staff Name",
+                    ["Input.PhoneNumber"] = "+8801710025023"
+                });
+            Assert.Equal(HttpStatusCode.Redirect, validPost.StatusCode);
+
+            await using (AsyncServiceScope verifyScope = factory.Services.CreateAsyncScope())
+            {
+                AppDbContext db = verifyScope.ServiceProvider.GetRequiredService<AppDbContext>();
+                var updated = await db.Users.AsNoTracking()
+                    .Where(u => u.Id == staffId)
+                    .Select(u => new { u.FullName, u.PhoneNumber })
+                    .SingleAsync();
+                Assert.Equal("Updated Staff Name", updated.FullName);
+                Assert.Equal("+8801710025023", updated.PhoneNumber);
+
+                bool hasAudit = await db.AuditLogs.AsNoTracking()
+                    .AnyAsync(a => a.Action == "staff.updated" && a.EntityId == staffId.ToString());
+                Assert.True(hasAudit);
+            }
+        }
+        finally
+        {
+            await freshPostgres.DisposeAsync();
+        }
+    }
+
     private static HttpClient CreateBrowserClient(
         AppTestFactory factory,
         string clientIp = "203.0.113.10",

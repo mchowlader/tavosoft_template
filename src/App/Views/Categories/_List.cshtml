@@ -50,21 +50,21 @@ else
                     <span>Created: @DhakaTime.FormatDisplay(item.CreatedAtUtc)</span>
                 </div>
 
-                <div class="flex flex-wrap gap-2 pt-1">
+                <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
                     @if (Model.CanEdit)
                     {
-                        <partial name="_Button" model="@(ButtonModel.Edit($"/admin/categories/{item.Id}/edit", useModal: true) with { CssClass = "flex-1" })" />
+                        <partial name="_Button" model="@ButtonModel.EditIcon($"/admin/categories/{item.Id}/edit", useModal: true)" />
                     }
                     @if (Model.CanDelete)
                     {
                         <form method="post"
                               action="/admin/categories/delete"
                               data-confirm-message="Delete category '@item.Name'? You can re-create the same name or slug later."
-                              class="flex-1">
+                              class="inline">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="Id" value="@item.Id" />
                             <input type="hidden" name="RowVersion" value="@item.RowVersion" />
-                            <partial name="_Button" model="@(ButtonModel.Delete() with { CssClass = "w-full" })" />
+                            <partial name="_Button" model="@ButtonModel.DeleteIcon()" />
                         </form>
                     }
                 </div>

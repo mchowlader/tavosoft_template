@@ -32,6 +32,10 @@
        {
            <text>aria-label="@Model.AriaLabel"</text>
        }
+       @if (!string.IsNullOrWhiteSpace(Model.Title) || Model.Size == ButtonSize.Icon)
+       {
+           <text>title="@(Model.Title ?? Model.AriaLabel ?? Model.Label)"</text>
+       }
        @if (!string.IsNullOrWhiteSpace(Model.HtmxGet))
        {
            <text>hx-get="@Model.HtmxGet" hx-target="@(Model.HtmxTarget ?? "#app-modal-body")" hx-swap="@(Model.HtmxSwap ?? "innerHTML")"</text>
@@ -60,6 +64,10 @@ else
             @if (!string.IsNullOrWhiteSpace(Model.AriaLabel))
             {
                 <text>aria-label="@Model.AriaLabel"</text>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.Title) || Model.Size == ButtonSize.Icon)
+            {
+                <text>title="@(Model.Title ?? Model.AriaLabel ?? Model.Label)"</text>
             }
             @if (!string.IsNullOrWhiteSpace(Model.ConfirmMessage))
             {

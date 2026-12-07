@@ -1,0 +1,135 @@
+@model TavoSoft.App.ViewModels.Roles.RolesIndexViewModel
+@{
+    Dictionary<string, string?> queryParams = new(StringComparer.Ordinal)
+    {
+        ["Search"] = Model.Search
+    };
+}
+
+<partial name="_ValidationSummary" model="@("All")" />
+
+@if (Model.RolesPage.Items.Count == 0)
+{
+    <partial name="_EmptyState" model="@(new EmptyStateModel(
+        Title: "No Roles Found",
+        Description: string.IsNullOrWhiteSpace(Model.Search)
+            ? "Create a custom role to grant granular staff permissions."
+            : "No roles matched your search filter.",
+        ActionLabel: Model.CanCreate ? "Create Role" : null,
+        ActionHref: Model.CanCreate ? "/admin/roles/create" : null))" />
+}
+else
+{
+    <!-- Mobile Card Stack (< md) -->
+    <div class="space-y-3 md:hidden">
+        @foreach (var role in Model.RolesPage.Items)
+        {
+            <article class="ts-card space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <h2 class="truncate text-base font-semibold text-[var(--ts-text)]">@role.Name</h2>
+                        @if (!string.IsNullOrWhiteSpace(role.Description))
+                        {
+                            <p class="mt-0.5 text-sm text-[var(--ts-text-muted)]">@role.Description</p>
+                        }
+                    </div>
+                    @if (role.IsSystem)
+                    {
+                        <span class="ts-badge-warning shrink-0">System</span>
+                    }
+                    else
+                    {
+                        <span class="ts-badge-neutral shrink-0">Custom</span>
+                    }
+                </div>
+
+                <div class="ts-num flex flex-wrap gap-2 text-xs font-medium text-[var(--ts-text-muted)]">
+                    <span class="ts-badge-neutral">@role.PermissionCount permissions</span>
+                    <span class="ts-badge-neutral">@role.AssignedStaffCount staff assigned</span>
+                </div>
+
+                <div class="flex flex-wrap gap-2 pt-1">
+                    @if (Model.CanEdit)
+                    {
+                        <partial name="_Button" model="@(ButtonModel.Edit($"/admin/roles/{role.Id}/edit", useModal: false, label: role.IsSystem ? "View Permissions" : "Edit & Permissions") with { CssClass = "flex-1" })" />
+                    }
+                    @if (Model.CanDelete && !role.IsSystem)
+                    {
+                        <form method="post" action="/admin/roles/delete" data-confirm-message="Delete role '@role.Name'? Roles with assigned staff cannot be deleted." class="flex-1">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="RoleId" value="@role.Id" />
+                            <partial name="_Button" model="@(ButtonModel.Delete() with { CssClass = "w-full" })" />
+                        </form>
+                    }
+                </div>
+            </article>
+        }
+    </div>
+
+    <!-- Desktop Table (>= md) -->
+    <div class="ts-table-wrap">
+        <div class="overflow-x-auto">
+            <table class="ts-table">
+                <thead class="ts-thead">
+                    <tr>
+                        <th class="px-4 py-3">Role</th>
+                        <th class="px-4 py-3">Type</th>
+                        <th class="px-4 py-3">Permissions</th>
+                        <th class="px-4 py-3">Assigned Staff</th>
+                        <th class="px-4 py-3 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="ts-tbody">
+                    @foreach (var role in Model.RolesPage.Items)
+                    {
+                        <tr class="ts-tr">
+                            <td class="px-4 py-3">
+                                <div class="font-medium text-[var(--ts-text)]">@role.Name</div>
+                                @if (!string.IsNullOrWhiteSpace(role.Description))
+                                {
+                                    <div class="text-xs text-[var(--ts-text-muted)]">@role.Description</div>
+                                }
+                            </td>
+                            <td class="px-4 py-3">
+                                @if (role.IsSystem)
+                                {
+                                    <span class="ts-badge-warning">System Protected</span>
+                                }
+                                else
+                                {
+                                    <span class="ts-badge-neutral">Custom</span>
+                                }
+                            </td>
+                            <td class="ts-num px-4 py-3 font-medium text-[var(--ts-text)]">@role.PermissionCount</td>
+                            <td class="ts-num px-4 py-3 font-medium text-[var(--ts-text)]">@role.AssignedStaffCount</td>
+                            <td class="px-4 py-3 text-right">
+                                <div class="inline-flex items-center gap-2">
+                                    @if (Model.CanEdit)
+                                    {
+                                        <partial name="_Button" model="@ButtonModel.Edit($"/admin/roles/{role.Id}/edit", useModal: false, label: role.IsSystem ? "View" : "Edit")" />
+                                    }
+                                    @if (Model.CanDelete && !role.IsSystem)
+                                    {
+                                        <form method="post" action="/admin/roles/delete" data-confirm-message="Delete role '@role.Name'? Roles with assigned staff cannot be deleted." class="inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="RoleId" value="@role.Id" />
+                                            <partial name="_Button" model="@ButtonModel.Delete()" />
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<partial name="_Pagination" model="@(new PaginationModel(
+    Model.RolesPage.Page,
+    Model.RolesPage.PageSize,
+    Model.RolesPage.TotalCount,
+    "/admin/roles",
+    queryParams,
+    "#roles-list-region"))" />

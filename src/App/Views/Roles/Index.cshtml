@@ -1,0 +1,36 @@
+@model TavoSoft.App.ViewModels.Roles.RolesIndexViewModel
+@{
+    ViewData["Title"] = "Roles & Permissions";
+    Layout = "_AdminLayout";
+}
+
+<partial name="_PageHeader" model="@(new PageHeaderModel(
+    Title: "Roles & Permissions",
+    ActionLabel: Model.CanCreate ? "Create Role" : null,
+    ActionHref: Model.CanCreate ? "/admin/roles/create" : null))" />
+
+<form method="get"
+      action="/admin/roles"
+      hx-get="/admin/roles"
+      hx-target="#roles-list-region"
+      hx-push-url="true"
+      class="ts-card mb-5">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
+        <div class="sm:col-span-9">
+            <label for="roles-search" class="ts-label">Search Roles</label>
+            <input id="roles-search" name="Search" value="@Model.Search" maxlength="64" class="ts-input" placeholder="Search by role name..." />
+            <span asp-validation-for="Search" class="ts-field-error"></span>
+        </div>
+        <div class="flex gap-2 sm:col-span-3">
+            <partial name="_Button" model="@(ButtonModel.Filter() with { CssClass = "flex-1" })" />
+            @if (!string.IsNullOrWhiteSpace(Model.Search))
+            {
+                <partial name="_Button" model="@ButtonModel.Reset("/admin/roles")" />
+            }
+        </div>
+    </div>
+</form>
+
+<div id="roles-list-region">
+    <partial name="_List" model="Model" />
+</div>

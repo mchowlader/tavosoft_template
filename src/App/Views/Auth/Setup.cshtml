@@ -1,0 +1,52 @@
+@model TavoSoft.App.ViewModels.Auth.SetupViewModel
+@{
+    ViewData["Title"] = "Initial Owner Setup";
+}
+
+<div class="mx-auto max-w-md">
+    <div class="ts-card">
+        <div class="mb-5">
+            <span class="ts-badge-neutral">One-Time Setup</span>
+            <h1 class="mt-2 text-xl font-semibold text-[var(--ts-text)]">Create System Owner</h1>
+            <p class="mt-1 text-sm text-[var(--ts-text-muted)]">
+                This setup page locks permanently after the initial Owner is created.
+            </p>
+        </div>
+
+        <form method="post" action="/setup" class="space-y-4">
+            @Html.AntiForgeryToken()
+            <partial name="_ValidationSummary" model="@("ModelOnly")" />
+
+            <div>
+                <label asp-for="Input.FullName" class="ts-label">Full Name</label>
+                <input asp-for="Input.FullName" class="ts-input" autocomplete="name" required minlength="2" maxlength="150" placeholder="Owner full name" />
+                <span asp-validation-for="Input.FullName" class="ts-field-error"></span>
+            </div>
+
+            <div>
+                <label asp-for="Input.Email" class="ts-label">Email Address</label>
+                <input asp-for="Input.Email" type="email" class="ts-input" autocomplete="email" required maxlength="256" placeholder="owner@company.com" />
+                <span asp-validation-for="Input.Email" class="ts-field-error"></span>
+            </div>
+
+            <div>
+                <label asp-for="Input.Password" class="ts-label">Password</label>
+                <div class="relative">
+                    <input asp-for="Input.Password" type="password" class="ts-input pr-16" autocomplete="new-password" required minlength="10" maxlength="128" />
+                    <button type="button" data-password-toggle="Input_Password" aria-pressed="false" class="absolute inset-y-0 right-0 flex min-w-[44px] items-center px-3 text-xs font-medium text-[var(--ts-text-muted)] hover:text-[var(--ts-text)]">
+                        Show
+                    </button>
+                </div>
+                <span asp-validation-for="Input.Password" class="ts-field-error"></span>
+            </div>
+
+            <div>
+                <label asp-for="Input.ConfirmPassword" class="ts-label">Confirm Password</label>
+                <input asp-for="Input.ConfirmPassword" type="password" class="ts-input" autocomplete="new-password" required minlength="10" maxlength="128" />
+                <span asp-validation-for="Input.ConfirmPassword" class="ts-field-error"></span>
+            </div>
+
+            <partial name="_Button" model="@(new ButtonModel("Create Owner Account", ButtonVariant.Primary, ButtonSize.Standard, Type: "submit", Icon: "save", CssClass: "w-full"))" />
+        </form>
+    </div>
+</div>

@@ -1,0 +1,134 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    string csrfToken = Antiforgery.GetAndStoreTokens(Context).RequestToken ?? string.Empty;
+    string pageTitle = ViewData["Title"] as string ?? "Admin Console";
+    string userEmail = User.FindFirstValue(ClaimTypes.Email) ?? User.Identity?.Name ?? "Staff";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="csrf-token" content="@csrfToken" />
+    <meta name="htmx-config" content='{"allowEval":false,"selfRequestsOnly":true,"includeIndicatorStyles":false}' />
+    <title>@pageTitle — TavoSoft Admin</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="~/manifest.webmanifest" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    <script src="~/js/htmx.min.js" asp-append-version="true" defer></script>
+    <script src="~/js/app.js" asp-append-version="true" defer></script>
+</head>
+<body class="min-h-dvh bg-[var(--ts-canvas)] text-[var(--ts-text)] antialiased">
+    <div class="flex min-h-dvh">
+        <!-- Desktop Fixed Sidebar (Light Neutral Shell) -->
+        <aside class="hidden w-64 shrink-0 flex-col border-r border-[var(--ts-sidebar-border)] bg-[var(--ts-sidebar-bg)] text-[var(--ts-text)] lg:flex">
+            <div class="flex h-14 items-center gap-2.5 border-b border-[var(--ts-sidebar-border)] px-4">
+                <a href="/admin" class="flex min-h-[44px] items-center gap-2.5 text-sm font-semibold tracking-tight text-[var(--ts-text)]">
+                    <span class="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--ts-primary)] text-xs font-bold text-[var(--ts-primary-fg)]">T</span>
+                    <span>TavoSoft</span>
+                </a>
+            </div>
+
+            <div class="flex-1 overflow-y-auto px-3 py-3">
+                @await Component.InvokeAsync("AdminSidebar", new { variant = "sidebar" })
+            </div>
+
+            <div class="border-t border-[var(--ts-sidebar-border)] p-3">
+                <a href="/account" class="mb-2 flex min-h-[44px] items-center truncate rounded-md px-2.5 py-2 text-xs font-medium text-[var(--ts-sidebar-text)] transition-colors hover:bg-[var(--ts-sidebar-hover-bg)] hover:text-[var(--ts-text)]">
+                    <span class="truncate">@userEmail</span>
+                </a>
+                <form method="post" action="/logout">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-[var(--ts-border-strong)] bg-[var(--ts-surface)] px-3 py-2 text-sm font-medium text-[var(--ts-text)] transition-colors hover:bg-[var(--ts-sidebar-hover-bg)]">
+                        <partial name="_Icon" model="@("logout")" />
+                        <span>Sign Out</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Mobile Slide-Over Drawer Backdrop & Panel -->
+        <div class="ts-drawer-backdrop lg:hidden" data-drawer-backdrop="true" data-open="false"></div>
+        <aside class="ts-drawer lg:hidden pt-safe pb-safe" data-drawer="true" data-open="false" aria-hidden="true" aria-label="Admin navigation drawer">
+            <div class="flex h-14 items-center justify-between border-b border-[var(--ts-sidebar-border)] px-4">
+                <span class="flex items-center gap-2 text-sm font-semibold text-[var(--ts-text)]">
+                    <span class="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--ts-primary)] text-xs font-bold text-[var(--ts-primary-fg)]">T</span>
+                    <span>TavoSoft</span>
+                </span>
+                <button type="button"
+                        data-drawer-close="true"
+                        class="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-[var(--ts-sidebar-text)] transition-colors hover:bg-[var(--ts-sidebar-hover-bg)] hover:text-[var(--ts-text)]"
+                        aria-label="Close menu">
+                    <partial name="_Icon" model="@("x")" />
+                </button>
+            </div>
+
+            <div class="px-3 py-3">
+                @await Component.InvokeAsync("AdminSidebar", new { variant = "drawer" })
+            </div>
+
+            <div class="border-t border-[var(--ts-sidebar-border)] p-3">
+                <a href="/account" class="mb-2 flex min-h-[44px] items-center truncate rounded-md px-3 text-sm font-medium text-[var(--ts-sidebar-text)] transition-colors hover:bg-[var(--ts-sidebar-hover-bg)] hover:text-[var(--ts-text)]">
+                    <span class="truncate">@userEmail</span>
+                </a>
+                <form method="post" action="/logout">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-[var(--ts-border-strong)] bg-[var(--ts-surface)] px-3 py-2 text-sm font-medium text-[var(--ts-text)] transition-colors hover:bg-[var(--ts-sidebar-hover-bg)]">
+                        <partial name="_Icon" model="@("logout")" />
+                        <span>Sign Out</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Column -->
+        <div class="flex min-w-0 flex-1 flex-col">
+            <!-- Mobile Fixed Top App Bar -->
+            <header class="sticky top-0 z-30 border-b border-[var(--ts-border)] bg-[var(--ts-surface)] text-[var(--ts-text)] pt-safe lg:hidden">
+                <div class="flex h-14 items-center justify-between gap-2 px-3">
+                    <button type="button"
+                            data-drawer-open="true"
+                            aria-expanded="false"
+                            aria-label="Open navigation menu"
+                            class="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-[var(--ts-text)] transition-colors hover:bg-[var(--ts-surface-muted)]">
+                        <partial name="_Icon" model="@("menu")" />
+                    </button>
+                    <span class="truncate text-sm font-semibold text-[var(--ts-text)]">@pageTitle</span>
+                    <a href="/account" class="ts-link flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md px-2 text-xs">
+                        Account
+                    </a>
+                </div>
+            </header>
+
+            <!-- Desktop Top Subbar -->
+            <header class="hidden h-14 items-center justify-between border-b border-[var(--ts-border)] bg-[var(--ts-surface)] px-6 lg:flex">
+                <span class="text-sm font-semibold text-[var(--ts-text)]">@pageTitle</span>
+                <div class="flex items-center gap-3 text-sm">
+                    <a href="/" class="text-[var(--ts-text-muted)] transition-colors hover:text-[var(--ts-text)]">Home</a>
+                    <span class="text-[var(--ts-border-strong)]" aria-hidden="true">/</span>
+                    <a href="/account" class="ts-link">Profile</a>
+                </div>
+            </header>
+
+            <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 lg:pb-10 pb-mobile-nav">
+                <div id="app-flash-container">
+                    <partial name="_Alert" />
+                </div>
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <!-- Mobile Fixed Bottom Navigation Bar -->
+    <nav aria-label="Mobile admin navigation" class="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--ts-border)] bg-[var(--ts-surface)] text-[var(--ts-text-muted)] pb-safe lg:hidden">
+        @await Component.InvokeAsync("AdminSidebar", new { variant = "bottom" })
+    </nav>
+
+    <dialog id="app-modal" class="ts-modal" aria-label="Modal dialog">
+        <div id="app-modal-body" class="p-5 sm:p-6"></div>
+    </dialog>
+
+    <partial name="_ConfirmDialog" />
+</body>
+</html>

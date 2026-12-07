@@ -1,0 +1,44 @@
+@model TavoSoft.App.ViewModels.Staff.StaffIndexViewModel
+@{
+    ViewData["Title"] = "Staff Management";
+    Layout = "_AdminLayout";
+}
+
+<partial name="_PageHeader" model="@(new PageHeaderModel(
+    Title: "Staff Management",
+    ActionLabel: Model.CanCreate ? "Invite Staff" : null,
+    ActionHref: Model.CanCreate ? "/admin/staff/invite" : null,
+    ActionUseModal: true))" />
+
+<form method="get"
+      action="/admin/staff"
+      hx-get="/admin/staff"
+      hx-target="#staff-list-region"
+      hx-push-url="true"
+      class="ts-card mb-5">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
+        <div class="sm:col-span-6">
+            <label for="staff-search" class="ts-label">Search Staff</label>
+            <input id="staff-search" name="Search" value="@Model.Search" maxlength="100" class="ts-input" placeholder="Search by name or email..." />
+            <span asp-validation-for="Search" class="ts-field-error"></span>
+        </div>
+        <div class="sm:col-span-3">
+            <label for="staff-sort" class="ts-label">Sort By</label>
+            <select id="staff-sort" name="SortBy" class="ts-select">
+                <option value="created" selected="@(Model.SortBy is null or "created")">Newest First</option>
+                <option value="name" selected="@(string.Equals(Model.SortBy, "name", StringComparison.OrdinalIgnoreCase))">Name</option>
+            </select>
+        </div>
+        <div class="flex gap-2 sm:col-span-3">
+            <partial name="_Button" model="@(ButtonModel.Filter() with { CssClass = "flex-1" })" />
+            @if (!string.IsNullOrWhiteSpace(Model.Search))
+            {
+                <partial name="_Button" model="@ButtonModel.Reset("/admin/staff")" />
+            }
+        </div>
+    </div>
+</form>
+
+<div id="staff-list-region">
+    <partial name="_List" model="Model" />
+</div>

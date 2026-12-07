@@ -1,0 +1,62 @@
+@model TavoSoft.App.ViewModels.Auth.RegisterViewModel
+@{
+    ViewData["Title"] = "Create Account";
+}
+
+<div class="mx-auto max-w-md">
+    <div class="ts-card">
+        <div class="mb-5">
+            <h1 class="text-xl font-semibold text-[var(--ts-text)]">Create Account</h1>
+            <p class="mt-1 text-xs text-[var(--ts-text-muted)]">
+                Password: minimum 10 characters with upper/lowercase letters and digits.
+            </p>
+        </div>
+
+        <form method="post" action="/register" class="space-y-4">
+            @Html.AntiForgeryToken()
+            <partial name="_ValidationSummary" model="@("ModelOnly")" />
+
+            <div>
+                <label asp-for="Input.FullName" class="ts-label">Full Name</label>
+                <input asp-for="Input.FullName" class="ts-input" autocomplete="name" required minlength="2" maxlength="150" placeholder="Your full name" />
+                <span asp-validation-for="Input.FullName" class="ts-field-error"></span>
+            </div>
+
+            <div>
+                <label asp-for="Input.Email" class="ts-label">Email Address</label>
+                <input asp-for="Input.Email" type="email" class="ts-input" autocomplete="email" required maxlength="256" placeholder="you@example.com" />
+                <span asp-validation-for="Input.Email" class="ts-field-error"></span>
+            </div>
+
+            <div>
+                <label asp-for="Input.PhoneNumber" class="ts-label">Phone Number <span class="font-normal text-[var(--ts-text-muted)]">(optional)</span></label>
+                <input asp-for="Input.PhoneNumber" type="tel" class="ts-input" autocomplete="tel" maxlength="30" placeholder="+88017..." />
+                <span asp-validation-for="Input.PhoneNumber" class="ts-field-error"></span>
+            </div>
+
+            <div>
+                <label asp-for="Input.Password" class="ts-label">Password</label>
+                <div class="relative">
+                    <input asp-for="Input.Password" type="password" class="ts-input pr-16" autocomplete="new-password" required minlength="10" maxlength="128" />
+                    <button type="button" data-password-toggle="Input_Password" aria-pressed="false" class="absolute inset-y-0 right-0 flex min-w-[44px] items-center px-3 text-xs font-medium text-[var(--ts-text-muted)] hover:text-[var(--ts-text)]">
+                        Show
+                    </button>
+                </div>
+                <span asp-validation-for="Input.Password" class="ts-field-error"></span>
+            </div>
+
+            <div>
+                <label asp-for="Input.ConfirmPassword" class="ts-label">Confirm Password</label>
+                <input asp-for="Input.ConfirmPassword" type="password" class="ts-input" autocomplete="new-password" required minlength="10" maxlength="128" />
+                <span asp-validation-for="Input.ConfirmPassword" class="ts-field-error"></span>
+            </div>
+
+            <partial name="_Button" model="@(new ButtonModel("Create Account", ButtonVariant.Primary, ButtonSize.Standard, Type: "submit", Icon: "save", CssClass: "w-full"))" />
+        </form>
+
+        <div class="mt-5 border-t border-[var(--ts-border)] pt-4 text-center text-sm text-[var(--ts-text-muted)]">
+            Already registered?
+            <a href="/login" class="ts-link inline-flex min-h-[44px] items-center px-1">Sign In</a>
+        </div>
+    </div>
+</div>

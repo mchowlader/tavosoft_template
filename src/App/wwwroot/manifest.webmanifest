@@ -1,0 +1,9 @@
+{
+  "name": "TavoSoft Platform",
+  "short_name": "TavoSoft",
+  "description": "TavoSoft Business Platform",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F7F6",
+  "theme_color": "#18181B"
+}

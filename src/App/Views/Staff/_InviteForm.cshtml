@@ -1,0 +1,70 @@
+@model TavoSoft.App.ViewModels.Staff.StaffInviteViewModel
+@{
+    bool isHtmx = Context.Request.IsHtmxRequest();
+}
+
+<div class="mb-4 flex items-center justify-between gap-3">
+    <h2 class="text-lg font-semibold text-[var(--ts-text)]">Invite New Staff Member</h2>
+    @if (isHtmx)
+    {
+        <partial name="_Button" model="@(new ButtonModel(
+            Label: string.Empty,
+            Variant: ButtonVariant.Ghost,
+            Size: ButtonSize.Icon,
+            Type: "button",
+            Icon: "x",
+            AriaLabel: "Close modal",
+            DataAttributes: new Dictionary<string, string> { ["data-modal-close"] = "true" }))" />
+    }
+</div>
+
+<form method="post"
+      action="/admin/staff/invite"
+      hx-post="@(isHtmx ? "/admin/staff/invite" : null)"
+      hx-target="@(isHtmx ? "#app-modal-body" : null)"
+      hx-swap="@(isHtmx ? "innerHTML" : null)"
+      class="space-y-4">
+    @Html.AntiForgeryToken()
+    <partial name="_ValidationSummary" model="@("ModelOnly")" />
+
+    <div>
+        <label asp-for="Input.FullName" class="ts-label">Full Name</label>
+        <input asp-for="Input.FullName" class="ts-input" autocomplete="name" required minlength="2" maxlength="150" placeholder="Staff full name" />
+        <span asp-validation-for="Input.FullName" class="ts-field-error"></span>
+    </div>
+
+    <div>
+        <label asp-for="Input.Email" class="ts-label">Email Address</label>
+        <input asp-for="Input.Email" type="email" class="ts-input" autocomplete="email" required maxlength="256" placeholder="staff@company.com" />
+        <span asp-validation-for="Input.Email" class="ts-field-error"></span>
+    </div>
+
+    <div>
+        <span class="ts-label">Initial Roles <span class="font-normal text-[var(--ts-text-muted)]">(optional)</span></span>
+        <div class="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            @foreach (var role in Model.AvailableRoles)
+            {
+                bool isChecked = Model.Input.RoleIds.Contains(role.Id);
+                <label class="flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-lg border border-[var(--ts-border)] px-3 py-2 text-sm transition-colors hover:bg-[var(--ts-surface-muted)]">
+                    <input type="checkbox"
+                           name="Input.RoleIds"
+                           value="@role.Id"
+                           checked="@isChecked"
+                           class="ts-checkbox" />
+                    <span class="min-w-0 flex-1 font-medium text-[var(--ts-text)]">@role.Name</span>
+                    @if (role.IsSystem)
+                    {
+                        <span class="ts-badge-warning">System</span>
+                    }
+                </label>
+            }
+        </div>
+        <span asp-validation-for="Input.RoleIds" class="ts-field-error"></span>
+    </div>
+
+    <partial name="_FormActions" model="@(new FormActionsModel(
+        SubmitLabel: "Send Invitation",
+        SubmitIcon: "save",
+        CancelHref: "/admin/staff",
+        IsModal: isHtmx))" />
+</form>

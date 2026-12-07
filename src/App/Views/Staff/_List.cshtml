@@ -1,0 +1,157 @@
+@model TavoSoft.App.ViewModels.Staff.StaffIndexViewModel
+@{
+    Dictionary<string, string?> queryParams = new(StringComparer.Ordinal)
+    {
+        ["Search"] = Model.Search,
+        ["SortBy"] = Model.SortBy,
+        ["SortDesc"] = Model.SortDesc ? "true" : null
+    };
+}
+
+<partial name="_ValidationSummary" model="@("All")" />
+
+@if (Model.StaffPage.Items.Count == 0)
+{
+    <partial name="_EmptyState" model="@(new EmptyStateModel(
+        Title: "No Staff Members Found",
+        Description: string.IsNullOrWhiteSpace(Model.Search)
+            ? "Invite your first team member to collaborate."
+            : "No staff members matched your search filter.",
+        ActionLabel: Model.CanCreate ? "Invite Staff" : null,
+        ActionHref: Model.CanCreate ? "/admin/staff/invite" : null,
+        ActionUseModal: true))" />
+}
+else
+{
+    <!-- Mobile Card Stack (< md) -->
+    <div class="space-y-3 md:hidden">
+        @foreach (var staff in Model.StaffPage.Items)
+        {
+            <article class="ts-card space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <h2 class="truncate text-base font-semibold text-[var(--ts-text)]">@staff.FullName</h2>
+                        <p class="truncate text-sm text-[var(--ts-text-muted)]">@staff.Email</p>
+                    </div>
+                    <span class="@(staff.IsActive ? "ts-badge-success" : "ts-badge-danger") shrink-0">
+                        @(staff.IsActive ? "Active" : staff.HasAcceptedInvite ? "Disabled" : "Pending Invite")
+                    </span>
+                </div>
+
+                <div class="flex flex-wrap gap-1.5">
+                    @if (staff.RoleNames.Count == 0)
+                    {
+                        <span class="ts-badge-neutral">No Roles</span>
+                    }
+                    else
+                    {
+                        @foreach (string roleName in staff.RoleNames)
+                        {
+                            <span class="ts-badge-neutral">@roleName</span>
+                        }
+                    }
+                </div>
+
+                <p class="ts-num text-xs text-[var(--ts-text-muted)]">Created: @DhakaTime.FormatDisplay(staff.CreatedAtUtc)</p>
+
+                <div class="flex flex-wrap gap-2 pt-1">
+                    @if (Model.CanAssignRoles)
+                    {
+                        <partial name="_Button" model="@(ButtonModel.SecondaryLink("Assign Roles", $"/admin/staff/{staff.Id}/roles", "shield", ButtonSize.Compact) with { CssClass = "flex-1" })" />
+                    }
+                    @if (Model.CanToggleStatus)
+                    {
+                        string confirmMsg = staff.IsActive
+                            ? $"Disable {staff.FullName} and revoke active sessions?"
+                            : $"Re-enable {staff.FullName}?";
+                        <form method="post" action="/admin/staff/toggle-status" data-confirm-message="@confirmMsg" class="flex-1">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="StaffUserId" value="@staff.Id" />
+                            <input type="hidden" name="IsActive" value="@(!staff.IsActive ? "true" : "false")" />
+                            <partial name="_Button" model="@(new ButtonModel(staff.IsActive ? "Disable" : "Enable", staff.IsActive ? ButtonVariant.Danger : ButtonVariant.Primary, ButtonSize.Compact, Type: "submit", CssClass: "w-full"))" />
+                        </form>
+                    }
+                </div>
+            </article>
+        }
+    </div>
+
+    <!-- Desktop Table (>= md) -->
+    <div class="ts-table-wrap">
+        <div class="overflow-x-auto">
+            <table class="ts-table">
+                <thead class="ts-thead">
+                    <tr>
+                        <th class="px-4 py-3">Staff Member</th>
+                        <th class="px-4 py-3">Status</th>
+                        <th class="px-4 py-3">Assigned Roles</th>
+                        <th class="px-4 py-3">Created</th>
+                        <th class="px-4 py-3 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="ts-tbody">
+                    @foreach (var staff in Model.StaffPage.Items)
+                    {
+                        <tr class="ts-tr">
+                            <td class="px-4 py-3">
+                                <div class="font-medium text-[var(--ts-text)]">@staff.FullName</div>
+                                <div class="text-xs text-[var(--ts-text-muted)]">@staff.Email</div>
+                            </td>
+                            <td class="px-4 py-3">
+                                <span class="@(staff.IsActive ? "ts-badge-success" : "ts-badge-danger")">
+                                    @(staff.IsActive ? "Active" : staff.HasAcceptedInvite ? "Disabled" : "Pending Invite")
+                                </span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <div class="flex flex-wrap gap-1">
+                                    @if (staff.RoleNames.Count == 0)
+                                    {
+                                        <span class="ts-badge-neutral">None</span>
+                                    }
+                                    else
+                                    {
+                                        @foreach (string roleName in staff.RoleNames)
+                                        {
+                                            <span class="ts-badge-neutral">@roleName</span>
+                                        }
+                                    }
+                                </div>
+                            </td>
+                            <td class="ts-num px-4 py-3 whitespace-nowrap text-xs text-[var(--ts-text-muted)]">
+                                @DhakaTime.FormatDisplay(staff.CreatedAtUtc)
+                            </td>
+                            <td class="px-4 py-3 text-right">
+                                <div class="inline-flex items-center gap-2">
+                                    @if (Model.CanAssignRoles)
+                                    {
+                                        <partial name="_Button" model="@ButtonModel.SecondaryLink("Roles", $"/admin/staff/{staff.Id}/roles", "shield", ButtonSize.Compact)" />
+                                    }
+                                    @if (Model.CanToggleStatus)
+                                    {
+                                        string confirmMsg = staff.IsActive
+                                            ? $"Disable {staff.FullName} and revoke active sessions?"
+                                            : $"Re-enable {staff.FullName}?";
+                                        <form method="post" action="/admin/staff/toggle-status" data-confirm-message="@confirmMsg" class="inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="StaffUserId" value="@staff.Id" />
+                                            <input type="hidden" name="IsActive" value="@(!staff.IsActive ? "true" : "false")" />
+                                            <partial name="_Button" model="@(new ButtonModel(staff.IsActive ? "Disable" : "Enable", staff.IsActive ? ButtonVariant.Danger : ButtonVariant.Primary, ButtonSize.Compact, Type: "submit"))" />
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<partial name="_Pagination" model="@(new PaginationModel(
+    Model.StaffPage.Page,
+    Model.StaffPage.PageSize,
+    Model.StaffPage.TotalCount,
+    "/admin/staff",
+    queryParams,
+    "#staff-list-region"))" />

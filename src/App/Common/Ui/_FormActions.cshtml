@@ -1,0 +1,18 @@
+@model TavoSoft.App.Common.Ui.FormActionsModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@using TavoSoft.App.Common.Ui
+
+<div class="mt-6 flex flex-col-reverse gap-2.5 border-t border-[var(--ts-border)] pt-4 sm:flex-row sm:items-center sm:justify-end">
+    @if (!Model.HideCancel)
+    {
+        <partial name="_Button" model="@ButtonModel.Cancel(Model.CancelHref, Model.IsModal, Model.CancelLabel)" />
+    }
+    <partial name="_Button" model="@(new ButtonModel(
+        Label: Model.SubmitLabel,
+        Variant: Model.SubmitVariant,
+        Size: ButtonSize.Standard,
+        Type: "submit",
+        Icon: Model.SubmitIcon,
+        FullWidthOnMobile: true,
+        ShowLoadingIndicator: true))" />
+</div>

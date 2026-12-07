@@ -1,0 +1,92 @@
+@model TavoSoft.App.Common.Ui.ButtonModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@using TavoSoft.App.Common.Ui
+
+@{
+    string variantClass = Model.Variant switch
+    {
+        ButtonVariant.Primary => "ts-btn-primary",
+        ButtonVariant.Secondary => "ts-btn-secondary",
+        ButtonVariant.Danger => "ts-btn-danger",
+        ButtonVariant.Ghost => "ts-btn-ghost",
+        _ => "ts-btn-primary"
+    };
+
+    string sizeClass = Model.Size switch
+    {
+        ButtonSize.Compact => "ts-btn-compact",
+        ButtonSize.Icon => "ts-btn-icon",
+        _ => string.Empty
+    };
+
+    string widthClass = Model.FullWidthOnMobile ? "w-full sm:w-auto" : string.Empty;
+    string finalClass = string.Join(" ", new[] { variantClass, sizeClass, widthClass, Model.CssClass }
+        .Where(static s => !string.IsNullOrWhiteSpace(s)));
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Href))
+{
+    <a href="@Model.Href"
+       class="@finalClass"
+       @if (!string.IsNullOrWhiteSpace(Model.AriaLabel))
+       {
+           <text>aria-label="@Model.AriaLabel"</text>
+       }
+       @if (!string.IsNullOrWhiteSpace(Model.HtmxGet))
+       {
+           <text>hx-get="@Model.HtmxGet" hx-target="@(Model.HtmxTarget ?? "#app-modal-body")" hx-swap="@(Model.HtmxSwap ?? "innerHTML")"</text>
+       }
+       @if (Model.DataAttributes is not null)
+       {
+           foreach (KeyValuePair<string, string> attr in Model.DataAttributes)
+           {
+               <text> @attr.Key="@attr.Value"</text>
+           }
+       }>
+        @if (!string.IsNullOrWhiteSpace(Model.Icon))
+        {
+            <partial name="_Icon" model="@Model.Icon" />
+        }
+        @if (Model.Size != ButtonSize.Icon && !string.IsNullOrWhiteSpace(Model.Label))
+        {
+            <span>@Model.Label</span>
+        }
+    </a>
+}
+else
+{
+    <button type="@Model.Type"
+            class="@finalClass"
+            @if (!string.IsNullOrWhiteSpace(Model.AriaLabel))
+            {
+                <text>aria-label="@Model.AriaLabel"</text>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.ConfirmMessage))
+            {
+                <text>data-confirm="true" data-confirm-message="@Model.ConfirmMessage"</text>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.HtmxGet))
+            {
+                <text>hx-get="@Model.HtmxGet" hx-target="@(Model.HtmxTarget ?? "#app-modal-body")" hx-swap="@(Model.HtmxSwap ?? "innerHTML")"</text>
+            }
+            @if (Model.DataAttributes is not null)
+            {
+                foreach (KeyValuePair<string, string> attr in Model.DataAttributes)
+                {
+                    <text> @attr.Key="@attr.Value"</text>
+                }
+            }>
+        @if (!string.IsNullOrWhiteSpace(Model.Icon))
+        {
+            <partial name="_Icon" model="@Model.Icon" />
+        }
+        @if (Model.Size != ButtonSize.Icon && !string.IsNullOrWhiteSpace(Model.Label))
+        {
+            <span>@Model.Label</span>
+        }
+        @if (Model.ShowLoadingIndicator)
+        {
+            <span class="htmx-indicator text-xs" aria-hidden="true">...</span>
+        }
+    </button>
+}

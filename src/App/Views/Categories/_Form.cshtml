@@ -1,0 +1,73 @@
+@model TavoSoft.App.ViewModels.Categories.CategoryFormViewModel
+@{
+    bool isHtmx = Context.Request.IsHtmxRequest();
+    string postUrl = Model.IsEdit ? $"/admin/categories/{Model.CategoryId}/edit" : "/admin/categories/create";
+}
+
+<div class="mb-4 flex items-center justify-between gap-3">
+    <h2 class="text-lg font-semibold text-[var(--ts-text)]">@(Model.IsEdit ? "Edit Category" : "New Category")</h2>
+    @if (isHtmx)
+    {
+        <partial name="_Button" model="@(new ButtonModel(
+            Label: string.Empty,
+            Variant: ButtonVariant.Ghost,
+            Size: ButtonSize.Icon,
+            Type: "button",
+            Icon: "x",
+            AriaLabel: "Close modal",
+            DataAttributes: new Dictionary<string, string> { ["data-modal-close"] = "true" }))" />
+    }
+</div>
+
+<form method="post"
+      action="@postUrl"
+      hx-post="@(isHtmx ? postUrl : null)"
+      hx-target="@(isHtmx ? "#app-modal-body" : null)"
+      hx-swap="@(isHtmx ? "innerHTML" : null)"
+      class="space-y-4">
+    @Html.AntiForgeryToken()
+    @if (Model.IsEdit)
+    {
+        <input type="hidden" asp-for="Input.RowVersion" />
+    }
+
+    <partial name="_ValidationSummary" model="@("ModelOnly")" />
+
+    <div>
+        <label asp-for="Input.Name" class="ts-label">Category Name</label>
+        <input asp-for="Input.Name" class="ts-input" required minlength="2" maxlength="100" placeholder="e.g. Electronics" />
+        <span asp-validation-for="Input.Name" class="ts-field-error"></span>
+    </div>
+
+    <div>
+        <label asp-for="Input.Slug" class="ts-label">Slug <span class="font-normal text-[var(--ts-text-muted)]">(optional)</span></label>
+        <input asp-for="Input.Slug" class="ts-input font-mono" maxlength="120" pattern="^[a-z0-9]+(?:-[a-z0-9]+)*$" placeholder="e.g. electronics" />
+        <p class="mt-1 text-xs text-[var(--ts-text-muted)]">Lowercase letters, numbers, and hyphens only. Auto-generated if empty.</p>
+        <span asp-validation-for="Input.Slug" class="ts-field-error"></span>
+    </div>
+
+    <div>
+        <label asp-for="Input.Description" class="ts-label">Description <span class="font-normal text-[var(--ts-text-muted)]">(optional)</span></label>
+        <textarea asp-for="Input.Description" rows="3" class="ts-textarea" maxlength="500" placeholder="Short description for this category..."></textarea>
+        <span asp-validation-for="Input.Description" class="ts-field-error"></span>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-center">
+        <div>
+            <label asp-for="Input.DisplayOrder" class="ts-label">Display Order</label>
+            <input asp-for="Input.DisplayOrder" type="number" min="0" max="100000" required class="ts-input" />
+            <span asp-validation-for="Input.DisplayOrder" class="ts-field-error"></span>
+        </div>
+
+        <label class="flex min-h-[44px] cursor-pointer items-center gap-2.5 pt-2 text-sm font-medium text-[var(--ts-text)] sm:pt-6">
+            <input asp-for="Input.IsActive" type="checkbox" class="ts-checkbox" />
+            <span>Active category</span>
+        </label>
+    </div>
+
+    <partial name="_FormActions" model="@(new FormActionsModel(
+        SubmitLabel: Model.IsEdit ? "Save Changes" : "Create Category",
+        SubmitIcon: "save",
+        CancelHref: "/admin/categories",
+        IsModal: isHtmx))" />
+</form>

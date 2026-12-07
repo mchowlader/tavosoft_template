@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>TavoSoft.Contracts</AssemblyName>
+    <RootNamespace>TavoSoft.Contracts</RootNamespace>
+  </PropertyGroup>
+</Project>

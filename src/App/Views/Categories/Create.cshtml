@@ -1,0 +1,16 @@
+@model TavoSoft.App.ViewModels.Categories.CategoryFormViewModel
+@{
+    ViewData["Title"] = "New Category";
+    Layout = "_AdminLayout";
+}
+
+<partial name="_PageHeader" model="@(new PageHeaderModel(
+    Title: "New Category",
+    BackHref: "/admin/categories",
+    BackLabel: "Back to Categories"))" />
+
+<div class="mx-auto max-w-xl">
+    <div class="ts-card">
+        <partial name="_Form" model="Model" />
+    </div>
+</div>

@@ -1,0 +1,34 @@
+@model TavoSoft.App.Common.Ui.PageHeaderModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@using TavoSoft.App.Common.Ui
+
+<div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div class="min-w-0">
+        @if (!string.IsNullOrWhiteSpace(Model.BackHref))
+        {
+            <a href="@Model.BackHref" class="ts-link mb-1 inline-flex min-h-[44px] items-center gap-1.5 text-sm">
+                <partial name="_Icon" model="@("arrow-left")" />
+                <span>@(Model.BackLabel ?? "Back")</span>
+            </a>
+        }
+        <h1 class="text-xl font-semibold tracking-tight text-[var(--ts-text)] sm:text-2xl">@Model.Title</h1>
+        @if (!string.IsNullOrWhiteSpace(Model.Subtitle))
+        {
+            <p class="mt-0.5 text-sm text-[var(--ts-text-muted)]">@Model.Subtitle</p>
+        }
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ActionLabel) && !string.IsNullOrWhiteSpace(Model.ActionHref))
+    {
+        <partial name="_Button" model="@(new ButtonModel(
+            Label: Model.ActionLabel,
+            Variant: ButtonVariant.Primary,
+            Size: ButtonSize.Standard,
+            Href: Model.ActionHref,
+            Icon: Model.ActionIcon,
+            HtmxGet: Model.ActionUseModal ? Model.ActionHref : null,
+            HtmxTarget: Model.ActionUseModal ? "#app-modal-body" : null,
+            FullWidthOnMobile: true,
+            CssClass: "shrink-0"))" />
+    }
+</div>

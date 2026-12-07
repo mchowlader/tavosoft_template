@@ -1,0 +1,60 @@
+@model TavoSoft.App.ViewModels.Staff.StaffAssignRolesViewModel
+@{
+    ViewData["Title"] = "Assign Staff Roles";
+    Layout = "_AdminLayout";
+}
+
+<partial name="_PageHeader" model="@(new PageHeaderModel(
+    Title: $"Assign Roles — {Model.Staff?.FullName}",
+    Subtitle: Model.Staff?.Email,
+    BackHref: "/admin/staff",
+    BackLabel: "Back to Staff"))" />
+
+<div class="mx-auto max-w-2xl">
+    <div class="ts-card">
+        <form method="post" action="/admin/staff/@(Model.Staff?.Id)/roles" class="space-y-4">
+            @Html.AntiForgeryToken()
+            <partial name="_ValidationSummary" model="@("ModelOnly")" />
+
+            <div>
+                <span class="ts-label">Select Roles</span>
+                <p class="mb-3 text-xs text-[var(--ts-text-muted)]">
+                    Changes take effect immediately across active sessions.
+                </p>
+
+                <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    @foreach (var role in Model.AllRoles)
+                    {
+                        bool isChecked = Model.SelectedRoleIds.Contains(role.Id);
+                        <label class="flex min-h-[52px] cursor-pointer items-start gap-3 rounded-lg border border-[var(--ts-border)] p-3 transition-colors hover:bg-[var(--ts-surface-muted)]">
+                            <input type="checkbox"
+                                   name="SelectedRoleIds"
+                                   value="@role.Id"
+                                   checked="@isChecked"
+                                   class="ts-checkbox mt-0.5" />
+                            <span class="min-w-0 flex-1">
+                                <span class="flex items-center gap-2">
+                                    <span class="font-medium text-[var(--ts-text)]">@role.Name</span>
+                                    @if (role.IsSystem)
+                                    {
+                                        <span class="ts-badge-warning">System</span>
+                                    }
+                                </span>
+                                @if (!string.IsNullOrWhiteSpace(role.Description))
+                                {
+                                    <span class="mt-0.5 block text-xs text-[var(--ts-text-muted)]">@role.Description</span>
+                                }
+                            </span>
+                        </label>
+                    }
+                </div>
+                <span asp-validation-for="SelectedRoleIds" class="ts-field-error"></span>
+            </div>
+
+            <partial name="_FormActions" model="@(new FormActionsModel(
+                SubmitLabel: "Save Role Assignments",
+                SubmitIcon: "save",
+                CancelHref: "/admin/staff"))" />
+        </form>
+    </div>
+</div>

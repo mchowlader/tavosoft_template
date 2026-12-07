@@ -1,0 +1,34 @@
+@model AdminSidebarViewModel
+
+@if (string.Equals(Model.Variant, "bottom", StringComparison.OrdinalIgnoreCase))
+{
+    <div class="flex items-stretch justify-around px-2">
+        @foreach (AdminNavItem item in Model.Items)
+        {
+            bool isActive = item.Href == "/admin"
+                ? string.Equals(Model.CurrentPath.TrimEnd('/'), "/admin", StringComparison.OrdinalIgnoreCase)
+                : Model.CurrentPath.StartsWith(item.Href, StringComparison.OrdinalIgnoreCase);
+
+            <a href="@item.Href" class="@(isActive ? "ts-bottom-nav-item-active" : "ts-bottom-nav-item")">
+                <partial name="_NavIcon" model="item.Icon" />
+                <span class="truncate">@item.Title</span>
+            </a>
+        }
+    </div>
+}
+else
+{
+    <nav aria-label="Admin sidebar navigation" class="space-y-1">
+        @foreach (AdminNavItem item in Model.Items)
+        {
+            bool isActive = item.Href == "/admin"
+                ? string.Equals(Model.CurrentPath.TrimEnd('/'), "/admin", StringComparison.OrdinalIgnoreCase)
+                : Model.CurrentPath.StartsWith(item.Href, StringComparison.OrdinalIgnoreCase);
+
+            <a href="@item.Href" class="@(isActive ? "ts-nav-item-active" : "ts-nav-item")">
+                <partial name="_NavIcon" model="item.Icon" />
+                <span>@item.Title</span>
+            </a>
+        }
+    </nav>
+}

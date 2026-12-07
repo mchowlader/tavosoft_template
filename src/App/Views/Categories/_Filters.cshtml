@@ -1,0 +1,42 @@
+@model TavoSoft.App.ViewModels.Categories.CategoriesIndexViewModel
+
+<form method="get"
+      action="/admin/categories"
+      hx-get="/admin/categories"
+      hx-target="#categories-list-region"
+      hx-push-url="true"
+      class="ts-card mb-5">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-5">
+            <label for="cat-search" class="ts-label">Search Categories</label>
+            <input id="cat-search" name="Search" value="@Model.Search" maxlength="100" class="ts-input" placeholder="Search by name, slug, or description..." />
+            <span asp-validation-for="Search" class="ts-field-error"></span>
+        </div>
+
+        <div class="lg:col-span-2">
+            <label for="cat-status" class="ts-label">Status</label>
+            <select id="cat-status" name="IsActive" class="ts-select">
+                <option value="" selected="@(!Model.IsActive.HasValue)">All</option>
+                <option value="true" selected="@(Model.IsActive == true)">Active</option>
+                <option value="false" selected="@(Model.IsActive == false)">Inactive</option>
+            </select>
+            <span asp-validation-for="IsActive" class="ts-field-error"></span>
+        </div>
+
+        <div class="lg:col-span-2">
+            <label for="cat-sort" class="ts-label">Sort By</label>
+            <select id="cat-sort" name="SortBy" class="ts-select">
+                <option value="displayOrder" selected="@(string.IsNullOrWhiteSpace(Model.SortBy) || string.Equals(Model.SortBy, "displayOrder", StringComparison.OrdinalIgnoreCase))">Display Order</option>
+                <option value="name" selected="@(string.Equals(Model.SortBy, "name", StringComparison.OrdinalIgnoreCase))">Name</option>
+                <option value="created" selected="@(string.Equals(Model.SortBy, "created", StringComparison.OrdinalIgnoreCase))">Newest First</option>
+                <option value="createdAsc" selected="@(string.Equals(Model.SortBy, "createdAsc", StringComparison.OrdinalIgnoreCase))">Oldest First</option>
+            </select>
+            <span asp-validation-for="SortBy" class="ts-field-error"></span>
+        </div>
+
+        <div class="flex gap-2 lg:col-span-3">
+            <partial name="_Button" model="@(ButtonModel.Filter() with { CssClass = "flex-1" })" />
+            <partial name="_Button" model="@ButtonModel.Reset("/admin/categories")" />
+        </div>
+    </div>
+</form>

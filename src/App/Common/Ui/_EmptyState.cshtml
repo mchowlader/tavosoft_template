@@ -1,0 +1,25 @@
+@model TavoSoft.App.Common.Ui.EmptyStateModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@using TavoSoft.App.Common.Ui
+
+<div class="ts-card flex flex-col items-center justify-center py-10 text-center">
+    <div class="mb-3 flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--ts-border)] bg-[var(--ts-surface-muted)] text-[var(--ts-text-muted)]">
+        <partial name="_Icon" model="@("inbox")" />
+    </div>
+    <h2 class="text-base font-semibold text-[var(--ts-text)]">@Model.Title</h2>
+    <p class="mt-1 max-w-md text-sm text-[var(--ts-text-muted)]">@Model.Description</p>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ActionLabel) && !string.IsNullOrWhiteSpace(Model.ActionHref))
+    {
+        <div class="mt-4">
+            <partial name="_Button" model="@(new ButtonModel(
+                Label: Model.ActionLabel,
+                Variant: ButtonVariant.Primary,
+                Size: ButtonSize.Standard,
+                Href: Model.ActionHref,
+                Icon: Model.ActionIcon,
+                HtmxGet: Model.ActionUseModal ? Model.ActionHref : null,
+                HtmxTarget: Model.ActionUseModal ? "#app-modal-body" : null))" />
+        </div>
+    }
+</div>

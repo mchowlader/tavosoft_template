@@ -1,0 +1,45 @@
+@model TavoSoft.App.ViewModels.Audit.AuditIndexViewModel
+@{
+    ViewData["Title"] = "Audit Logs";
+    Layout = "_AdminLayout";
+}
+
+<partial name="_PageHeader" model="@(new PageHeaderModel("Audit Timeline"))" />
+
+<form method="get"
+      action="/admin/audit"
+      hx-get="/admin/audit"
+      hx-target="#audit-list-region"
+      hx-push-url="true"
+      class="ts-card mb-5">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 lg:items-end">
+        <div>
+            <label for="audit-action" class="ts-label">Action</label>
+            <input id="audit-action" name="Action" value="@Model.ActionFilter" maxlength="100" class="ts-input" placeholder="auth.login" />
+            <span asp-validation-for="ActionFilter" class="ts-field-error"></span>
+        </div>
+
+        <div>
+            <label for="audit-entity" class="ts-label">Entity Type</label>
+            <input id="audit-entity" name="EntityType" value="@Model.EntityType" maxlength="100" class="ts-input" placeholder="e.g. User, Role" />
+            <span asp-validation-for="EntityType" class="ts-field-error"></span>
+        </div>
+
+        <div>
+            <label for="audit-ip" class="ts-label">Client IP</label>
+            <input id="audit-ip" name="ClientIp" value="@Model.ClientIp" maxlength="64" class="ts-input" placeholder="203.0.113.10" />
+            <span asp-validation-for="ClientIp" class="ts-field-error"></span>
+        </div>
+
+        <partial name="_DateRangeFilter" model="@(new DateRangeFilterModel(Model.FromDate, Model.ToDate))" />
+
+        <div class="flex gap-2">
+            <partial name="_Button" model="@(ButtonModel.Filter() with { CssClass = "flex-1" })" />
+            <partial name="_Button" model="@ButtonModel.Reset("/admin/audit")" />
+        </div>
+    </div>
+</form>
+
+<div id="audit-list-region">
+    <partial name="_List" model="Model" />
+</div>

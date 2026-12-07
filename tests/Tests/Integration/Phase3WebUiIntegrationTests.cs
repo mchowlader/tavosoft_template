@@ -1,0 +1,887 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using TavoSoft.App.Data;
+using TavoSoft.App.Data.Entities;
+using TavoSoft.Tests.Infrastructure;
+using Xunit;
+
+namespace TavoSoft.Tests.Integration;
+
+[Trait("Category", "PostgresIntegration")]
+public sealed partial class Phase3WebUiIntegrationTests(RealPostgresFixture postgres) : IClassFixture<RealPostgresFixture>
+{
+    private const string StrongPassword1 = "T@voSoft!2026Alpha";
+    private const string StrongPassword2 = "S#curePlate!8842";
+
+    [GeneratedRegex(@"<input[^>]*name=""__RequestVerificationToken""[^>]*value=""([^""]+)""", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+    private static partial Regex AntiforgeryInputRegex();
+
+    [Fact]
+    public async Task StaticAssets_SecurityHeaders_CspNonce_HtmxConfig_And_MobileViewport_Work()
+    {
+        await using AppTestFactory factory = new(postgres);
+        using HttpClient client = CreateBrowserClient(factory);
+
+        foreach (string path in new[] { "/", "/login", "/register" })
+        {
+            HttpResponseMessage resp = await client.GetAsync(new Uri(path, UriKind.Relative));
+            Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+
+            string html = await resp.Content.ReadAsStringAsync();
+            Assert.DoesNotContain("/admin/login", html, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("Staff Portal", html, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("viewport-fit=cover", html, StringComparison.Ordinal);
+            Assert.Contains(@"content='{""allowEval"":false,""selfRequestsOnly"":true,""includeIndicatorStyles"":false}'", html, StringComparison.Ordinal);
+            Assert.Contains(@"name=""csrf-token""", html, StringComparison.Ordinal);
+            Assert.Contains("/css/app.css", html, StringComparison.Ordinal);
+            Assert.Contains("/js/htmx.min.js", html, StringComparison.Ordinal);
+            Assert.Contains("/js/app.js", html, StringComparison.Ordinal);
+
+            string csp = resp.Headers.GetValues("Content-Security-Policy").Single();
+            Assert.Contains("script-src 'self' 'nonce-", csp, StringComparison.Ordinal);
+            Assert.Contains("style-src 'self'", csp, StringComparison.Ordinal);
+            Assert.DoesNotContain("unsafe-inline", csp, StringComparison.Ordinal);
+            Assert.DoesNotContain("unsafe-eval", csp, StringComparison.Ordinal);
+        }
+
+        foreach (string assetPath in new[] { "/css/app.css", "/js/htmx.min.js", "/js/app.js", "/manifest.webmanifest" })
+        {
+            HttpResponseMessage assetResp = await client.GetAsync(new Uri(assetPath, UriKind.Relative));
+            Assert.Equal(HttpStatusCode.OK, assetResp.StatusCode);
+            string body = await assetResp.Content.ReadAsStringAsync();
+            Assert.False(string.IsNullOrWhiteSpace(body), $"Static asset '{assetPath}' returned empty body.");
+        }
+    }
+
+    [Fact]
+    public async Task SetupPage_BootstrapsOwnerOnce_ThenReturns404Forever()
+    {
+        RealPostgresFixture freshPostgres = new();
+        await freshPostgres.InitializeAsync();
+        try
+        {
+            await using AppTestFactory factory = new(freshPostgres);
+            using HttpClient client = CreateBrowserClient(factory, allowAutoRedirect: false);
+
+            HttpResponseMessage getSetup = await client.GetAsync(new Uri("/setup", UriKind.Relative));
+            Assert.Equal(HttpStatusCode.OK, getSetup.StatusCode);
+            string setupHtml = await getSetup.Content.ReadAsStringAsync();
+            string token = ExtractAntiforgeryToken(setupHtml);
+
+            string ownerEmail = $"owner-{Guid.NewGuid():N}@example.com";
+            HttpResponseMessage postSetup = await PostFormWithTokenAsync(
+                client,
+                "/setup",
+                token,
+                new Dictionary<string, string>
+                {
+                    ["Input.FullName"] = "Platform Founder",
+                    ["Input.Email"] = ownerEmail,
+                    ["Input.Password"] = StrongPassword1,
+                    ["Input.ConfirmPassword"] = StrongPassword1
+                });
+
+            Assert.Equal(HttpStatusCode.Redirect, postSetup.StatusCode);
+            Assert.Equal("/admin", postSetup.Headers.Location?.ToString());
+
+            // Verify setup page permanently locks with 404 after bootstrap
+            using HttpClient anonClient = CreateBrowserClient(factory, clientIp: "203.0.113.55", allowAutoRedirect: false);
+            HttpResponseMessage secondGet = await anonClient.GetAsync(new Uri("/setup", UriKind.Relative));
+            Assert.Equal(HttpStatusCode.NotFound, secondGet.StatusCode);
+        }
+        finally
+        {
+            await freshPostgres.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task VisitorFlow_RegisterLoginProfilePasswordUpdateLogout_AndBlockedFromAdmin()
+    {
+        await using AppTestFactory factory = new(postgres);
+        using HttpClient client = CreateBrowserClient(factory, clientIp: "198.51.100.21", allowAutoRedirect: false);
+
+        string email = $"visitor-{Guid.NewGuid():N}@example.com";
+
+        // 1. Register via /register
+        HttpResponseMessage getReg = await client.GetAsync(new Uri("/register", UriKind.Relative));
+        Assert.Equal(HttpStatusCode.OK, getReg.StatusCode);
+        string regHtml = await getReg.Content.ReadAsStringAsync();
+
+        // Dual-side check: rendered HTML form carries client HTML5 constraints
+        Assert.Contains("required", regHtml, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("minlength=\"10\"", regHtml, StringComparison.OrdinalIgnoreCase);
+
+        HttpResponseMessage postReg = await PostFormWithTokenAsync(
+            client,
+            "/register",
+            ExtractAntiforgeryToken(regHtml),
+            new Dictionary<string, string>
+            {
+                ["Input.FullName"] = "Visitor One",
+                ["Input.Email"] = email,
+                ["Input.PhoneNumber"] = "+8801710025023",
+                ["Input.Password"] = StrongPassword1,
+                ["Input.ConfirmPassword"] = StrongPassword1
+            });
+
+        Assert.Equal(HttpStatusCode.Redirect, postReg.StatusCode);
+        Assert.Equal("/login", postReg.Headers.Location?.ToString());
+
+        // 2. Sign in via /login
+        HttpResponseMessage getLogin = await client.GetAsync(new Uri("/login", UriKind.Relative));
+        string loginHtml = await getLogin.Content.ReadAsStringAsync();
+        HttpResponseMessage postLogin = await PostFormWithTokenAsync(
+            client,
+            "/login",
+            ExtractAntiforgeryToken(loginHtml),
+            new Dictionary<string, string>
+            {
+                ["Input.Email"] = email,
+                ["Input.Password"] = StrongPassword1,
+                ["Input.RememberMe"] = "false"
+            });
+
+        Assert.Equal(HttpStatusCode.Redirect, postLogin.StatusCode);
+        Assert.Equal("/account", postLogin.Headers.Location?.ToString());
+
+        // 3. Visitor cannot access /admin (redirected to /access-denied -> 403)
+        HttpResponseMessage adminAttempt = await client.GetAsync(new Uri("/admin", UriKind.Relative));
+        AssertForbiddenRedirect(adminAttempt);
+
+        HttpResponseMessage deniedPage = await client.GetAsync(adminAttempt.Headers.Location!);
+        Assert.Equal(HttpStatusCode.Forbidden, deniedPage.StatusCode);
+
+        // 4. Update profile on /account
+        HttpResponseMessage getAccount = await client.GetAsync(new Uri("/account", UriKind.Relative));
+        Assert.Equal(HttpStatusCode.OK, getAccount.StatusCode);
+        string accountHtml = await getAccount.Content.ReadAsStringAsync();
+        Assert.Contains(email, accountHtml, StringComparison.OrdinalIgnoreCase);
+
+        HttpResponseMessage postProfile = await PostFormWithTokenAsync(
+            client,
+            "/account/profile",
+            ExtractAntiforgeryToken(accountHtml),
+            new Dictionary<string, string>
+            {
+                ["ProfileForm.FullName"] = "Visitor Updated",
+                ["ProfileForm.PhoneNumber"] = "+8801700000001"
+            });
+
+        Assert.Equal(HttpStatusCode.Redirect, postProfile.StatusCode);
+
+        HttpResponseMessage getAccountAfterProfile = await client.GetAsync(new Uri("/account", UriKind.Relative));
+        string updatedAccountHtml = await getAccountAfterProfile.Content.ReadAsStringAsync();
+        Assert.Contains("Visitor Updated", updatedAccountHtml, StringComparison.Ordinal);
+
+            // 5. Wrong current password renders error inside the Change Password card (not Profile Details card)
+            HttpResponseMessage wrongPwResp = await PostFormWithTokenAsync(
+                client,
+                "/account/password",
+                ExtractAntiforgeryToken(updatedAccountHtml),
+                new Dictionary<string, string>
+                {
+                    ["PasswordForm.CurrentPassword"] = "WrongCurrent!999",
+                    ["PasswordForm.NewPassword"] = StrongPassword2,
+                    ["PasswordForm.ConfirmNewPassword"] = StrongPassword2
+                });
+            Assert.Equal(HttpStatusCode.OK, wrongPwResp.StatusCode);
+            string wrongPwHtml = await wrongPwResp.Content.ReadAsStringAsync();
+            Assert.Contains("Incorrect password", wrongPwHtml, StringComparison.OrdinalIgnoreCase);
+
+            // 6. Change password on /account/password
+            HttpResponseMessage postPassword = await PostFormWithTokenAsync(
+                client,
+                "/account/password",
+                ExtractAntiforgeryToken(wrongPwHtml),
+                new Dictionary<string, string>
+                {
+                    ["PasswordForm.CurrentPassword"] = StrongPassword1,
+                    ["PasswordForm.NewPassword"] = StrongPassword2,
+                    ["PasswordForm.ConfirmNewPassword"] = StrongPassword2
+                });
+
+        Assert.Equal(HttpStatusCode.Redirect, postPassword.StatusCode);
+
+        // Still signed in on current browser after RefreshSignInAsync
+        HttpResponseMessage accountStillValid = await client.GetAsync(new Uri("/account", UriKind.Relative));
+        Assert.Equal(HttpStatusCode.OK, accountStillValid.StatusCode);
+
+        // 6. Logout via POST /logout
+        string latestHtml = await accountStillValid.Content.ReadAsStringAsync();
+        HttpResponseMessage postLogout = await PostFormWithTokenAsync(
+            client,
+            "/logout",
+            ExtractAntiforgeryToken(latestHtml),
+            new Dictionary<string, string>());
+
+        Assert.Equal(HttpStatusCode.Redirect, postLogout.StatusCode);
+
+        //Account now redirects back to /login
+        HttpResponseMessage afterLogout = await client.GetAsync(new Uri("/account", UriKind.Relative));
+        Assert.Equal(HttpStatusCode.Redirect, afterLogout.StatusCode);
+        Assert.StartsWith("/login", afterLogout.Headers.Location?.ToString(), StringComparison.OrdinalIgnoreCase);
+
+        // 7. ForgotPassword -> extract single-use reset token -> ResetPassword -> login with new password
+        using HttpClient resetClient = CreateBrowserClient(factory, clientIp: "198.51.100.22", allowAutoRedirect: false);
+        string forgotHtml = await (await resetClient.GetAsync(new Uri("/forgot-password", UriKind.Relative))).Content.ReadAsStringAsync();
+        HttpResponseMessage forgotPost = await PostFormWithTokenAsync(
+            resetClient,
+            "/forgot-password",
+            ExtractAntiforgeryToken(forgotHtml),
+            new Dictionary<string, string> { ["Input.Email"] = email });
+        Assert.Equal(HttpStatusCode.OK, forgotPost.StatusCode);
+        Assert.Contains("password reset instructions", await forgotPost.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
+
+        string resetToken = factory.EmailSink.ExtractTokenFromLatestEmail(email);
+        string resetHtml = await (await resetClient.GetAsync(new Uri($"/reset-password?token={Uri.EscapeDataString(resetToken)}", UriKind.Relative))).Content.ReadAsStringAsync();
+        const string StrongPassword3 = "R#setPlate!7731";
+        HttpResponseMessage resetPost = await PostFormWithTokenAsync(
+            resetClient,
+            "/reset-password",
+            ExtractAntiforgeryToken(resetHtml),
+            new Dictionary<string, string>
+            {
+                ["Input.Token"] = resetToken,
+                ["Input.NewPassword"] = StrongPassword3,
+                ["Input.ConfirmPassword"] = StrongPassword3
+            });
+        Assert.Equal(HttpStatusCode.Redirect, resetPost.StatusCode);
+        Assert.Equal("/login", resetPost.Headers.Location?.ToString());
+    }
+
+    [Fact]
+    public async Task StaffOnboarding_DynamicPermissionGating_AndImmediateRevocationViaAdminUi()
+    {
+        RealPostgresFixture freshPostgres = new();
+        await freshPostgres.InitializeAsync();
+        try
+        {
+            await using AppTestFactory factory = new(freshPostgres);
+            using HttpClient ownerClient = CreateBrowserClient(factory, clientIp: "198.51.100.31", allowAutoRedirect: false);
+            using HttpClient staffClient = CreateBrowserClient(factory, clientIp: "198.51.100.32", allowAutoRedirect: false);
+
+            // 1. Bootstrap Owner via /setup
+            string ownerEmail = $"owner-{Guid.NewGuid():N}@example.com";
+            HttpResponseMessage getSetup = await ownerClient.GetAsync(new Uri("/setup", UriKind.Relative));
+            string setupHtml = await getSetup.Content.ReadAsStringAsync();
+            await PostFormWithTokenAsync(
+                ownerClient,
+                "/setup",
+                ExtractAntiforgeryToken(setupHtml),
+                new Dictionary<string, string>
+                {
+                    ["Input.FullName"] = "Owner Admin",
+                    ["Input.Email"] = ownerEmail,
+                    ["Input.Password"] = StrongPassword1,
+                    ["Input.ConfirmPassword"] = StrongPassword1
+                });
+
+            // 2. Owner creates a custom role 'StaffReader' with ONLY staff.view via /admin/roles/create
+            HttpResponseMessage getCreateRole = await ownerClient.GetAsync(new Uri("/admin/roles/create", UriKind.Relative));
+            Assert.Equal(HttpStatusCode.OK, getCreateRole.StatusCode);
+            string createRoleHtml = await getCreateRole.Content.ReadAsStringAsync();
+
+            HttpResponseMessage postCreateRole = await PostFormWithTokenAsync(
+                ownerClient,
+                "/admin/roles/create",
+                ExtractAntiforgeryToken(createRoleHtml),
+                new Dictionary<string, string>
+                {
+                    ["Input.Name"] = "StaffReader",
+                    ["Input.Description"] = "Read staff list only",
+                    ["Input.PermissionCodes"] = "staff.view"
+                });
+            Assert.Equal(HttpStatusCode.Redirect, postCreateRole.StatusCode);
+
+            Guid staffReaderRoleId;
+            await using (AsyncServiceScope scope = factory.Services.CreateAsyncScope())
+            {
+                AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                staffReaderRoleId = await db.Roles
+                    .AsNoTracking()
+                    .Where(r => r.Name == "StaffReader")
+                    .Select(r => r.Id)
+                    .SingleAsync();
+            }
+
+            // 3. Owner invites Staff via /admin/staff/invite assigned to StaffReader
+            string staffEmail = $"staff-{Guid.NewGuid():N}@example.com";
+            HttpResponseMessage getInvite = await ownerClient.GetAsync(new Uri("/admin/staff/invite", UriKind.Relative));
+            Assert.Equal(HttpStatusCode.OK, getInvite.StatusCode);
+            string inviteHtml = await getInvite.Content.ReadAsStringAsync();
+
+            HttpResponseMessage postInvite = await PostFormWithTokenAsync(
+                ownerClient,
+                "/admin/staff/invite",
+                ExtractAntiforgeryToken(inviteHtml),
+                new Dictionary<string, string>
+                {
+                    ["Input.FullName"] = "Invited Staff",
+                    ["Input.Email"] = staffEmail,
+                    ["Input.RoleIds"] = staffReaderRoleId.ToString()
+                });
+            Assert.Equal(HttpStatusCode.Redirect, postInvite.StatusCode);
+
+            string inviteToken = factory.EmailSink.ExtractTokenFromLatestEmail(staffEmail);
+
+            // 4. Staff accepts invite via /staff/accept-invite and signs in via unified /login
+            HttpResponseMessage getAccept = await staffClient.GetAsync(new Uri($"/staff/accept-invite?token={Uri.EscapeDataString(inviteToken)}", UriKind.Relative));
+            Assert.Equal(HttpStatusCode.OK, getAccept.StatusCode);
+            string acceptHtml = await getAccept.Content.ReadAsStringAsync();
+
+            HttpResponseMessage postAccept = await PostFormWithTokenAsync(
+                staffClient,
+                "/staff/accept-invite",
+                ExtractAntiforgeryToken(acceptHtml),
+                new Dictionary<string, string>
+                {
+                    ["Input.Token"] = inviteToken,
+                    ["Input.Password"] = StrongPassword2,
+                    ["Input.ConfirmPassword"] = StrongPassword2
+                });
+            Assert.Equal(HttpStatusCode.Redirect, postAccept.StatusCode);
+            Assert.Equal("/login", postAccept.Headers.Location?.ToString());
+
+            HttpResponseMessage getStaffLogin = await staffClient.GetAsync(new Uri("/login", UriKind.Relative));
+            string staffLoginHtml = await getStaffLogin.Content.ReadAsStringAsync();
+            HttpResponseMessage postStaffLogin = await PostFormWithTokenAsync(
+                staffClient,
+                "/login",
+                ExtractAntiforgeryToken(staffLoginHtml),
+                new Dictionary<string, string>
+                {
+                    ["Input.Email"] = staffEmail,
+                    ["Input.Password"] = StrongPassword2
+                });
+            Assert.Equal(HttpStatusCode.Redirect, postStaffLogin.StatusCode);
+            Assert.Equal("/admin", postStaffLogin.Headers.Location?.ToString());
+
+            // 5. Staff CAN view /admin/staff (staff.view), CANNOT access invite, roles, audit, or logs
+            Assert.Equal(HttpStatusCode.OK, (await staffClient.GetAsync(new Uri("/admin/staff", UriKind.Relative))).StatusCode);
+            AssertForbiddenRedirect(await staffClient.GetAsync(new Uri("/admin/staff/invite", UriKind.Relative)));
+            AssertForbiddenRedirect(await staffClient.GetAsync(new Uri("/admin/roles", UriKind.Relative)));
+            AssertForbiddenRedirect(await staffClient.GetAsync(new Uri("/admin/audit", UriKind.Relative)));
+            AssertForbiddenRedirect(await staffClient.GetAsync(new Uri("/admin/logs", UriKind.Relative)));
+
+            // 6. Owner grants audit.view by editing StaffReader via /admin/roles/{id}/edit -> immediate effect!
+            HttpResponseMessage getEditRole = await ownerClient.GetAsync(new Uri($"/admin/roles/{staffReaderRoleId}/edit", UriKind.Relative));
+            Assert.Equal(HttpStatusCode.OK, getEditRole.StatusCode);
+            string editRoleHtml = await getEditRole.Content.ReadAsStringAsync();
+
+            List<KeyValuePair<string, string>> addAuditForm =
+            [
+                new("__RequestVerificationToken", ExtractAntiforgeryToken(editRoleHtml)),
+                new("Input.Name", "StaffReader"),
+                new("Input.Description", "Staff and audit reader"),
+                new("Input.PermissionCodes", "staff.view"),
+                new("Input.PermissionCodes", "audit.view")
+            ];
+            HttpResponseMessage postAddAudit = await ownerClient.PostAsync(
+                new Uri($"/admin/roles/{staffReaderRoleId}/edit", UriKind.Relative),
+                new FormUrlEncodedContent(addAuditForm));
+            Assert.Equal(HttpStatusCode.Redirect, postAddAudit.StatusCode);
+
+            // Staff immediately accesses /admin/audit without re-login!
+            Assert.Equal(HttpStatusCode.OK, (await staffClient.GetAsync(new Uri("/admin/audit", UriKind.Relative))).StatusCode);
+
+            // 7. Owner revokes audit.view -> Staff is blocked immediately!
+            HttpResponseMessage getEditRole2 = await ownerClient.GetAsync(new Uri($"/admin/roles/{staffReaderRoleId}/edit", UriKind.Relative));
+            string editRoleHtml2 = await getEditRole2.Content.ReadAsStringAsync();
+            HttpResponseMessage postRemoveAudit = await PostFormWithTokenAsync(
+                ownerClient,
+                $"/admin/roles/{staffReaderRoleId}/edit",
+                ExtractAntiforgeryToken(editRoleHtml2),
+                new Dictionary<string, string>
+                {
+                    ["Input.Name"] = "StaffReader",
+                    ["Input.Description"] = "Staff reader only",
+                    ["Input.PermissionCodes"] = "staff.view"
+                });
+            Assert.Equal(HttpStatusCode.Redirect, postRemoveAudit.StatusCode);
+
+            AssertForbiddenRedirect(await staffClient.GetAsync(new Uri("/admin/audit", UriKind.Relative)));
+
+            // 8. Non-htmx full-page /admin/staff/invite must NOT bind hx-post to #app-modal-body;
+            // htmx GET /admin/staff/invite returns partial and htmx POST validates X-CSRF-TOKEN & emits HX-Trigger closeModal
+            Assert.DoesNotContain(@"hx-target=""#app-modal-body""", inviteHtml, StringComparison.Ordinal);
+
+            using HttpRequestMessage htmxGetInvite = new(HttpMethod.Get, "/admin/staff/invite");
+            htmxGetInvite.Headers.Add("HX-Request", "true");
+            HttpResponseMessage htmxGetInviteResp = await ownerClient.SendAsync(htmxGetInvite);
+            Assert.Equal(HttpStatusCode.OK, htmxGetInviteResp.StatusCode);
+            string htmxInvitePartial = await htmxGetInviteResp.Content.ReadAsStringAsync();
+            Assert.Contains(@"hx-post=""/admin/staff/invite""", htmxInvitePartial, StringComparison.Ordinal);
+            Assert.DoesNotContain("<!DOCTYPE html>", htmxInvitePartial, StringComparison.OrdinalIgnoreCase);
+
+            // 9. Owner AssignRoles & ToggleStatus UI POST (disable staff revokes active cookie immediately)
+            Guid staffUserId;
+            Guid ownerRoleId;
+            await using (AsyncServiceScope scope = factory.Services.CreateAsyncScope())
+            {
+                AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                staffUserId = await db.Users.AsNoTracking().Where(u => u.Email == staffEmail).Select(u => u.Id).SingleAsync();
+                ownerRoleId = await db.Roles.AsNoTracking().Where(r => r.IsSystem).Select(r => r.Id).SingleAsync();
+            }
+
+            // System Owner role edit is blocked cleanly
+            HttpResponseMessage ownerRoleGet = await ownerClient.GetAsync(new Uri($"/admin/roles/{ownerRoleId}/edit", UriKind.Relative));
+            Assert.Equal(HttpStatusCode.OK, ownerRoleGet.StatusCode);
+            string ownerRoleHtml = await ownerRoleGet.Content.ReadAsStringAsync();
+            Assert.Contains("protected system role", ownerRoleHtml, StringComparison.OrdinalIgnoreCase);
+
+            HttpResponseMessage assignGet = await ownerClient.GetAsync(new Uri($"/admin/staff/{staffUserId}/roles", UriKind.Relative));
+            Assert.Equal(HttpStatusCode.OK, assignGet.StatusCode);
+            string assignHtml = await assignGet.Content.ReadAsStringAsync();
+            HttpResponseMessage assignPost = await PostFormWithTokenAsync(
+                ownerClient,
+                $"/admin/staff/{staffUserId}/roles",
+                ExtractAntiforgeryToken(assignHtml),
+                new Dictionary<string, string>()); // Unassign all roles (rotates SecurityStamp)
+            Assert.Equal(HttpStatusCode.Redirect, assignPost.StatusCode);
+
+            // Role change rotates SecurityStamp -> existing cookie is immediately challenged to /login
+            HttpResponseMessage afterRoleChange = await staffClient.GetAsync(new Uri("/admin/staff", UriKind.Relative));
+            Assert.Equal(HttpStatusCode.Redirect, afterRoleChange.StatusCode);
+            Assert.Contains("/login", afterRoleChange.Headers.Location?.ToString(), StringComparison.OrdinalIgnoreCase);
+
+            // Re-authenticating Staff with zero roles allows /admin but blocks /admin/staff with AccessDenied
+            using HttpClient staffClientReauthed = CreateBrowserClient(factory, clientIp: "198.51.100.33", allowAutoRedirect: false);
+            string reauthHtml = await (await staffClientReauthed.GetAsync(new Uri("/login", UriKind.Relative))).Content.ReadAsStringAsync();
+            await PostFormWithTokenAsync(
+                staffClientReauthed,
+                "/login",
+                ExtractAntiforgeryToken(reauthHtml),
+                new Dictionary<string, string>
+                {
+                    ["Input.Email"] = staffEmail,
+                    ["Input.Password"] = StrongPassword2
+                });
+            AssertForbiddenRedirect(await staffClientReauthed.GetAsync(new Uri("/admin/staff", UriKind.Relative)));
+
+            // Now delete empty custom role StaffReader via /admin/roles/delete
+            HttpResponseMessage rolesListGet = await ownerClient.GetAsync(new Uri("/admin/roles", UriKind.Relative));
+            string rolesListHtml = await rolesListGet.Content.ReadAsStringAsync();
+            HttpResponseMessage deleteRolePost = await PostFormWithTokenAsync(
+                ownerClient,
+                "/admin/roles/delete",
+                ExtractAntiforgeryToken(rolesListHtml),
+                new Dictionary<string, string> { ["RoleId"] = staffReaderRoleId.ToString() });
+            Assert.Equal(HttpStatusCode.Redirect, deleteRolePost.StatusCode);
+
+            // Disable Staff via /admin/staff/toggle-status -> Staff session on staffClientReauthed is immediately revoked -> redirects to /login
+            HttpResponseMessage staffListGet = await ownerClient.GetAsync(new Uri("/admin/staff", UriKind.Relative));
+            string staffListHtml = await staffListGet.Content.ReadAsStringAsync();
+            HttpResponseMessage disablePost = await PostFormWithTokenAsync(
+                ownerClient,
+                "/admin/staff/toggle-status",
+                ExtractAntiforgeryToken(staffListHtml),
+                new Dictionary<string, string>
+                {
+                    ["StaffUserId"] = staffUserId.ToString(),
+                    ["IsActive"] = "false"
+                });
+            Assert.Equal(HttpStatusCode.Redirect, disablePost.StatusCode);
+
+            HttpResponseMessage staffAfterDisable = await staffClientReauthed.GetAsync(new Uri("/admin", UriKind.Relative));
+            Assert.Equal(HttpStatusCode.Redirect, staffAfterDisable.StatusCode);
+            Assert.Contains("/login", staffAfterDisable.Headers.Location?.ToString(), StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            await freshPostgres.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task AuditAndErrorLogUi_SearchByRequestId_AndPaginationWork()
+    {
+        RealPostgresFixture freshPostgres = new();
+        await freshPostgres.InitializeAsync();
+        try
+        {
+            await using AppTestFactory factory = new(freshPostgres);
+            using HttpClient ownerClient = CreateBrowserClient(factory, clientIp: "198.51.100.41", allowAutoRedirect: false);
+
+            // Bootstrap Owner
+            HttpResponseMessage getSetup = await ownerClient.GetAsync(new Uri("/setup", UriKind.Relative));
+            string setupHtml = await getSetup.Content.ReadAsStringAsync();
+            await PostFormWithTokenAsync(
+                ownerClient,
+                "/setup",
+                ExtractAntiforgeryToken(setupHtml),
+                new Dictionary<string, string>
+                {
+                    ["Input.FullName"] = "Ops Owner",
+                    ["Input.Email"] = $"ops-{Guid.NewGuid():N}@example.com",
+                    ["Input.Password"] = StrongPassword1,
+                    ["Input.ConfirmPassword"] = StrongPassword1
+                });
+
+            // Trigger unhandled exception on /test/boom and capture RequestId without leaking internal detail
+            using HttpRequestMessage boomReq = new(HttpMethod.Get, "/test/boom");
+            boomReq.Headers.Add("Accept", "application/json");
+            HttpResponseMessage boomResp = await ownerClient.SendAsync(boomReq);
+            Assert.Equal(HttpStatusCode.InternalServerError, boomResp.StatusCode);
+            string boomJson = await boomResp.Content.ReadAsStringAsync();
+            Assert.DoesNotContain("Sensitive internal database detail MUST NOT leak", boomJson, StringComparison.Ordinal);
+
+            Match reqIdMatch = Regex.Match(boomJson, @"""requestId""\s*:\s*""([^""]+)""");
+            Assert.True(reqIdMatch.Success);
+            string requestId = reqIdMatch.Groups[1].Value;
+
+            // Owner searches /admin/logs by RequestId
+            HttpResponseMessage logsResp = await ownerClient.GetAsync(
+                new Uri($"/admin/logs?RequestId={Uri.EscapeDataString(requestId)}", UriKind.Relative));
+            Assert.Equal(HttpStatusCode.OK, logsResp.StatusCode);
+            string logsHtml = await logsResp.Content.ReadAsStringAsync();
+            Assert.Contains(requestId, logsHtml, StringComparison.Ordinal);
+            Assert.Contains("/test/boom", logsHtml, StringComparison.Ordinal);
+
+            // Generate several audit events & test /admin/audit pagination
+            HttpResponseMessage getCreateRole = await ownerClient.GetAsync(new Uri("/admin/roles/create", UriKind.Relative));
+            string createHtml = await getCreateRole.Content.ReadAsStringAsync();
+            await PostFormWithTokenAsync(
+                ownerClient,
+                "/admin/roles/create",
+                ExtractAntiforgeryToken(createHtml),
+                new Dictionary<string, string> { ["Input.Name"] = "AuditPageRole1" });
+
+            HttpResponseMessage getCreateRole2 = await ownerClient.GetAsync(new Uri("/admin/roles/create", UriKind.Relative));
+            string createHtml2 = await getCreateRole2.Content.ReadAsStringAsync();
+            await PostFormWithTokenAsync(
+                ownerClient,
+                "/admin/roles/create",
+                ExtractAntiforgeryToken(createHtml2),
+                new Dictionary<string, string> { ["Input.Name"] = "AuditPageRole2" });
+
+            HttpResponseMessage auditPage = await ownerClient.GetAsync(new Uri("/admin/audit?Page=1&PageSize=2", UriKind.Relative));
+            Assert.Equal(HttpStatusCode.OK, auditPage.StatusCode);
+            string auditHtml = await auditPage.Content.ReadAsStringAsync();
+            Assert.Contains("Showing", auditHtml, StringComparison.Ordinal);
+            Assert.Contains("Next", auditHtml, StringComparison.Ordinal);
+
+            // Page 2 binding works cleanly and out-of-range Page=999 still renders Back to Page 1 pagination
+            HttpResponseMessage auditPage2 = await ownerClient.GetAsync(new Uri("/admin/audit?Page=2&PageSize=2", UriKind.Relative));
+            Assert.Equal(HttpStatusCode.OK, auditPage2.StatusCode);
+            Assert.Contains("Previous", await auditPage2.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+
+            HttpResponseMessage auditPage999 = await ownerClient.GetAsync(new Uri("/admin/audit?Page=999&PageSize=2", UriKind.Relative));
+            Assert.Equal(HttpStatusCode.OK, auditPage999.StatusCode);
+            Assert.Contains("Back to Page 1", await auditPage999.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+
+            // Invalid ClientIp via htmx filter swap renders validation error inside #audit-list-region
+            using HttpRequestMessage invalidIpReq = new(HttpMethod.Get, "/admin/audit?ClientIp=not-an-ip");
+            invalidIpReq.Headers.Add("HX-Request", "true");
+            invalidIpReq.Headers.Add("HX-Target", "audit-list-region");
+            HttpResponseMessage invalidIpResp = await ownerClient.SendAsync(invalidIpReq);
+            Assert.Equal(HttpStatusCode.OK, invalidIpResp.StatusCode);
+            Assert.Contains("valid IPv4 or IPv6", await invalidIpResp.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
+
+            // Inverted date ranges (FromDate > ToDate) are validated inside ListAuditLogsHandler / ListErrorLogsHandler
+            HttpResponseMessage invertedAuditResp = await ownerClient.GetAsync(
+                new Uri("/admin/audit?FromDate=2026-12-10&ToDate=2026-12-01", UriKind.Relative));
+            Assert.Equal(HttpStatusCode.OK, invertedAuditResp.StatusCode);
+            Assert.Contains("From Date cannot be later than To Date", await invertedAuditResp.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
+
+            HttpResponseMessage invertedLogsResp = await ownerClient.GetAsync(
+                new Uri("/admin/logs?FromDate=2026-12-10&ToDate=2026-12-01", UriKind.Relative));
+            Assert.Equal(HttpStatusCode.OK, invertedLogsResp.StatusCode);
+            Assert.Contains("From Date cannot be later than To Date", await invertedLogsResp.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
+
+            // Oversized Action filter maps validation error inline to ActionFilter input
+            string oversizedAction = new('a', 101);
+            HttpResponseMessage oversizedActionResp = await ownerClient.GetAsync(
+                new Uri($"/admin/audit?Action={oversizedAction}", UriKind.Relative));
+            Assert.Equal(HttpStatusCode.OK, oversizedActionResp.StatusCode);
+            string oversizedActionHtml = await oversizedActionResp.Content.ReadAsStringAsync();
+            Assert.Contains("data-valmsg-for=\"ActionFilter\"", oversizedActionHtml, StringComparison.Ordinal);
+            Assert.Contains("Action filter cannot exceed 100 characters", oversizedActionHtml, StringComparison.Ordinal);
+
+            // Inspect /admin/logs/{id} detail page & htmx partial
+            Guid errorLogId;
+            await using (AsyncServiceScope scope = factory.Services.CreateAsyncScope())
+            {
+                AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                errorLogId = await db.ErrorLogs.AsNoTracking().Where(e => e.RequestId == requestId).Select(e => e.Id).SingleAsync();
+            }
+
+            HttpResponseMessage detailPage = await ownerClient.GetAsync(new Uri($"/admin/logs/{errorLogId}", UriKind.Relative));
+            Assert.Equal(HttpStatusCode.OK, detailPage.StatusCode);
+            Assert.Contains(requestId, await detailPage.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        }
+        finally
+        {
+            await freshPostgres.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task DualSideValidation_AntiforgeryEnforcement_OpenRedirectDefense_AndAuthRateLimit_Work()
+    {
+        await using AppTestFactory factory = new(postgres);
+        using HttpClient client = CreateBrowserClient(factory, clientIp: "198.51.100.91", allowAutoRedirect: false);
+
+        // 1. Missing Antiforgery token must return 400 Bad Request
+        HttpResponseMessage missingCsrf = await client.PostAsync(
+            new Uri("/register", UriKind.Relative),
+            new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["Input.FullName"] = "Bad CSRF",
+                ["Input.Email"] = "badcsrf@example.com",
+                ["Input.Password"] = StrongPassword1,
+                ["Input.ConfirmPassword"] = StrongPassword1
+            }));
+        Assert.Equal(HttpStatusCode.BadRequest, missingCsrf.StatusCode);
+
+        // 2. Server-side validation rejects invalid POST directly even if client HTML5 validation is bypassed
+        HttpResponseMessage getReg = await client.GetAsync(new Uri("/register", UriKind.Relative));
+        string regHtml = await getReg.Content.ReadAsStringAsync();
+        string invalidEmail = $"shortpw-{Guid.NewGuid():N}@example.com";
+
+        HttpResponseMessage invalidPost = await PostFormWithTokenAsync(
+            client,
+            "/register",
+            ExtractAntiforgeryToken(regHtml),
+            new Dictionary<string, string>
+            {
+                ["Input.FullName"] = "A",
+                ["Input.Email"] = invalidEmail,
+                ["Input.Password"] = "123",
+                ["Input.ConfirmPassword"] = "123"
+            });
+
+        Assert.Equal(HttpStatusCode.OK, invalidPost.StatusCode);
+        string invalidHtml = await invalidPost.Content.ReadAsStringAsync();
+        Assert.Contains("between 2 and 150", invalidHtml, StringComparison.OrdinalIgnoreCase);
+
+        await using (AsyncServiceScope scope = factory.Services.CreateAsyncScope())
+        {
+            AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            Assert.False(await db.Users.AsNoTracking().AnyAsync(u => u.Email == invalidEmail));
+        }
+
+        // 3. Register valid visitor, then verify Open Redirect protection on /login
+        using HttpClient visitorClient = CreateBrowserClient(factory, clientIp: "198.51.100.92", allowAutoRedirect: false);
+        string visitorEmail = $"openredir-{Guid.NewGuid():N}@example.com";
+        string vRegHtml = await (await visitorClient.GetAsync(new Uri("/register", UriKind.Relative))).Content.ReadAsStringAsync();
+        await PostFormWithTokenAsync(
+            visitorClient,
+            "/register",
+            ExtractAntiforgeryToken(vRegHtml),
+            new Dictionary<string, string>
+            {
+                ["Input.FullName"] = "Redirect Guard",
+                ["Input.Email"] = visitorEmail,
+                ["Input.Password"] = StrongPassword1,
+                ["Input.ConfirmPassword"] = StrongPassword1
+            });
+
+        string evilUrl = Uri.EscapeDataString("https://evil.example/phish");
+        string loginHtml = await (await visitorClient.GetAsync(new Uri($"/login?returnUrl={evilUrl}", UriKind.Relative))).Content.ReadAsStringAsync();
+        HttpResponseMessage postLogin = await PostFormWithTokenAsync(
+            visitorClient,
+            $"/login?returnUrl={evilUrl}",
+            ExtractAntiforgeryToken(loginHtml),
+            new Dictionary<string, string>
+            {
+                ["Input.Email"] = visitorEmail,
+                ["Input.Password"] = StrongPassword1,
+                ["ReturnUrl"] = "//evil.example/steal"
+            });
+
+        Assert.Equal(HttpStatusCode.Redirect, postLogin.StatusCode);
+        Assert.Equal("/account", postLogin.Headers.Location?.ToString());
+
+        // 4. Auth POST rate limiter trips on 4th attempt (AuthPermitLimit = 3 in AppTestFactory)
+        using HttpClient bruteClient = CreateBrowserClient(factory, clientIp: "198.51.100.99", allowAutoRedirect: false);
+        string bruteHtml = await (await bruteClient.GetAsync(new Uri("/login", UriKind.Relative))).Content.ReadAsStringAsync();
+        string bruteCsrf = ExtractAntiforgeryToken(bruteHtml);
+
+        for (int attempt = 0; attempt < 3; attempt++)
+        {
+            HttpResponseMessage attemptResp = await PostFormWithTokenAsync(
+                bruteClient,
+                "/login",
+                bruteCsrf,
+                new Dictionary<string, string>
+                {
+                    ["Input.Email"] = visitorEmail,
+                    ["Input.Password"] = "WrongPassword!99"
+                });
+            Assert.NotEqual(HttpStatusCode.TooManyRequests, attemptResp.StatusCode);
+        }
+
+        HttpResponseMessage rateLimited = await PostFormWithTokenAsync(
+            bruteClient,
+            "/login",
+            bruteCsrf,
+            new Dictionary<string, string>
+            {
+                ["Input.Email"] = visitorEmail,
+                ["Input.Password"] = "WrongPassword!99"
+            });
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, rateLimited.StatusCode);
+        Assert.True(rateLimited.Headers.Contains("Retry-After"));
+    }
+
+    [Fact]
+    public async Task GlobalCsrf_RejectsMissingOrInvalidAntiforgeryTokens_AndMutatesNothing()
+    {
+        RealPostgresFixture freshPostgres = new();
+        await freshPostgres.InitializeAsync();
+        try
+        {
+            await using AppTestFactory factory = new(freshPostgres);
+            using HttpClient ownerClient = CreateBrowserClient(factory, clientIp: "198.51.100.71", allowAutoRedirect: false);
+
+            // Bootstrap Owner + create custom role + invite Staff
+            string ownerEmail = $"csrf-owner-{Guid.NewGuid():N}@example.com";
+            string setupHtml = await (await ownerClient.GetAsync(new Uri("/setup", UriKind.Relative))).Content.ReadAsStringAsync();
+            await PostFormWithTokenAsync(
+                ownerClient,
+                "/setup",
+                ExtractAntiforgeryToken(setupHtml),
+                new Dictionary<string, string>
+                {
+                    ["Input.FullName"] = "CSRF Owner",
+                    ["Input.Email"] = ownerEmail,
+                    ["Input.Password"] = StrongPassword1,
+                    ["Input.ConfirmPassword"] = StrongPassword1
+                });
+
+            string createRoleHtml = await (await ownerClient.GetAsync(new Uri("/admin/roles/create", UriKind.Relative))).Content.ReadAsStringAsync();
+            await PostFormWithTokenAsync(
+                ownerClient,
+                "/admin/roles/create",
+                ExtractAntiforgeryToken(createRoleHtml),
+                new Dictionary<string, string> { ["Input.Name"] = "CsrfProtectedRole" });
+
+            Guid roleId;
+            await using (AsyncServiceScope scope = factory.Services.CreateAsyncScope())
+            {
+                AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                roleId = await db.Roles.AsNoTracking().Where(r => r.Name == "CsrfProtectedRole").Select(r => r.Id).SingleAsync();
+            }
+
+            // 1. Anonymous POST to /login without CSRF token & with forged token -> 400 Bad Request
+            using HttpClient anonClient = CreateBrowserClient(factory, clientIp: "198.51.100.72", allowAutoRedirect: false);
+            HttpResponseMessage loginMissingToken = await anonClient.PostAsync(
+                new Uri("/login", UriKind.Relative),
+                new FormUrlEncodedContent(new Dictionary<string, string>
+                {
+                    ["Input.Email"] = ownerEmail,
+                    ["Input.Password"] = StrongPassword1
+                }));
+            Assert.Equal(HttpStatusCode.BadRequest, loginMissingToken.StatusCode);
+
+            HttpResponseMessage loginForgedToken = await PostFormWithTokenAsync(
+                anonClient,
+                "/login",
+                "forged-invalid-csrf-token",
+                new Dictionary<string, string>
+                {
+                    ["Input.Email"] = ownerEmail,
+                    ["Input.Password"] = StrongPassword1
+                });
+            Assert.Equal(HttpStatusCode.BadRequest, loginForgedToken.StatusCode);
+
+            // 2. Authenticated POSTs without token or with forged token -> 400 Bad Request & zero DB mutation
+            HttpResponseMessage profileMissingToken = await ownerClient.PostAsync(
+                new Uri("/account/profile", UriKind.Relative),
+                new FormUrlEncodedContent(new Dictionary<string, string>
+                {
+                    ["ProfileForm.FullName"] = "Tampered Name"
+                }));
+            Assert.Equal(HttpStatusCode.BadRequest, profileMissingToken.StatusCode);
+
+            HttpResponseMessage deleteMissingToken = await ownerClient.PostAsync(
+                new Uri("/admin/roles/delete", UriKind.Relative),
+                new FormUrlEncodedContent(new Dictionary<string, string>
+                {
+                    ["RoleId"] = roleId.ToString()
+                }));
+            Assert.Equal(HttpStatusCode.BadRequest, deleteMissingToken.StatusCode);
+
+            HttpResponseMessage toggleForgedToken = await PostFormWithTokenAsync(
+                ownerClient,
+                "/admin/staff/toggle-status",
+                "forged-invalid-csrf-token",
+                new Dictionary<string, string>
+                {
+                    ["StaffUserId"] = Guid.NewGuid().ToString(),
+                    ["IsActive"] = "false"
+                });
+            Assert.Equal(HttpStatusCode.BadRequest, toggleForgedToken.StatusCode);
+
+            await using (AsyncServiceScope verifyScope = factory.Services.CreateAsyncScope())
+            {
+                AppDbContext db = verifyScope.ServiceProvider.GetRequiredService<AppDbContext>();
+                Assert.True(await db.Roles.AsNoTracking().AnyAsync(r => r.Id == roleId));
+                string storedName = await db.Users.AsNoTracking().Where(u => u.Email == ownerEmail).Select(u => u.FullName).SingleAsync();
+                Assert.Equal("CSRF Owner", storedName);
+            }
+        }
+        finally
+        {
+            await freshPostgres.DisposeAsync();
+        }
+    }
+
+    private static HttpClient CreateBrowserClient(
+        AppTestFactory factory,
+        string clientIp = "203.0.113.10",
+        bool allowAutoRedirect = true)
+    {
+        HttpClient client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = allowAutoRedirect,
+            HandleCookies = true
+        });
+        client.DefaultRequestHeaders.Add(AppTestFactory.TestRemoteIpHeader, clientIp);
+        return client;
+    }
+
+    private static string ExtractAntiforgeryToken(string html)
+    {
+        Match match = AntiforgeryInputRegex().Match(html);
+        Assert.True(match.Success, "Could not locate __RequestVerificationToken hidden field in rendered HTML.");
+        return match.Groups[1].Value;
+    }
+
+    private static async Task<HttpResponseMessage> PostFormWithTokenAsync(
+        HttpClient client,
+        string url,
+        string antiforgeryToken,
+        Dictionary<string, string> fields)
+    {
+        List<KeyValuePair<string, string>> payload =
+        [
+            new("__RequestVerificationToken", antiforgeryToken)
+        ];
+        foreach (KeyValuePair<string, string> kvp in fields)
+        {
+            payload.Add(new KeyValuePair<string, string>(kvp.Key, kvp.Value));
+        }
+
+        return await client.PostAsync(new Uri(url, UriKind.Relative), new FormUrlEncodedContent(payload));
+    }
+
+    private static void AssertForbiddenRedirect(HttpResponseMessage response)
+    {
+        if (response.StatusCode == HttpStatusCode.Forbidden)
+        {
+            return;
+        }
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Uri? location = response.Headers.Location;
+        Assert.NotNull(location);
+        string path = location.IsAbsoluteUri ? location.AbsolutePath : location.OriginalString;
+        Assert.StartsWith("/access-denied", path, StringComparison.OrdinalIgnoreCase);
+    }
+}

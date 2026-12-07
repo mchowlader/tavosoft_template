@@ -1,0 +1,64 @@
+@model TavoSoft.Contracts.Features.Audit.ErrorLogDetailDto
+@{
+    bool isHtmx = Context.Request.IsHtmxRequest();
+}
+
+<div class="space-y-4">
+    <div class="flex items-start justify-between gap-3">
+        <div>
+            <span class="ts-badge-danger">@Model.HttpMethod @Model.StatusCode</span>
+            <h2 class="mt-2 font-mono text-base font-semibold text-[var(--ts-text)] break-all">@Model.RequestPath</h2>
+            <p class="ts-num mt-0.5 text-xs text-[var(--ts-text-muted)]">@DhakaTime.FormatDisplay(Model.OccurredAtUtc)</p>
+        </div>
+        @if (isHtmx)
+        {
+            <partial name="_Button" model="@(new ButtonModel(
+                Label: string.Empty,
+                Variant: ButtonVariant.Ghost,
+                Size: ButtonSize.Icon,
+                Type: "button",
+                Icon: "x",
+                AriaLabel: "Close modal",
+                DataAttributes: new Dictionary<string, string> { ["data-modal-close"] = "true" }))" />
+        }
+    </div>
+
+    <dl class="grid grid-cols-1 gap-2 rounded-lg border border-[var(--ts-border)] bg-[var(--ts-surface-muted)] p-3 text-xs sm:grid-cols-2">
+        <div>
+            <dt class="font-semibold text-[var(--ts-text-muted)]">Request ID</dt>
+            <dd class="mt-0.5 font-mono text-[var(--ts-text)] break-all">@Model.RequestId</dd>
+        </div>
+        <div>
+            <dt class="font-semibold text-[var(--ts-text-muted)]">Client IP</dt>
+            <dd class="mt-0.5 font-mono text-[var(--ts-text)]">@(Model.ClientIp ?? "-")</dd>
+        </div>
+        <div>
+            <dt class="font-semibold text-[var(--ts-text-muted)]">Exception Type</dt>
+            <dd class="mt-0.5 font-mono text-red-700 break-all">@Model.ExceptionType</dd>
+        </div>
+        <div>
+            <dt class="font-semibold text-[var(--ts-text-muted)]">Redacted Query</dt>
+            <dd class="mt-0.5 font-mono text-[var(--ts-text)] break-all">@(Model.QueryString ?? "-")</dd>
+        </div>
+    </dl>
+
+    <div>
+        <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--ts-text-muted)]">Message</h3>
+        <p class="mt-1 text-sm font-medium text-red-800 break-words">@Model.Message</p>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.StackTrace))
+    {
+        <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--ts-text-muted)]">Stack Trace</h3>
+            <pre class="mt-1 max-h-64 overflow-auto rounded-lg border border-[var(--ts-border)] bg-zinc-950 p-3 font-mono text-xs text-zinc-200">@Model.StackTrace</pre>
+        </div>
+    }
+
+    @if (isHtmx)
+    {
+        <div class="flex justify-end pt-2">
+            <partial name="_Button" model="@ButtonModel.Cancel(closeModal: true, label: "Close")" />
+        </div>
+    }
+</div>

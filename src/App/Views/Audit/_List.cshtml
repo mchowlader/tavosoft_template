@@ -1,0 +1,89 @@
+@model TavoSoft.App.ViewModels.Audit.AuditIndexViewModel
+@{
+    Dictionary<string, string?> queryParams = new(StringComparer.Ordinal)
+    {
+        ["Action"] = Model.ActionFilter,
+        ["EntityType"] = Model.EntityType,
+        ["ClientIp"] = Model.ClientIp,
+        ["FromDate"] = Model.FromDate?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
+        ["ToDate"] = Model.ToDate?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)
+    };
+}
+
+<partial name="_ValidationSummary" model="@("All")" />
+
+@if (Model.AuditPage.Items.Count == 0)
+{
+    <partial name="_EmptyState" model="@(new EmptyStateModel(
+        Title: "No Audit Events Found",
+        Description: "No audit trail records matched your active filters."))" />
+}
+else
+{
+    <!-- Mobile Card Stack (< md) -->
+    <div class="space-y-3 md:hidden">
+        @foreach (var item in Model.AuditPage.Items)
+        {
+            <article class="ts-card space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                    <span class="ts-badge-neutral font-mono">@item.Action</span>
+                    <span class="ts-num text-xs text-[var(--ts-text-muted)]">@DhakaTime.FormatDisplay(item.OccurredAtUtc)</span>
+                </div>
+                <p class="text-sm font-medium text-[var(--ts-text)]">@item.Summary</p>
+                <div class="grid grid-cols-2 gap-1.5 text-xs text-[var(--ts-text-muted)]">
+                    <div class="min-w-0 break-words">Entity: <span class="font-semibold text-[var(--ts-text)]">@item.EntityType</span></div>
+                    <div class="min-w-0 break-words">Actor: <span class="font-semibold text-[var(--ts-text)]">@item.ActorType</span></div>
+                    <div class="min-w-0 break-all">IP: <span class="font-mono">@(item.ClientIp ?? "-")</span></div>
+                    <div class="min-w-0 truncate">Req: <span class="font-mono">@item.RequestId</span></div>
+                </div>
+            </article>
+        }
+    </div>
+
+    <!-- Desktop Table (>= md) -->
+    <div class="ts-table-wrap">
+        <div class="overflow-x-auto">
+            <table class="ts-table">
+                <thead class="ts-thead">
+                    <tr>
+                        <th class="px-4 py-3">Time (Dhaka)</th>
+                        <th class="px-4 py-3">Action</th>
+                        <th class="px-4 py-3">Summary</th>
+                        <th class="px-4 py-3">Actor / Entity</th>
+                        <th class="px-4 py-3">Client IP / Request ID</th>
+                    </tr>
+                </thead>
+                <tbody class="ts-tbody">
+                    @foreach (var item in Model.AuditPage.Items)
+                    {
+                        <tr class="ts-tr">
+                            <td class="ts-num px-4 py-3 whitespace-nowrap text-xs text-[var(--ts-text-muted)]">
+                                @DhakaTime.FormatDisplay(item.OccurredAtUtc)
+                            </td>
+                            <td class="px-4 py-3">
+                                <span class="ts-badge-neutral font-mono">@item.Action</span>
+                            </td>
+                            <td class="px-4 py-3 text-[var(--ts-text)]">@item.Summary</td>
+                            <td class="px-4 py-3 text-xs text-[var(--ts-text-muted)]">
+                                <div class="font-semibold text-[var(--ts-text)]">@item.ActorType</div>
+                                <div>@item.EntityType (@item.EntityId)</div>
+                            </td>
+                            <td class="px-4 py-3 text-xs text-[var(--ts-text-muted)]">
+                                <div class="font-mono">@(item.ClientIp ?? "-")</div>
+                                <div class="max-w-[180px] truncate font-mono opacity-75">@item.RequestId</div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<partial name="_Pagination" model="@(new PaginationModel(
+    Model.AuditPage.Page,
+    Model.AuditPage.PageSize,
+    Model.AuditPage.TotalCount,
+    "/admin/audit",
+    queryParams,
+    "#audit-list-region"))" />

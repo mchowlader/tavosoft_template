@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build, Test & Vulnerability Scan
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: postgres
+          POSTGRES_USER: tavosoft_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U tavosoft_test -d postgres"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore dependencies
+        run: dotnet restore TavoSoft.slnx
+
+      - name: Build (Release, zero warnings)
+        run: dotnet build TavoSoft.slnx --no-restore -c Release
+
+      - name: Run tests
+        env:
+          TEST_PG_CONNECTION: Host=127.0.0.1;Port=5432;Database=postgres;Username=tavosoft_test
+        run: dotnet test TavoSoft.slnx --no-build -c Release --verbosity normal
+
+      - name: Check for vulnerable NuGet packages (fail on findings)
+        shell: bash
+        run: |
+          dotnet list TavoSoft.slnx package --vulnerable --include-transitive
+          dotnet list TavoSoft.slnx package --vulnerable --include-transitive --format json > vuln.json
+          VULN_COUNT=$(jq '[.projects[]?.frameworks[]? | ((.topLevelPackages // [])[], (.transitivePackages // [])[]) | select((.vulnerabilities // []) | length > 0)] | length' vuln.json)
+          rm -f vuln.json
+          if [ "$VULN_COUNT" -gt 0 ]; then
+            echo "::error::Found $VULN_COUNT vulnerable package(s). Upgrade or mitigate before merging."
+            exit 1
+          fi
+
+  secret-scan:
+    name: Secret Scan (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

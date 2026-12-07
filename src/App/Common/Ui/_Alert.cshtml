@@ -1,0 +1,22 @@
+@using TavoSoft.App.Common.Ui
+@if (TempData[FlashTempDataKeys.Message] is string flashMessage && !string.IsNullOrWhiteSpace(flashMessage))
+{
+    string kind = TempData[FlashTempDataKeys.Kind] as string ?? "info";
+    string boxClasses = kind switch
+    {
+        "error" => "border-red-200 bg-red-50 text-red-800",
+        "warning" => "border-amber-200 bg-amber-50 text-amber-900",
+        _ => "border-emerald-200 bg-emerald-50 text-emerald-900"
+    };
+    string ariaRole = kind == "error" ? "alert" : "status";
+
+    <div class="mb-4 flex items-start justify-between gap-3 rounded-lg border px-4 py-3 text-sm font-medium @boxClasses" role="@ariaRole">
+        <span>@flashMessage</span>
+        <button type="button"
+                class="min-h-[44px] min-w-[44px] shrink-0 rounded-md px-2.5 text-xs font-medium opacity-75 hover:opacity-100"
+                data-alert-dismiss="true"
+                aria-label="Dismiss notification">
+            Close
+        </button>
+    </div>
+}

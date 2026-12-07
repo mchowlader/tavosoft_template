@@ -1,0 +1,17 @@
+@model TavoSoft.App.ViewModels.Categories.CategoriesIndexViewModel
+@{
+    ViewData["Title"] = "Categories";
+    Layout = "_AdminLayout";
+}
+
+<partial name="_PageHeader" model="@(new PageHeaderModel(
+    Title: "Categories",
+    ActionLabel: Model.CanCreate ? "New Category" : null,
+    ActionHref: Model.CanCreate ? "/admin/categories/create" : null,
+    ActionUseModal: true))" />
+
+<partial name="_Filters" model="Model" />
+
+<div id="categories-list-region">
+    <partial name="_List" model="Model" />
+</div>

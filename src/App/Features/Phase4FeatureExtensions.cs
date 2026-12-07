@@ -1,5 +1,6 @@
 using TavoSoft.App.Common.Ui;
 using TavoSoft.App.Features.Categories;
+using TavoSoft.App.Features.Settings;
 
 namespace TavoSoft.App.Features;
 
@@ -12,6 +13,9 @@ public static class Phase4FeatureExtensions
         services.AddScoped<CreateCategoryHandler>();
         services.AddScoped<UpdateCategoryHandler>();
         services.AddScoped<DeleteCategoryHandler>();
+
+        services.AddScoped<GetSiteSettingsHandler>();
+        services.AddScoped<UpdateSiteSettingsHandler>();
 
         return services;
     }
@@ -27,6 +31,14 @@ public static class Phase4FeatureExtensions
             RequiredPermission: CategoriesPermissions.View,
             Order: 15,
             ShowInMobileBottomNav: true));
+
+        menu.Register(new AdminNavItem(
+            Title: "Settings",
+            Href: "/admin/settings",
+            Icon: "edit",
+            RequiredPermission: SettingsPermissions.View,
+            Order: 50,
+            ShowInMobileBottomNav: false));
 
         return app;
     }

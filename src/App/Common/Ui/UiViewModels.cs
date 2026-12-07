@@ -209,6 +209,12 @@ public sealed record PageHeaderModel(
     string? BackLabel = null,
     string? ActionIcon = "plus");
 
+public sealed record ModalHeaderModel(
+    string Title,
+    string? Subtitle = null,
+    string? Icon = null,
+    bool ShowClose = true);
+
 public sealed record EmptyStateModel(
     string Title,
     string Description,

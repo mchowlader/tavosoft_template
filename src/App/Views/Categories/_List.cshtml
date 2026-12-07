@@ -19,7 +19,7 @@
         Description: string.IsNullOrWhiteSpace(Model.Search) && !Model.IsActive.HasValue
             ? "Create your first category to organize items cleanly."
             : "No categories matched your active filters.",
-        ActionLabel: Model.CanCreate ? "New Category" : null,
+        ActionLabel: Model.CanCreate ? "Create" : null,
         ActionHref: Model.CanCreate ? "/admin/categories/create" : null,
         ActionUseModal: true))" />
 }
@@ -51,6 +51,7 @@ else
                 </div>
 
                 <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                    <partial name="_Button" model="@ButtonModel.ViewIcon($"/admin/categories/{item.Id}", useModal: true)" />
                     @if (Model.CanEdit)
                     {
                         <partial name="_Button" model="@ButtonModel.EditIcon($"/admin/categories/{item.Id}/edit", useModal: true)" />

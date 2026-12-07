@@ -12,14 +12,11 @@
         </div>
         @if (isHtmx)
         {
-            <partial name="_Button" model="@(new ButtonModel(
-                Label: string.Empty,
-                Variant: ButtonVariant.Ghost,
-                Size: ButtonSize.Icon,
-                Type: "button",
-                Icon: "x",
-                AriaLabel: "Close modal",
-                DataAttributes: new Dictionary<string, string> { ["data-modal-close"] = "true" }))" />
+            <button type="button" data-modal-close="true" class="ts-modal-close" aria-label="Close" title="Close">
+                <span class="ts-modal-close-dot">
+                    <partial name="_Icon" model="@("x")" />
+                </span>
+            </button>
         }
     </div>
 

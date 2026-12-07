@@ -17,7 +17,7 @@
         Description: string.IsNullOrWhiteSpace(Model.Search)
             ? "Invite your first team member to collaborate."
             : "No staff members matched your search filter.",
-        ActionLabel: Model.CanCreate ? "Invite Staff" : null,
+        ActionLabel: Model.CanCreate ? "Invite" : null,
         ActionHref: Model.CanCreate ? "/admin/staff/invite" : null,
         ActionUseModal: true))" />
 }
@@ -71,7 +71,10 @@ else
                     {
                         <partial name="_Button" model="@(new ButtonModel("Assign Roles", ButtonVariant.Secondary, ButtonSize.Icon, Href: $"/admin/staff/{staff.Id}/roles", Icon: "shield", AriaLabel: "Assign Roles", Title: "Assign Roles"))" />
                     }
-                    @if (Model.CanToggleStatus)
+                    @{
+                        bool isOwner = staff.RoleNames.Contains("Owner", StringComparer.OrdinalIgnoreCase);
+                    }
+                    @if (Model.CanToggleStatus && !isOwner)
                     {
                         string confirmMsg = staff.IsActive
                             ? $"Disable {staff.FullName} and revoke active sessions?"
@@ -81,7 +84,7 @@ else
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="StaffUserId" value="@staff.Id" />
                             <input type="hidden" name="IsActive" value="@(!staff.IsActive ? "true" : "false")" />
-                            <partial name="_Button" model="@(new ButtonModel(toggleLabel, staff.IsActive ? ButtonVariant.Danger : ButtonVariant.Primary, ButtonSize.Icon, Type: "submit", Icon: staff.IsActive ? "lock" : "save", AriaLabel: toggleLabel, Title: toggleLabel))" />
+                            <partial name="_Button" model="@(new ButtonModel(toggleLabel, staff.IsActive ? ButtonVariant.Danger : ButtonVariant.Primary, ButtonSize.Compact, Type: "submit", Icon: staff.IsActive ? "lock" : "save", AriaLabel: toggleLabel, Title: toggleLabel))" />
                         </form>
                     }
                 </div>
@@ -151,7 +154,10 @@ else
                                     {
                                         <partial name="_Button" model="@(new ButtonModel("Assign Roles", ButtonVariant.Secondary, ButtonSize.Icon, Href: $"/admin/staff/{staff.Id}/roles", Icon: "shield", AriaLabel: "Assign Roles", Title: "Assign Roles"))" />
                                     }
-                                    @if (Model.CanToggleStatus)
+                                    @{
+                                        bool isOwner = staff.RoleNames.Contains("Owner", StringComparer.OrdinalIgnoreCase);
+                                    }
+                                    @if (Model.CanToggleStatus && !isOwner)
                                     {
                                         string confirmMsg = staff.IsActive
                                             ? $"Disable {staff.FullName} and revoke active sessions?"
@@ -161,7 +167,7 @@ else
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="StaffUserId" value="@staff.Id" />
                                             <input type="hidden" name="IsActive" value="@(!staff.IsActive ? "true" : "false")" />
-                                            <partial name="_Button" model="@(new ButtonModel(toggleLabel, staff.IsActive ? ButtonVariant.Danger : ButtonVariant.Primary, ButtonSize.Icon, Type: "submit", Icon: staff.IsActive ? "lock" : "save", AriaLabel: toggleLabel, Title: toggleLabel))" />
+                                            <partial name="_Button" model="@(new ButtonModel(toggleLabel, staff.IsActive ? ButtonVariant.Danger : ButtonVariant.Primary, ButtonSize.Compact, Type: "submit", Icon: staff.IsActive ? "lock" : "save", AriaLabel: toggleLabel, Title: toggleLabel))" />
                                         </form>
                                     }
                                 </div>

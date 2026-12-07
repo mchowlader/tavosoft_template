@@ -5,18 +5,13 @@
     string actionUrl = $"/admin/staff/{staffId}/edit";
 }
 
-<div class="mb-4 flex items-center justify-between gap-3">
-    <h2 class="text-lg font-semibold text-[var(--ts-text)]">Edit Staff Member</h2>
-    @if (isHtmx)
-    {
-        <button type="button"
-                data-modal-close="true"
-                class="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-[var(--ts-text-muted)] transition-colors hover:bg-[var(--ts-surface-muted)] hover:text-[var(--ts-text)]"
-                aria-label="Close modal">
-            <partial name="_Icon" model="@("x")" />
-        </button>
-    }
-</div>
+@if (isHtmx)
+{
+    <partial name="_ModalHeader" model="@(new ModalHeaderModel(
+        Title: "Edit Staff",
+        Subtitle: "Update staff member details.",
+        Icon: "users"))" />
+}
 
 <form method="post"
       action="@actionUrl"
@@ -50,7 +45,7 @@
     </div>
 
     <partial name="_FormActions" model="@(new FormActionsModel(
-        SubmitLabel: "Save Changes",
+        SubmitLabel: "Save",
         SubmitIcon: "save",
         CancelHref: isHtmx ? null : "/admin/staff",
         IsModal: isHtmx))" />

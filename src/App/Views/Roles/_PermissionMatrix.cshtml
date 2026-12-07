@@ -89,7 +89,7 @@
                         </div>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-1.5 md:contents">
+                    <div class="grid grid-cols-2 gap-2 md:contents">
                         @foreach (string action in standardActions)
                         {
                             if (byAction.TryGetValue(action, out PermissionDescriptorEntry? entry))
@@ -101,7 +101,7 @@
                                 <div class="md:flex md:justify-center">
                                     @if (Model.IsReadOnly)
                                     {
-                                        <span class="inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-2 text-xs font-medium @(isChecked ? "text-[var(--ts-accent)]" : "text-[var(--ts-border-strong)]")" title="@perm.Description">
+                                        <span class="inline-flex min-h-[44px] w-full items-center gap-1.5 rounded-xl border border-[var(--ts-border)] px-3 text-xs font-medium md:min-h-[36px] md:w-auto md:justify-center md:border-0 md:px-2 @(isChecked ? "text-[var(--ts-accent)]" : "text-[var(--ts-border-strong)]")" title="@perm.Description">
                                             @if (isChecked)
                                             {
                                                 <span class="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[var(--ts-accent-soft)] text-[var(--ts-accent)]">
@@ -117,7 +117,7 @@
                                     }
                                     else
                                     {
-                                        <label class="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-2 rounded-md border border-[var(--ts-border)] px-2.5 text-xs font-medium text-[var(--ts-text)] hover:bg-[var(--ts-surface-muted)] md:border-0 md:px-0"
+                                        <label class="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-start gap-2 rounded-xl border border-[var(--ts-border)] px-3 text-xs font-medium text-[var(--ts-text)] hover:bg-[var(--ts-surface-muted)] md:w-auto md:justify-center md:rounded-md md:border-0 md:px-0"
                                                title="@perm.Description">
                                             <input type="checkbox"
                                                    name="Input.PermissionCodes"
@@ -139,7 +139,7 @@
 
                         @if (extraPermissions.Count > 0)
                         {
-                            <div class="flex flex-wrap items-center gap-1.5 md:pl-2">
+                            <div class="col-span-2 grid grid-cols-2 gap-2 md:col-span-1 md:flex md:flex-wrap md:items-center md:gap-1.5 md:pl-2">
                                 @foreach (PermissionItemDto perm in extraPermissions)
                                 {
                                     string extraLabel = FormatLabel(perm.Action);
@@ -147,7 +147,7 @@
 
                                     if (Model.IsReadOnly)
                                     {
-                                        <span class="inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-2.5 text-xs font-medium @(isChecked ? "bg-[var(--ts-accent-soft)] text-[var(--ts-accent)]" : "border border-[var(--ts-border)] text-[var(--ts-text-muted)]")" title="@perm.Description">
+                                        <span class="inline-flex min-h-[44px] w-full items-center gap-1.5 rounded-xl px-3 text-xs font-medium md:min-h-[36px] md:w-auto md:rounded-md md:px-2.5 @(isChecked ? "bg-[var(--ts-accent-soft)] text-[var(--ts-accent)]" : "border border-[var(--ts-border)] text-[var(--ts-text-muted)]")" title="@perm.Description">
                                             @if (isChecked)
                                             {
                                                 <partial name="_Icon" model="@("save")" />
@@ -161,7 +161,7 @@
                                     }
                                     else
                                     {
-                                        <label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-md border border-[var(--ts-border)] px-2.5 text-xs font-medium text-[var(--ts-text)] hover:bg-[var(--ts-surface-muted)]"
+                                        <label class="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-start gap-2 rounded-xl border border-[var(--ts-border)] px-3 text-xs font-medium text-[var(--ts-text)] hover:bg-[var(--ts-surface-muted)] md:w-auto md:rounded-md md:px-2.5"
                                                title="@perm.Description">
                                             <input type="checkbox"
                                                    name="Input.PermissionCodes"

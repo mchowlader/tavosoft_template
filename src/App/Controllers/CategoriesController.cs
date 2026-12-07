@@ -74,6 +74,22 @@ public sealed class CategoriesController : Controller
         return View(vm);
     }
 
+    [HttpGet("/admin/categories/{id:guid}")]
+    [RequirePermission(CategoriesPermissions.View)]
+    public async Task<IActionResult> Detail(
+        Guid id,
+        [FromServices] GetCategoryHandler getHandler,
+        CancellationToken cancellationToken)
+    {
+        Result<CategoryDetailDto> result = await getHandler.HandleAsync(id, cancellationToken);
+        if (result.IsFailure)
+        {
+            return NotFound();
+        }
+
+        return Request.IsHtmxRequest() ? PartialView("_Detail", result.Value) : View("Detail", result.Value);
+    }
+
     [HttpGet("/admin/categories/create")]
     [RequirePermission(CategoriesPermissions.Create)]
     public IActionResult Create()

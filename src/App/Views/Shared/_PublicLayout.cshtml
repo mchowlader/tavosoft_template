@@ -1,10 +1,13 @@
 @inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@inject TavoSoft.App.Features.Settings.GetSiteSettingsHandler SiteSettingsHandler
 @{
     string csrfToken = Antiforgery.GetAndStoreTokens(Context).RequestToken ?? string.Empty;
     string pageTitle = ViewData["Title"] as string ?? "TavoSoft";
     bool isAuthenticated = User.Identity?.IsAuthenticated == true;
     bool isStaff = User.IsStaffUser();
     string currentPath = Context.Request.Path.Value ?? "/";
+    var site = await SiteSettingsHandler.HandleAsync(Context.RequestAborted);
+    string waDigits = new(site.WhatsAppNumber.Where(char.IsDigit).ToArray());
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -21,12 +24,12 @@
     <script src="~/js/htmx.min.js" asp-append-version="true" defer></script>
     <script src="~/js/app.js" asp-append-version="true" defer></script>
 </head>
-<body class="min-h-dvh bg-[var(--ts-canvas)] text-[var(--ts-text)] antialiased">
+<body class="flex min-h-dvh flex-col bg-[var(--ts-canvas)] text-[var(--ts-text)] antialiased">
     <header class="sticky top-0 z-30 border-b border-[var(--ts-border)] bg-[var(--ts-surface)] text-[var(--ts-text)] pt-safe">
         <div class="flex h-14 w-full items-center justify-between gap-3 px-4 sm:px-6">
             <a href="/" class="flex min-h-[44px] items-center gap-2.5 text-sm font-semibold tracking-tight text-[var(--ts-text)]">
-                <span class="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--ts-primary)] text-xs font-bold text-[var(--ts-primary-fg)]">T</span>
-                <span>TavoSoft</span>
+                <span class="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--ts-primary)] text-xs font-bold text-[var(--ts-primary-fg)]">@(site.BusinessName.Length > 0 ? char.ToUpperInvariant(site.BusinessName[0]) : 'T')</span>
+                <span>@site.BusinessName</span>
             </a>
 
             <nav aria-label="Primary" class="flex items-center gap-2">
@@ -54,12 +57,25 @@
         </div>
     </header>
 
-    <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:pb-10 pb-mobile-nav">
+    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:pb-10 pb-mobile-nav">
         <div id="app-flash-container">
             <partial name="_Alert" />
         </div>
         @RenderBody()
     </main>
+
+    <footer class="hidden border-t border-[var(--ts-border)] bg-[var(--ts-surface)] py-4 text-xs text-[var(--ts-text-muted)] lg:block">
+        <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6">
+            <span>&copy; @DateTime.UtcNow.Year @site.CopyrightText. All rights reserved.</span>
+            <div class="flex items-center gap-4">
+                <a href="mailto:@site.SupportEmail" class="hover:text-[var(--ts-text)]">@site.SupportEmail</a>
+                @if (!string.IsNullOrEmpty(waDigits))
+                {
+                    <a href="https://wa.me/@waDigits" target="_blank" rel="noopener noreferrer" class="ts-link">WhatsApp: @site.WhatsAppNumber</a>
+                }
+            </div>
+        </div>
+    </footer>
 
     <nav aria-label="Mobile navigation" class="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--ts-nav-border)] bg-[var(--ts-nav-bg)] pb-safe lg:hidden">
         <div class="flex items-stretch justify-around px-2">

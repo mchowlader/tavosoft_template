@@ -1,39 +1,77 @@
 @model TavoSoft.App.ViewModels.Auth.LandingViewModel
+@inject TavoSoft.App.Features.Settings.GetSiteSettingsHandler SiteSettingsHandler
 @{
     ViewData["Title"] = "Home";
     bool isAuthenticated = User.Identity?.IsAuthenticated == true;
     bool isStaff = User.IsStaffUser();
+    var site = await SiteSettingsHandler.HandleAsync(Context.RequestAborted);
+    string waDigits = new(site.WhatsAppNumber.Where(char.IsDigit).ToArray());
 }
 
-<section class="mx-auto max-w-xl py-8 sm:py-14">
-    <div class="ts-card text-center sm:p-8">
-        <div class="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-lg bg-[var(--ts-primary)] text-base font-bold text-[var(--ts-primary-fg)]">
-            T
-        </div>
-        <h1 class="text-2xl font-semibold tracking-tight text-[var(--ts-text)] sm:text-3xl">TavoSoft Platform</h1>
-        <p class="mt-1.5 text-sm text-[var(--ts-text-muted)]">
-            Account and administration workspace.
-        </p>
+<section class="mx-auto max-w-4xl space-y-6 py-6 sm:py-10">
+    <div class="ts-card sm:p-8">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div class="min-w-0">
+                <h1 class="text-2xl font-semibold tracking-tight text-[var(--ts-text)] sm:text-3xl">@site.BusinessName</h1>
+                <p class="mt-1.5 text-sm text-[var(--ts-text-muted)]">@site.Tagline</p>
+            </div>
 
-        <div class="mt-6 flex flex-col justify-center gap-2.5 sm:flex-row sm:flex-wrap">
-            @if (!Model.IsBootstrapped)
-            {
-                <partial name="_Button" model="@(new ButtonModel("Initial Owner Setup", ButtonVariant.Primary, ButtonSize.Standard, Href: "/setup", FullWidthOnMobile: true))" />
-            }
-
-            @if (isAuthenticated)
-            {
-                @if (isStaff)
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                @if (!Model.IsBootstrapped)
                 {
-                    <partial name="_Button" model="@(new ButtonModel("Admin Console", ButtonVariant.Primary, ButtonSize.Standard, Href: "/admin", Icon: "shield", FullWidthOnMobile: true))" />
+                    <partial name="_Button" model="@(new ButtonModel("Initial Owner Setup", ButtonVariant.Primary, ButtonSize.Standard, Href: "/setup", FullWidthOnMobile: true))" />
                 }
-                <partial name="_Button" model="@(new ButtonModel("My Account", ButtonVariant.Secondary, ButtonSize.Standard, Href: "/account", Icon: "users", FullWidthOnMobile: true))" />
-            }
-            else
+                @if (isAuthenticated)
+                {
+                    @if (isStaff)
+                    {
+                        <partial name="_Button" model="@(new ButtonModel("Admin Console", ButtonVariant.Primary, ButtonSize.Standard, Href: "/admin", Icon: "shield", FullWidthOnMobile: true))" />
+                    }
+                    <partial name="_Button" model="@(new ButtonModel("My Account", ButtonVariant.Secondary, ButtonSize.Standard, Href: "/account", Icon: "users", FullWidthOnMobile: true))" />
+                }
+                else if (!string.IsNullOrEmpty(waDigits))
+                {
+                    <a href="https://wa.me/@waDigits" target="_blank" rel="noopener noreferrer" class="ts-btn-primary w-full sm:w-auto">
+                        WhatsApp: @site.WhatsAppNumber
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div class="ts-card">
+            <h2 class="text-sm font-semibold text-[var(--ts-text)]">Custom Web Applications</h2>
+            <p class="mt-1.5 text-xs leading-relaxed text-[var(--ts-text-muted)]">
+                Fast, secure business portals and management systems tailored to your workflow.
+            </p>
+        </div>
+        <div class="ts-card">
+            <h2 class="text-sm font-semibold text-[var(--ts-text)]">E-Commerce &amp; Orders</h2>
+            <p class="mt-1.5 text-xs leading-relaxed text-[var(--ts-text-muted)]">
+                Mobile-first storefronts, order tracking, and automated customer notifications.
+            </p>
+        </div>
+        <div class="ts-card">
+            <h2 class="text-sm font-semibold text-[var(--ts-text)]">Inventory Automation</h2>
+            <p class="mt-1.5 text-xs leading-relaxed text-[var(--ts-text-muted)]">
+                Real-time stock control, role-based staff access, and clear audit trails.
+            </p>
+        </div>
+    </div>
+
+    <div class="ts-card flex flex-col gap-2 text-xs text-[var(--ts-text-muted)] sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <span class="font-medium text-[var(--ts-text)]">Contact:</span> @site.SupportEmail
+            @if (!string.IsNullOrWhiteSpace(site.Address))
             {
-                <partial name="_Button" model="@(new ButtonModel("Sign In", ButtonVariant.Primary, ButtonSize.Standard, Href: "/login", Icon: "login", FullWidthOnMobile: true))" />
-                <partial name="_Button" model="@(new ButtonModel("Register", ButtonVariant.Secondary, ButtonSize.Standard, Href: "/register", FullWidthOnMobile: true))" />
+                <span class="mx-2" aria-hidden="true">|</span>
+                <span>@site.Address</span>
             }
         </div>
+        @if (!string.IsNullOrEmpty(waDigits))
+        {
+            <a href="https://wa.me/@waDigits" target="_blank" rel="noopener noreferrer" class="ts-link">Chat on WhatsApp</a>
+        }
     </div>
 </section>

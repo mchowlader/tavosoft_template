@@ -3,20 +3,13 @@
     bool isHtmx = Context.Request.IsHtmxRequest();
 }
 
-<div class="mb-4 flex items-center justify-between gap-3">
-    <h2 class="text-lg font-semibold text-[var(--ts-text)]">Invite New Staff Member</h2>
-    @if (isHtmx)
-    {
-        <partial name="_Button" model="@(new ButtonModel(
-            Label: string.Empty,
-            Variant: ButtonVariant.Ghost,
-            Size: ButtonSize.Icon,
-            Type: "button",
-            Icon: "x",
-            AriaLabel: "Close modal",
-            DataAttributes: new Dictionary<string, string> { ["data-modal-close"] = "true" }))" />
-    }
-</div>
+@if (isHtmx)
+{
+    <partial name="_ModalHeader" model="@(new ModalHeaderModel(
+        Title: "Invite Staff",
+        Subtitle: "Send a secure 24-hour invitation link.",
+        Icon: "users"))" />
+}
 
 <form method="post"
       action="/admin/staff/invite"
@@ -65,7 +58,7 @@
     </div>
 
     <partial name="_FormActions" model="@(new FormActionsModel(
-        SubmitLabel: "Send Invitation",
+        SubmitLabel: "Invite",
         SubmitIcon: "save",
         CancelHref: "/admin/staff",
         IsModal: isHtmx))" />

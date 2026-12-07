@@ -34,19 +34,6 @@
             <div class="flex-1 overflow-y-auto px-3 py-3">
                 @await Component.InvokeAsync("AdminSidebar", new { variant = "sidebar" })
             </div>
-
-            <div class="border-t border-[var(--ts-sidebar-border)] p-3">
-                <a href="/account" class="ts-sidebar-account mb-2 flex min-h-[44px] items-center truncate rounded-md px-2.5 py-2 text-xs font-medium text-[var(--ts-sidebar-text)] transition-colors hover:bg-[var(--ts-sidebar-hover-bg)] hover:text-[var(--ts-text)]">
-                    <span class="truncate">@userEmail</span>
-                </a>
-                <form method="post" action="/logout">
-                    @Html.AntiForgeryToken()
-                    <button type="submit" title="Sign Out" aria-label="Sign Out" class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-[var(--ts-border-strong)] bg-[var(--ts-surface)] px-3 py-2 text-sm font-medium text-[var(--ts-text)] transition-colors hover:bg-[var(--ts-sidebar-hover-bg)]">
-                        <partial name="_Icon" model="@("logout")" />
-                        <span>Sign Out</span>
-                    </button>
-                </form>
-            </div>
         </aside>
 
         <!-- Mobile Slide-Over Drawer Backdrop & Panel -->
@@ -96,8 +83,8 @@
                         <partial name="_Icon" model="@("menu")" />
                     </button>
                     <span class="truncate text-sm font-semibold text-[var(--ts-text)]">@pageTitle</span>
-                    <a href="/account" class="ts-link flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md px-2 text-xs">
-                        Account
+                    <a href="/account" class="ts-topbar-icon" title="Profile (@userEmail)" aria-label="Profile">
+                        <partial name="_Icon" model="@("user")" />
                     </a>
                 </div>
             </header>
@@ -115,10 +102,16 @@
                     </button>
                     <span class="text-sm font-semibold text-[var(--ts-text)]">@pageTitle</span>
                 </div>
-                <div class="flex items-center gap-3 text-sm">
-                    <a href="/" class="text-[var(--ts-text-muted)] transition-colors hover:text-[var(--ts-text)]">Home</a>
-                    <span class="text-[var(--ts-border-strong)]" aria-hidden="true">/</span>
-                    <a href="/account" class="ts-link">Profile</a>
+                <div class="flex items-center gap-1">
+                    <a href="/account" class="ts-topbar-icon" title="Profile (@userEmail)" aria-label="Profile">
+                        <partial name="_Icon" model="@("user")" />
+                    </a>
+                    <form method="post" action="/logout" class="inline">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="ts-topbar-icon-danger" title="Sign Out" aria-label="Sign Out">
+                            <partial name="_Icon" model="@("logout")" />
+                        </button>
+                    </form>
                 </div>
             </header>
 
@@ -137,6 +130,7 @@
     </nav>
 
     <dialog id="app-modal" class="ts-modal" aria-label="Modal dialog">
+        <div class="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-[var(--ts-border-strong)] sm:hidden" aria-hidden="true"></div>
         <div id="app-modal-body" class="p-5 sm:p-6"></div>
     </dialog>
 

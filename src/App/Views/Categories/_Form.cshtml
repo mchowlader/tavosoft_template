@@ -4,20 +4,13 @@
     string postUrl = Model.IsEdit ? $"/admin/categories/{Model.CategoryId}/edit" : "/admin/categories/create";
 }
 
-<div class="mb-4 flex items-center justify-between gap-3">
-    <h2 class="text-lg font-semibold text-[var(--ts-text)]">@(Model.IsEdit ? "Edit Category" : "New Category")</h2>
-    @if (isHtmx)
-    {
-        <partial name="_Button" model="@(new ButtonModel(
-            Label: string.Empty,
-            Variant: ButtonVariant.Ghost,
-            Size: ButtonSize.Icon,
-            Type: "button",
-            Icon: "x",
-            AriaLabel: "Close modal",
-            DataAttributes: new Dictionary<string, string> { ["data-modal-close"] = "true" }))" />
-    }
-</div>
+@if (isHtmx)
+{
+    <partial name="_ModalHeader" model="@(new ModalHeaderModel(
+        Title: Model.IsEdit ? "Edit Category" : "New Category",
+        Subtitle: Model.IsEdit ? "Update category details." : "Add a category to organize items.",
+        Icon: "folder"))" />
+}
 
 <form method="post"
       action="@postUrl"
@@ -68,7 +61,7 @@
     </div>
 
     <partial name="_FormActions" model="@(new FormActionsModel(
-        SubmitLabel: Model.IsEdit ? "Save Changes" : "Create Category",
+        SubmitLabel: Model.IsEdit ? "Save" : "Create",
         SubmitIcon: "save",
         CancelHref: "/admin/categories",
         IsModal: isHtmx))" />

@@ -15,7 +15,7 @@
         Description: string.IsNullOrWhiteSpace(Model.Search)
             ? "Create a custom role to grant granular staff permissions."
             : "No roles matched your search filter.",
-        ActionLabel: Model.CanCreate ? "Create Role" : null,
+        ActionLabel: Model.CanCreate ? "Create" : null,
         ActionHref: Model.CanCreate ? "/admin/roles/create" : null))" />
 }
 else

@@ -1,0 +1,67 @@
+@model TavoSoft.App.ViewModels.Settings.SiteSettingsViewModel
+@{
+    ViewData["Title"] = "Site Settings";
+    Layout = "_AdminLayout";
+}
+
+<partial name="_PageHeader" model="@(new PageHeaderModel(
+    Title: "Site & Contact Settings",
+    BackHref: "/admin",
+    BackLabel: "Dashboard"))" />
+
+<div class="mx-auto max-w-2xl">
+    <form method="post" action="/admin/settings" class="ts-card space-y-4">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Input.RowVersion" />
+
+        <partial name="_ValidationSummary" model="@("ModelOnly")" />
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+                <label asp-for="Input.BusinessName" class="ts-label">Business / Brand Name</label>
+                <input asp-for="Input.BusinessName" class="ts-input" required minlength="2" maxlength="100" readonly="@(!Model.CanEdit)" />
+                <span asp-validation-for="Input.BusinessName" class="ts-field-error"></span>
+            </div>
+
+            <div>
+                <label asp-for="Input.CopyrightText" class="ts-label">Copyright / Developer Name</label>
+                <input asp-for="Input.CopyrightText" class="ts-input" required minlength="2" maxlength="120" readonly="@(!Model.CanEdit)" />
+                <span asp-validation-for="Input.CopyrightText" class="ts-field-error"></span>
+            </div>
+        </div>
+
+        <div>
+            <label asp-for="Input.Tagline" class="ts-label">Tagline / Short Description</label>
+            <input asp-for="Input.Tagline" class="ts-input" required minlength="4" maxlength="200" readonly="@(!Model.CanEdit)" />
+            <span asp-validation-for="Input.Tagline" class="ts-field-error"></span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+                <label asp-for="Input.WhatsAppNumber" class="ts-label">WhatsApp Number</label>
+                <input asp-for="Input.WhatsAppNumber" class="ts-input" required minlength="6" maxlength="30" placeholder="+880 1710-025023" readonly="@(!Model.CanEdit)" />
+                <span asp-validation-for="Input.WhatsAppNumber" class="ts-field-error"></span>
+            </div>
+
+            <div>
+                <label asp-for="Input.SupportEmail" class="ts-label">Support Email</label>
+                <input asp-for="Input.SupportEmail" type="email" class="ts-input" required maxlength="150" readonly="@(!Model.CanEdit)" />
+                <span asp-validation-for="Input.SupportEmail" class="ts-field-error"></span>
+            </div>
+        </div>
+
+        <div>
+            <label asp-for="Input.Address" class="ts-label">Business Address <span class="font-normal text-[var(--ts-text-muted)]">(optional)</span></label>
+            <input asp-for="Input.Address" class="ts-input" maxlength="250" readonly="@(!Model.CanEdit)" />
+            <span asp-validation-for="Input.Address" class="ts-field-error"></span>
+        </div>
+
+        @if (Model.CanEdit)
+        {
+            <partial name="_FormActions" model="@(new FormActionsModel(
+                SubmitLabel: "Save",
+                SubmitIcon: "save",
+                CancelHref: "/admin"))" />
+        }
+    </form>
+</div>

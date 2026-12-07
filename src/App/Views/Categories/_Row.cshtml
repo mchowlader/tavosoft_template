@@ -20,6 +20,7 @@
     </td>
     <td class="px-4 py-3 text-right">
         <div class="inline-flex items-center gap-1.5">
+            <partial name="_Button" model="@ButtonModel.ViewIcon($"/admin/categories/{Model.Item.Id}", useModal: true)" />
             @if (Model.CanEdit)
             {
                 <partial name="_Button" model="@ButtonModel.EditIcon($"/admin/categories/{Model.Item.Id}/edit", useModal: true)" />

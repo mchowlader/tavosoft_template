@@ -1,0 +1,29 @@
+@model TavoSoft.App.Common.Ui.ModalHeaderModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@using TavoSoft.App.Common.Ui
+
+<div class="mb-5 flex items-start justify-between gap-3 border-b border-[var(--ts-border)] pb-4">
+    <div class="flex min-w-0 items-center gap-3">
+        @if (!string.IsNullOrWhiteSpace(Model.Icon))
+        {
+            <span class="ts-modal-icon" aria-hidden="true">
+                <partial name="_Icon" model="@Model.Icon" />
+            </span>
+        }
+        <div class="min-w-0">
+            <h2 class="truncate text-base font-semibold tracking-tight text-[var(--ts-text)] sm:text-lg">@Model.Title</h2>
+            @if (!string.IsNullOrWhiteSpace(Model.Subtitle))
+            {
+                <p class="mt-0.5 text-xs text-[var(--ts-text-muted)] sm:text-sm">@Model.Subtitle</p>
+            }
+        </div>
+    </div>
+    @if (Model.ShowClose)
+    {
+        <button type="button" data-modal-close="true" class="ts-modal-close" aria-label="Close" title="Close">
+            <span class="ts-modal-close-dot">
+                <partial name="_Icon" model="@("x")" />
+            </span>
+        </button>
+    }
+</div>

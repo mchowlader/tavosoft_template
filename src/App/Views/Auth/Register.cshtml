@@ -1,15 +1,16 @@
 @model TavoSoft.App.ViewModels.Auth.RegisterViewModel
 @{
-    ViewData["Title"] = "Create Account";
+    ViewData["Title"] = "Sign Up";
 }
 
-<div class="mx-auto max-w-md">
-    <div class="ts-card">
-        <div class="mb-5">
-            <h1 class="text-xl font-semibold text-[var(--ts-text)]">Create Account</h1>
-            <p class="mt-1 text-xs text-[var(--ts-text-muted)]">
-                Password: minimum 10 characters with upper/lowercase letters and digits.
-            </p>
+<div class="mx-auto max-w-md py-6 sm:py-10">
+    <div class="ts-card rounded-xl shadow-sm sm:p-8">
+        <div class="mb-6 text-center">
+            <div class="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--ts-primary)] text-sm font-bold text-[var(--ts-primary-fg)] shadow-xs">
+                T
+            </div>
+            <h1 class="text-xl font-semibold tracking-tight text-[var(--ts-text)] sm:text-2xl">Create your account</h1>
+            <p class="mt-1 text-xs text-[var(--ts-text-muted)] sm:text-sm">Get started with your free account</p>
         </div>
 
         <form method="post" action="/register" class="space-y-4">
@@ -42,6 +43,9 @@
                         Show
                     </button>
                 </div>
+                <p class="mt-1 text-xs text-[var(--ts-text-muted)]">
+                    Minimum 10 characters with upper/lowercase letters and digits.
+                </p>
                 <span asp-validation-for="Input.Password" class="ts-field-error"></span>
             </div>
 
@@ -51,7 +55,7 @@
                 <span asp-validation-for="Input.ConfirmPassword" class="ts-field-error"></span>
             </div>
 
-            <partial name="_Button" model="@(new ButtonModel("Create Account", ButtonVariant.Primary, ButtonSize.Standard, Type: "submit", Icon: "save", CssClass: "w-full"))" />
+            <partial name="_Button" model="@(new ButtonModel("Sign Up", ButtonVariant.Primary, ButtonSize.Standard, Type: "submit", Icon: "save", CssClass: "w-full"))" />
         </form>
 
         <div class="mt-5 border-t border-[var(--ts-border)] pt-4 text-center text-sm text-[var(--ts-text-muted)]">

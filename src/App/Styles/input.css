@@ -309,15 +309,19 @@ body[data-sidebar="collapsed"] .ts-sidebar .ts-sidebar-brand-row {
   }
 
   .ts-bottom-nav-item {
-    @apply flex min-h-[44px] min-w-[44px] flex-1 flex-col items-center justify-center gap-0.5 border-t-2 border-transparent px-1 py-1.5 text-[11px] font-medium text-[var(--ts-nav-text)] transition-colors hover:text-[var(--ts-nav-active-text)];
+    @apply flex min-h-[44px] min-w-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[11px] font-medium text-[var(--ts-nav-text)] transition-all active:scale-95 hover:text-[var(--ts-nav-active-text)];
   }
 
   .ts-bottom-nav-item-active {
-    @apply flex min-h-[44px] min-w-[44px] flex-1 flex-col items-center justify-center gap-0.5 border-t-2 border-[var(--ts-accent)] bg-[var(--ts-nav-active-bg)] px-1 py-1.5 text-[11px] font-semibold text-[var(--ts-nav-active-text)];
+    @apply flex min-h-[44px] min-w-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl bg-[var(--ts-accent-soft)] px-1 py-1.5 text-[11px] font-semibold text-[var(--ts-nav-active-text)] shadow-xs backdrop-blur-sm transition-all;
   }
 
   .ts-table-wrap {
     @apply hidden overflow-hidden rounded-lg border border-[var(--ts-border)] bg-[var(--ts-surface)] md:block;
+  }
+
+  .ts-table-wrap > div {
+    @apply md:max-h-[54vh] md:overflow-y-auto;
   }
 
   .ts-table {
@@ -325,7 +329,7 @@ body[data-sidebar="collapsed"] .ts-sidebar .ts-sidebar-brand-row {
   }
 
   .ts-thead {
-    @apply bg-[var(--ts-surface-muted)] text-[11px] font-semibold uppercase tracking-wider text-[var(--ts-text-muted)];
+    @apply bg-[var(--ts-surface-muted)] text-[11px] font-semibold uppercase tracking-wider text-[var(--ts-text-muted)] md:sticky md:top-0 md:z-10;
   }
 
   .ts-tbody {

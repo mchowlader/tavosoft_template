@@ -1,5 +1,6 @@
 using TavoSoft.App.Common.Ui;
 using TavoSoft.App.Features.Categories;
+using TavoSoft.App.Features.Contacts;
 using TavoSoft.App.Features.Settings;
 
 namespace TavoSoft.App.Features;
@@ -16,6 +17,9 @@ public static class Phase4FeatureExtensions
 
         services.AddScoped<GetSiteSettingsHandler>();
         services.AddScoped<UpdateSiteSettingsHandler>();
+        services.AddScoped<LogoStorageService>();
+        services.AddScoped<SubmitContactHandler>();
+        services.AddScoped<ListContactsHandler>();
 
         return services;
     }
@@ -31,6 +35,14 @@ public static class Phase4FeatureExtensions
             RequiredPermission: CategoriesPermissions.View,
             Order: 15,
             ShowInMobileBottomNav: true));
+
+        menu.Register(new AdminNavItem(
+            Title: "Contacts",
+            Href: "/admin/contacts",
+            Icon: "inbox",
+            RequiredPermission: ContactsPermissions.View,
+            Order: 45,
+            ShowInMobileBottomNav: false));
 
         menu.Register(new AdminNavItem(
             Title: "Settings",

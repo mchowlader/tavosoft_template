@@ -59,13 +59,7 @@
     <partial name="_PermissionMatrix" model="@(new TavoSoft.App.ViewModels.Roles.PermissionMatrixViewModel(Model.PermissionGroups, Model.Input.PermissionCodes, IsReadOnly: isReadOnly))" />
     <span asp-validation-for="Input.PermissionCodes" class="ts-field-error"></span>
 
-    @if (isReadOnly)
-    {
-        <div class="flex justify-end">
-            <partial name="_Button" model="@ButtonModel.SecondaryLink("Back", "/admin/roles", "arrow-left")" />
-        </div>
-    }
-    else
+    @if (!isReadOnly)
     {
         <partial name="_FormActions" model="@(new FormActionsModel(
             SubmitLabel: "Save",

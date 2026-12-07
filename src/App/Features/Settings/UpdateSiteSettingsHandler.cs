@@ -47,7 +47,11 @@ public sealed class UpdateSiteSettingsHandler(
         entity.WhatsAppNumber = request.WhatsAppNumber.Trim();
         entity.SupportEmail = request.SupportEmail.Trim();
         entity.Address = string.IsNullOrWhiteSpace(request.Address) ? null : request.Address.Trim();
-        entity.CopyrightText = request.CopyrightText.Trim();
+        entity.AboutContent = string.IsNullOrWhiteSpace(request.AboutContent) ? null : request.AboutContent.Trim();
+        if (!string.IsNullOrWhiteSpace(request.LogoPath))
+        {
+            entity.LogoPath = request.LogoPath.Trim();
+        }
 
         try
         {
@@ -75,7 +79,8 @@ public sealed class UpdateSiteSettingsHandler(
             entity.WhatsAppNumber,
             entity.SupportEmail,
             entity.Address,
-            entity.CopyrightText,
+            entity.AboutContent,
+            entity.LogoPath,
             entity.RowVersion));
     }
 }

@@ -31,9 +31,11 @@ public sealed class SiteSettingsInput
     [StringLength(250, ErrorMessage = "Address cannot exceed 250 characters.")]
     public string? Address { get; set; }
 
-    [Required(ErrorMessage = "Copyright text is required.")]
-    [TrimmedStringLength(2, 120, ErrorMessage = "Copyright text must be between 2 and 120 characters.")]
-    public string CopyrightText { get; set; } = string.Empty;
+    [StringLength(2000, ErrorMessage = "About content cannot exceed 2000 characters.")]
+    public string? AboutContent { get; set; }
+
+    public string? LogoPath { get; set; }
+    public IFormFile? LogoFile { get; set; }
 
     public uint RowVersion { get; set; }
 }

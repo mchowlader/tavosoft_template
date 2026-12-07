@@ -9,7 +9,8 @@ public sealed record SiteSettingsDto(
     string WhatsAppNumber,
     string SupportEmail,
     string? Address,
-    string CopyrightText,
+    string? AboutContent,
+    string? LogoPath,
     uint RowVersion)
 {
     public static SiteSettingsDto Default => new(
@@ -18,7 +19,8 @@ public sealed record SiteSettingsDto(
         WhatsAppNumber: "+880 1710-025023",
         SupportEmail: "contact@tavosoft.local",
         Address: "Dhaka, Bangladesh",
-        CopyrightText: "TavoSoft",
+        AboutContent: "We build reliable, mobile-first web applications, e-commerce platforms, and inventory automation systems for growing businesses.",
+        LogoPath: null,
         RowVersion: 0);
 }
 
@@ -44,9 +46,11 @@ public sealed class UpdateSiteSettingsRequest
     [StringLength(250, ErrorMessage = "Address cannot exceed 250 characters.")]
     public string? Address { get; init; }
 
-    [Required(ErrorMessage = "Copyright text is required.")]
-    [TrimmedStringLength(2, 120, ErrorMessage = "Copyright text must be between 2 and 120 characters.")]
-    public string CopyrightText { get; init; } = string.Empty;
+    [StringLength(2000, ErrorMessage = "About content cannot exceed 2000 characters.")]
+    public string? AboutContent { get; init; }
+
+    [StringLength(260, ErrorMessage = "Logo path cannot exceed 260 characters.")]
+    public string? LogoPath { get; init; }
 
     public uint RowVersion { get; init; }
 }

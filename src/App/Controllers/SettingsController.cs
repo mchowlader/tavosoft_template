@@ -31,7 +31,8 @@ public sealed class SettingsController : Controller
                 WhatsAppNumber = dto.WhatsAppNumber,
                 SupportEmail = dto.SupportEmail,
                 Address = dto.Address,
-                CopyrightText = dto.CopyrightText,
+                AboutContent = dto.AboutContent,
+                LogoPath = dto.LogoPath,
                 RowVersion = dto.RowVersion
             }
         };
@@ -43,12 +44,28 @@ public sealed class SettingsController : Controller
     [RequirePermission(SettingsPermissions.Edit)]
     public async Task<IActionResult> Update(
         [Bind(Prefix = nameof(SiteSettingsViewModel.Input))] SiteSettingsInput input,
+        [FromServices] GetSiteSettingsHandler getHandler,
+        [FromServices] LogoStorageService logoStorage,
         [FromServices] UpdateSiteSettingsHandler updateHandler,
         CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
         {
             return View("Index", new SiteSettingsViewModel { CanEdit = true, Input = input });
+        }
+
+        string? logoPath = input.LogoPath;
+        if (input.LogoFile is not null && input.LogoFile.Length > 0)
+        {
+            SiteSettingsDto current = await getHandler.HandleAsync(cancellationToken);
+            Result<string> uploadResult = await logoStorage.SaveLogoAsync(input.LogoFile, current.LogoPath, cancellationToken);
+            if (uploadResult.IsFailure)
+            {
+                ModelState.ApplyAppError(uploadResult.Error!, fieldPrefix: nameof(SiteSettingsViewModel.Input));
+                return View("Index", new SiteSettingsViewModel { CanEdit = true, Input = input });
+            }
+
+            logoPath = uploadResult.Value;
         }
 
         Result<SiteSettingsDto> result = await updateHandler.HandleAsync(
@@ -59,7 +76,8 @@ public sealed class SettingsController : Controller
                 WhatsAppNumber = input.WhatsAppNumber,
                 SupportEmail = input.SupportEmail,
                 Address = input.Address,
-                CopyrightText = input.CopyrightText,
+                AboutContent = input.AboutContent,
+                LogoPath = logoPath,
                 RowVersion = input.RowVersion
             },
             cancellationToken);

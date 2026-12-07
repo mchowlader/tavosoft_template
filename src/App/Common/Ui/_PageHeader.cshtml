@@ -2,23 +2,23 @@
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @using TavoSoft.App.Common.Ui
 
-<div class="mb-5">
-    @if (!string.IsNullOrWhiteSpace(Model.BackHref))
-    {
-        <a href="@Model.BackHref" class="ts-link mb-1 inline-flex min-h-[44px] items-center gap-1.5 text-sm">
-            <partial name="_Icon" model="@("arrow-left")" />
-            <span>@(Model.BackLabel ?? "Back")</span>
-        </a>
-    }
-    <div class="flex items-center justify-between gap-3">
-        <div class="min-w-0">
-            <h1 class="truncate text-xl font-semibold tracking-tight text-[var(--ts-text)] sm:text-2xl">@Model.Title</h1>
-            @if (!string.IsNullOrWhiteSpace(Model.Subtitle))
-            {
-                <p class="mt-0.5 text-sm text-[var(--ts-text-muted)]">@Model.Subtitle</p>
-            }
-        </div>
+<div class="mb-5 flex items-center justify-between gap-3">
+    <div class="min-w-0">
+        <h1 class="truncate text-xl font-semibold tracking-tight text-[var(--ts-text)] sm:text-2xl">@Model.Title</h1>
+        @if (!string.IsNullOrWhiteSpace(Model.Subtitle))
+        {
+            <p class="mt-0.5 text-sm text-[var(--ts-text-muted)]">@Model.Subtitle</p>
+        }
+    </div>
 
+    <div class="flex shrink-0 items-center gap-2">
+        @if (!string.IsNullOrWhiteSpace(Model.BackHref))
+        {
+            <a href="@Model.BackHref" class="ts-link inline-flex min-h-[44px] items-center gap-1.5 px-2 text-sm">
+                <partial name="_Icon" model="@("arrow-left")" />
+                <span>@(Model.BackLabel ?? "Back")</span>
+            </a>
+        }
         @if (!string.IsNullOrWhiteSpace(Model.ActionLabel) && !string.IsNullOrWhiteSpace(Model.ActionHref))
         {
             <partial name="_Button" model="@(new ButtonModel(

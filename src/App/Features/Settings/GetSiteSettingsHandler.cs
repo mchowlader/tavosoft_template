@@ -26,7 +26,8 @@ public sealed class GetSiteSettingsHandler(AppDbContext dbContext, IMemoryCache 
                 s.WhatsAppNumber,
                 s.SupportEmail,
                 s.Address,
-                s.CopyrightText,
+                s.AboutContent,
+                s.LogoPath,
                 s.RowVersion))
             .SingleOrDefaultAsync(cancellationToken)
             ?? SiteSettingsDto.Default;

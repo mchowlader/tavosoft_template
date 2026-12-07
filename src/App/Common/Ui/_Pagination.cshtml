@@ -9,7 +9,7 @@
     bool showControls = Model.TotalCount > 10 || Model.TotalPages > 1 || Model.IsOutOfRange;
     int[] pageSizeOptions = [10, 20, 50, 100];
 
-    <nav aria-label="Pagination" class="mt-5 flex flex-col gap-3 border-t border-[var(--ts-border)] pt-4 lg:flex-row lg:items-center lg:justify-between">
+    <nav aria-label="Pagination" class="sticky bottom-[4.25rem] z-20 mt-5 flex flex-col gap-3 rounded-xl border border-[var(--ts-border)] bg-[var(--ts-surface)]/95 p-3 shadow-sm backdrop-blur lg:static lg:flex-row lg:items-center lg:justify-between lg:rounded-none lg:border-0 lg:border-t lg:bg-transparent lg:p-0 lg:pt-4 lg:shadow-none">
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
             @if (Model.IsOutOfRange)
             {

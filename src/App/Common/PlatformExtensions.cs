@@ -174,6 +174,7 @@ public static class PlatformExtensions
         app.UseRateLimiter();
         app.UseAuthorization();
 
+        app.UseStaticFiles();
         app.MapStaticAssets()
             .AllowAnonymous()
             .DisableRateLimiting()

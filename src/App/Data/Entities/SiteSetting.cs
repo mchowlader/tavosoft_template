@@ -10,7 +10,8 @@ public sealed class SiteSetting : IAuditableEntity
     public string WhatsAppNumber { get; set; } = "+880 1710-025023";
     public string SupportEmail { get; set; } = "contact@tavosoft.local";
     public string? Address { get; set; } = "Dhaka, Bangladesh";
-    public string CopyrightText { get; set; } = "TavoSoft";
+    public string? AboutContent { get; set; } = "We build reliable, mobile-first web applications, e-commerce platforms, and inventory automation systems for growing businesses.";
+    public string? LogoPath { get; set; }
 
     // Optimistic concurrency token backed by PostgreSQL system column 'xmin'.
     public uint RowVersion { get; set; }

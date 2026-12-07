@@ -74,7 +74,29 @@
     alertEl.appendChild(closeBtn);
 
     container.replaceChildren(alertEl);
+    scheduleAlertAutoDismiss(alertEl);
   }
+
+  function scheduleAlertAutoDismiss(alertEl) {
+    if (!alertEl || alertEl.getAttribute("role") !== "status") {
+      return;
+    }
+    window.setTimeout(function () {
+      if (alertEl.parentNode) {
+        alertEl.remove();
+      }
+    }, 4500);
+  }
+
+  document.querySelectorAll('#app-flash-container [role="status"]').forEach(scheduleAlertAutoDismiss);
+
+  document.addEventListener("click", function (event) {
+    document.querySelectorAll("details[data-dropdown][open]").forEach(function (dd) {
+      if (!dd.contains(event.target)) {
+        dd.removeAttribute("open");
+      }
+    });
+  });
 
   // Attach Antiforgery token header to every non-GET htmx request
   document.addEventListener("htmx:configRequest", function (event) {

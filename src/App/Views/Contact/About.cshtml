@@ -1,0 +1,33 @@
+@inject TavoSoft.App.Features.Settings.GetSiteSettingsHandler SiteSettingsHandler
+@{
+    ViewData["Title"] = "About Us";
+    var site = await SiteSettingsHandler.HandleAsync(Context.RequestAborted);
+    string waDigits = new(site.WhatsAppNumber.Where(char.IsDigit).ToArray());
+}
+
+<section class="mx-auto max-w-3xl space-y-6 py-6 sm:py-10">
+    <div class="ts-card space-y-4 sm:p-8">
+        <div>
+            <h1 class="text-2xl font-semibold tracking-tight text-[var(--ts-text)] sm:text-3xl">About @site.BusinessName</h1>
+            <p class="mt-1 text-sm text-[var(--ts-text-muted)]">@site.Tagline</p>
+        </div>
+
+        <div class="border-t border-[var(--ts-border)] pt-4 text-sm leading-relaxed text-[var(--ts-text)] whitespace-pre-line">
+            @(string.IsNullOrWhiteSpace(site.AboutContent)
+                ? "We build reliable, mobile-first web applications, e-commerce platforms, and inventory automation systems for growing businesses."
+                : site.AboutContent)
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 border-t border-[var(--ts-border)] pt-4 text-xs text-[var(--ts-text-muted)]">
+            <span><strong class="text-[var(--ts-text)]">Email:</strong> @site.SupportEmail</span>
+            @if (!string.IsNullOrWhiteSpace(site.Address))
+            {
+                <span><strong class="text-[var(--ts-text)]">Address:</strong> @site.Address</span>
+            }
+            @if (!string.IsNullOrEmpty(waDigits))
+            {
+                <a href="https://wa.me/@waDigits" target="_blank" rel="noopener noreferrer" class="ts-link">WhatsApp: @site.WhatsAppNumber</a>
+            }
+        </div>
+    </div>
+</section>

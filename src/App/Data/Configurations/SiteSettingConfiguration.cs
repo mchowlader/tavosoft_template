@@ -16,7 +16,8 @@ public sealed class SiteSettingConfiguration : IEntityTypeConfiguration<SiteSett
         builder.Property(x => x.WhatsAppNumber).HasMaxLength(30).IsRequired();
         builder.Property(x => x.SupportEmail).HasMaxLength(150).IsRequired();
         builder.Property(x => x.Address).HasMaxLength(250);
-        builder.Property(x => x.CopyrightText).HasMaxLength(120).IsRequired();
+        builder.Property(x => x.AboutContent).HasMaxLength(2000);
+        builder.Property(x => x.LogoPath).HasMaxLength(260);
 
         builder.Property(x => x.RowVersion)
             .IsRowVersion();

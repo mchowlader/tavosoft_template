@@ -10,24 +10,33 @@
     BackLabel: "Dashboard"))" />
 
 <div class="mx-auto max-w-2xl">
-    <form method="post" action="/admin/settings" class="ts-card space-y-4">
+    <form method="post" action="/admin/settings" enctype="multipart/form-data" class="ts-card space-y-4">
         @Html.AntiForgeryToken()
         <input type="hidden" asp-for="Input.RowVersion" />
+        <input type="hidden" asp-for="Input.LogoPath" />
 
         <partial name="_ValidationSummary" model="@("ModelOnly")" />
 
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-                <label asp-for="Input.BusinessName" class="ts-label">Business / Brand Name</label>
-                <input asp-for="Input.BusinessName" class="ts-input" required minlength="2" maxlength="100" readonly="@(!Model.CanEdit)" />
-                <span asp-validation-for="Input.BusinessName" class="ts-field-error"></span>
-            </div>
+        <div>
+            <label asp-for="Input.LogoFile" class="ts-label">Brand Logo <span class="font-normal text-[var(--ts-text-muted)]">(PNG, JPG, WebP · max 2 MB)</span></label>
+            @if (!string.IsNullOrWhiteSpace(Model.Input.LogoPath))
+            {
+                <div class="mb-2 flex items-center gap-3">
+                    <img src="@Model.Input.LogoPath" alt="Current brand logo" class="h-10 w-10 rounded-md border border-[var(--ts-border)] object-contain bg-white p-0.5" />
+                    <span class="text-xs text-[var(--ts-text-muted)]">Current logo</span>
+                </div>
+            }
+            @if (Model.CanEdit)
+            {
+                <input asp-for="Input.LogoFile" type="file" accept=".png,.jpg,.jpeg,.webp" class="ts-input py-1.5 text-sm" />
+                <span asp-validation-for="Input.LogoFile" class="ts-field-error"></span>
+            }
+        </div>
 
-            <div>
-                <label asp-for="Input.CopyrightText" class="ts-label">Copyright / Developer Name</label>
-                <input asp-for="Input.CopyrightText" class="ts-input" required minlength="2" maxlength="120" readonly="@(!Model.CanEdit)" />
-                <span asp-validation-for="Input.CopyrightText" class="ts-field-error"></span>
-            </div>
+        <div>
+            <label asp-for="Input.BusinessName" class="ts-label">Business / Brand Name</label>
+            <input asp-for="Input.BusinessName" class="ts-input" required minlength="2" maxlength="100" readonly="@(!Model.CanEdit)" />
+            <span asp-validation-for="Input.BusinessName" class="ts-field-error"></span>
         </div>
 
         <div>
@@ -54,6 +63,12 @@
             <label asp-for="Input.Address" class="ts-label">Business Address <span class="font-normal text-[var(--ts-text-muted)]">(optional)</span></label>
             <input asp-for="Input.Address" class="ts-input" maxlength="250" readonly="@(!Model.CanEdit)" />
             <span asp-validation-for="Input.Address" class="ts-field-error"></span>
+        </div>
+
+        <div>
+            <label asp-for="Input.AboutContent" class="ts-label">About Us Content <span class="font-normal text-[var(--ts-text-muted)]">(optional)</span></label>
+            <textarea asp-for="Input.AboutContent" rows="4" class="ts-textarea" maxlength="2000" readonly="@(!Model.CanEdit)" placeholder="Tell visitors about your business..."></textarea>
+            <span asp-validation-for="Input.AboutContent" class="ts-field-error"></span>
         </div>
 
         @if (Model.CanEdit)

@@ -110,13 +110,20 @@ public sealed class RegisterVisitorHandler(
                 }));
         }
 
-        await emailSender.SendAsync(
-            EmailTemplateBuilder.BuildNotificationEmail(
-                toEmail: email,
-                subject: "Welcome to TavoSoft",
-                greeting: $"Hello {user.FullName},",
-                bodyLine: "Your TavoSoft account has been created successfully. You can now sign in with your email and password."),
-            cancellationToken);
+        try
+        {
+            await emailSender.SendAsync(
+                EmailTemplateBuilder.BuildNotificationEmail(
+                    toEmail: email,
+                    subject: "Welcome to TavoSoft",
+                    greeting: $"Hello {user.FullName},",
+                    bodyLine: "Your TavoSoft account has been created successfully. You can now sign in with your email and password."),
+                cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // SmtpEmailSender logs the delivery error; registration already committed so do not fail with 500 or skip audit.
+        }
 
         await auditWriter.WriteAsync(
             action: "auth.register",
@@ -125,7 +132,7 @@ public sealed class RegisterVisitorHandler(
             summary: "Visitor registered new Customer account.",
             overrideActorUserId: user.Id,
             actorType: nameof(UserType.Customer),
-            cancellationToken: cancellationToken);
+            cancellationToken: CancellationToken.None);
 
         return Result.Ok(user.Id);
     }

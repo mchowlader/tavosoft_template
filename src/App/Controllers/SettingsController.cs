@@ -49,23 +49,28 @@ public sealed class SettingsController : Controller
         [FromServices] UpdateSiteSettingsHandler updateHandler,
         CancellationToken cancellationToken)
     {
+        SiteSettingsDto current = await getHandler.HandleAsync(cancellationToken);
+
         if (!ModelState.IsValid)
         {
+            input.LogoPath = current.LogoPath;
+            ModelState.Remove("Input.LogoPath");
             return View("Index", new SiteSettingsViewModel { CanEdit = true, Input = input });
         }
 
-        string? logoPath = input.LogoPath;
+        string? newUploadedLogoPath = null;
         if (input.LogoFile is not null && input.LogoFile.Length > 0)
         {
-            SiteSettingsDto current = await getHandler.HandleAsync(cancellationToken);
-            Result<string> uploadResult = await logoStorage.SaveLogoAsync(input.LogoFile, current.LogoPath, cancellationToken);
+            Result<string> uploadResult = await logoStorage.SaveLogoAsync(input.LogoFile, cancellationToken);
             if (uploadResult.IsFailure)
             {
+                input.LogoPath = current.LogoPath;
+                ModelState.Remove("Input.LogoPath");
                 ModelState.ApplyAppError(uploadResult.Error!, fieldPrefix: nameof(SiteSettingsViewModel.Input));
                 return View("Index", new SiteSettingsViewModel { CanEdit = true, Input = input });
             }
 
-            logoPath = uploadResult.Value;
+            newUploadedLogoPath = uploadResult.Value;
         }
 
         Result<SiteSettingsDto> result = await updateHandler.HandleAsync(
@@ -77,15 +82,29 @@ public sealed class SettingsController : Controller
                 SupportEmail = input.SupportEmail,
                 Address = input.Address,
                 AboutContent = input.AboutContent,
-                LogoPath = logoPath,
+                LogoPath = newUploadedLogoPath,
                 RowVersion = input.RowVersion
             },
             cancellationToken);
 
         if (result.IsFailure)
         {
+            if (newUploadedLogoPath is not null)
+            {
+                logoStorage.DeleteLogoIfSafe(newUploadedLogoPath);
+            }
+
+            SiteSettingsDto latest = await getHandler.HandleAsync(cancellationToken);
+            input.LogoPath = latest.LogoPath;
+            ModelState.Remove("Input.LogoPath");
             ModelState.ApplyAppError(result.Error!);
             return View("Index", new SiteSettingsViewModel { CanEdit = true, Input = input });
+        }
+
+        if (newUploadedLogoPath is not null
+            && !string.Equals(current.LogoPath, newUploadedLogoPath, StringComparison.OrdinalIgnoreCase))
+        {
+            logoStorage.DeleteLogoIfSafe(current.LogoPath);
         }
 
         this.SetFlashSuccess("Site and contact settings updated.");

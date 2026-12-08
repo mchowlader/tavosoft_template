@@ -281,6 +281,15 @@ public sealed class PlatformSecurityAndPipelineTests
         HttpResponseMessage healthResp = await client.SendAsync(healthReq);
         Assert.Equal(HttpStatusCode.OK, healthResp.StatusCode);
 
+        // Static assets (/css/app.css, /js/app.js) must ALSO respond 200 even after IP hits rate limit
+        foreach (string assetPath in new[] { "/css/app.css", "/js/app.js" })
+        {
+            using HttpRequestMessage assetReq = new(HttpMethod.Get, assetPath);
+            assetReq.Headers.Add(AppTestFactory.TestRemoteIpHeader, "203.0.113.200");
+            HttpResponseMessage assetResp = await client.SendAsync(assetReq);
+            Assert.Equal(HttpStatusCode.OK, assetResp.StatusCode);
+        }
+
         // 3. GlobalExceptionHandler: fails fast (< 5s) when DB is unreachable, returns application/problem+json, hides stack trace (#2, #6)
         Stopwatch sw = Stopwatch.StartNew();
         using HttpRequestMessage boomReq = new(HttpMethod.Get, "/test/boom");
@@ -305,5 +314,33 @@ public sealed class PlatformSecurityAndPipelineTests
 
         HttpResponseMessage protectedResp = await client.GetAsync(new Uri("/test/protected", UriKind.Relative));
         Assert.Equal(HttpStatusCode.Unauthorized, protectedResp.StatusCode);
+    }
+
+    [Fact]
+    public async Task SmtpEmailSender_RethrowsDeliveryExceptionsInsteadOfSwallowing()
+    {
+        SmtpEmailSender invalidSender = new(
+            Microsoft.Extensions.Options.Options.Create(new EmailOptions
+            {
+                Host = string.Empty,
+                Port = 587,
+                FromAddress = "not-an-email"
+            }),
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<SmtpEmailSender>.Instance);
+
+        await Assert.ThrowsAsync<FormatException>(() =>
+            invalidSender.SendAsync(new EmailMessage("user@example.com", "Test Subject", "Plain body")));
+
+        SmtpEmailSender missingHostSender = new(
+            Microsoft.Extensions.Options.Options.Create(new EmailOptions
+            {
+                Host = string.Empty,
+                Port = 587,
+                FromAddress = "noreply@example.com"
+            }),
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<SmtpEmailSender>.Instance);
+
+        await Assert.ThrowsAnyAsync<Exception>(() =>
+            missingHostSender.SendAsync(new EmailMessage("user@example.com", "Test Subject", "Plain body")));
     }
 }

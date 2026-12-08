@@ -73,11 +73,17 @@ public sealed class StaffController : Controller
     [HttpGet("/admin/staff/invite")]
     [RequirePermission(StaffPermissions.Create)]
     public async Task<IActionResult> Invite(
+        [FromServices] IPermissionService permissionService,
         [FromServices] ListRolesHandler listRolesHandler,
         CancellationToken cancellationToken)
     {
-        IReadOnlyList<RoleListItemDto> roles = await LoadRolesAsync(listRolesHandler, cancellationToken);
-        StaffInviteViewModel vm = new() { AvailableRoles = roles };
+        Guid actorId = User.GetCurrentUserId();
+        StaffInviteViewModel vm = await BuildInviteViewModelAsync(
+            actorId,
+            input: null,
+            permissionService,
+            listRolesHandler,
+            cancellationToken);
         return Request.IsHtmxRequest() ? PartialView("_InviteForm", vm) : View(vm);
     }
 
@@ -85,18 +91,23 @@ public sealed class StaffController : Controller
     [RequirePermission(StaffPermissions.Create)]
     public async Task<IActionResult> Invite(
         [Bind(Prefix = nameof(StaffInviteViewModel.Input))] InviteInput input,
+        [FromServices] IPermissionService permissionService,
         [FromServices] InviteStaffHandler inviteStaffHandler,
         [FromServices] ListRolesHandler listRolesHandler,
         CancellationToken cancellationToken)
     {
+        Guid actorId = User.GetCurrentUserId();
         if (!ModelState.IsValid)
         {
-            IReadOnlyList<RoleListItemDto> roles = await LoadRolesAsync(listRolesHandler, cancellationToken);
-            StaffInviteViewModel invalidVm = new() { Input = input, AvailableRoles = roles };
+            StaffInviteViewModel invalidVm = await BuildInviteViewModelAsync(
+                actorId,
+                input,
+                permissionService,
+                listRolesHandler,
+                cancellationToken);
             return Request.IsHtmxRequest() ? PartialView("_InviteForm", invalidVm) : View(invalidVm);
         }
 
-        Guid actorId = User.GetCurrentUserId();
         Result<StaffInviteResultDto> result = await inviteStaffHandler.HandleAsync(
             actorId,
             new InviteStaffRequest
@@ -109,9 +120,25 @@ public sealed class StaffController : Controller
 
         if (result.IsFailure)
         {
-            ModelState.ApplyAppError(result.Error!);
-            IReadOnlyList<RoleListItemDto> roles = await LoadRolesAsync(listRolesHandler, cancellationToken);
-            StaffInviteViewModel failedVm = new() { Input = input, AvailableRoles = roles };
+            if (string.Equals(result.Error!.Code, "email.delivery_failed", StringComparison.Ordinal))
+            {
+                this.SetFlashError(result.Error.Message);
+                if (Request.IsHtmxRequest())
+                {
+                    Response.TriggerModalCloseAndRedirect("/admin/staff");
+                    return new EmptyResult();
+                }
+
+                return Redirect("/admin/staff");
+            }
+
+            ModelState.ApplyAppError(result.Error);
+            StaffInviteViewModel failedVm = await BuildInviteViewModelAsync(
+                actorId,
+                input,
+                permissionService,
+                listRolesHandler,
+                cancellationToken);
             return Request.IsHtmxRequest() ? PartialView("_InviteForm", failedVm) : View(failedVm);
         }
 
@@ -376,6 +403,30 @@ public sealed class StaffController : Controller
 
         this.SetFlashSuccess("Invitation accepted. Please sign in to continue.");
         return Redirect("/login");
+    }
+
+    private static async Task<StaffInviteViewModel> BuildInviteViewModelAsync(
+        Guid actorId,
+        InviteInput? input,
+        IPermissionService permissionService,
+        ListRolesHandler listRolesHandler,
+        CancellationToken cancellationToken)
+    {
+        bool canAssignRoles = await permissionService.HasPermissionAsync(
+            actorId,
+            StaffPermissions.AssignRoles,
+            cancellationToken);
+
+        IReadOnlyList<RoleListItemDto> roles = canAssignRoles
+            ? await LoadRolesAsync(listRolesHandler, cancellationToken)
+            : [];
+
+        return new StaffInviteViewModel
+        {
+            Input = input ?? new(),
+            AvailableRoles = roles,
+            CanAssignRoles = canAssignRoles
+        };
     }
 
     private static async Task<IReadOnlyList<RoleListItemDto>> LoadRolesAsync(

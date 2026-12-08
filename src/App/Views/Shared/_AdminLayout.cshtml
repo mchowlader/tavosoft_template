@@ -56,8 +56,15 @@
         <aside class="ts-drawer lg:hidden pt-safe pb-safe" data-drawer="true" data-open="false" aria-hidden="true" aria-label="Admin navigation drawer">
             <div class="flex h-14 items-center justify-between border-b border-[var(--ts-sidebar-border)] px-4">
                 <span class="flex items-center gap-2 text-sm font-semibold text-[var(--ts-text)]">
-                    <span class="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--ts-primary)] text-xs font-bold text-[var(--ts-primary-fg)]">T</span>
-                    <span>TavoSoft</span>
+                    @if (!string.IsNullOrWhiteSpace(site.LogoPath))
+                    {
+                        <img src="@site.LogoPath" alt="@site.BusinessName" class="h-8 w-auto max-w-[120px] rounded-md object-contain" />
+                    }
+                    else
+                    {
+                        <span class="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--ts-primary)] text-xs font-bold text-[var(--ts-primary-fg)]">@(site.BusinessName.Length > 0 ? char.ToUpperInvariant(site.BusinessName[0]) : 'T')</span>
+                    }
+                    <span>@site.BusinessName</span>
                 </span>
                 <button type="button"
                         data-drawer-close="true"

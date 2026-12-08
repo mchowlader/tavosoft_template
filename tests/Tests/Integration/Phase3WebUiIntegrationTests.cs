@@ -177,32 +177,32 @@ public sealed partial class Phase3WebUiIntegrationTests(RealPostgresFixture post
         string updatedAccountHtml = await getAccountAfterProfile.Content.ReadAsStringAsync();
         Assert.Contains("Visitor Updated", updatedAccountHtml, StringComparison.Ordinal);
 
-            // 5. Wrong current password renders error inside the Change Password card (not Profile Details card)
-            HttpResponseMessage wrongPwResp = await PostFormWithTokenAsync(
-                client,
-                "/account/password",
-                ExtractAntiforgeryToken(updatedAccountHtml),
-                new Dictionary<string, string>
-                {
-                    ["PasswordForm.CurrentPassword"] = "WrongCurrent!999",
-                    ["PasswordForm.NewPassword"] = StrongPassword2,
-                    ["PasswordForm.ConfirmNewPassword"] = StrongPassword2
-                });
-            Assert.Equal(HttpStatusCode.OK, wrongPwResp.StatusCode);
-            string wrongPwHtml = await wrongPwResp.Content.ReadAsStringAsync();
-            Assert.Contains("Incorrect password", wrongPwHtml, StringComparison.OrdinalIgnoreCase);
+        // 5. Wrong current password renders error inside the Change Password card (not Profile Details card)
+        HttpResponseMessage wrongPwResp = await PostFormWithTokenAsync(
+            client,
+            "/account/password",
+            ExtractAntiforgeryToken(updatedAccountHtml),
+            new Dictionary<string, string>
+            {
+                ["PasswordForm.CurrentPassword"] = "WrongCurrent!999",
+                ["PasswordForm.NewPassword"] = StrongPassword2,
+                ["PasswordForm.ConfirmNewPassword"] = StrongPassword2
+            });
+        Assert.Equal(HttpStatusCode.OK, wrongPwResp.StatusCode);
+        string wrongPwHtml = await wrongPwResp.Content.ReadAsStringAsync();
+        Assert.Contains("Incorrect password", wrongPwHtml, StringComparison.OrdinalIgnoreCase);
 
-            // 6. Change password on /account/password
-            HttpResponseMessage postPassword = await PostFormWithTokenAsync(
-                client,
-                "/account/password",
-                ExtractAntiforgeryToken(wrongPwHtml),
-                new Dictionary<string, string>
-                {
-                    ["PasswordForm.CurrentPassword"] = StrongPassword1,
-                    ["PasswordForm.NewPassword"] = StrongPassword2,
-                    ["PasswordForm.ConfirmNewPassword"] = StrongPassword2
-                });
+        // 6. Change password on /account/password
+        HttpResponseMessage postPassword = await PostFormWithTokenAsync(
+            client,
+            "/account/password",
+            ExtractAntiforgeryToken(wrongPwHtml),
+            new Dictionary<string, string>
+            {
+                ["PasswordForm.CurrentPassword"] = StrongPassword1,
+                ["PasswordForm.NewPassword"] = StrongPassword2,
+                ["PasswordForm.ConfirmNewPassword"] = StrongPassword2
+            });
 
         Assert.Equal(HttpStatusCode.Redirect, postPassword.StatusCode);
 
@@ -928,6 +928,388 @@ public sealed partial class Phase3WebUiIntegrationTests(RealPostgresFixture post
         }
         finally
         {
+            await freshPostgres.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task StaffInviteUi_HidesRolesWithoutAssignRoles_AndBlocksPendingEnableInUiAndPost()
+    {
+        RealPostgresFixture freshPostgres = new();
+        await freshPostgres.InitializeAsync();
+        try
+        {
+            await using AppTestFactory factory = new(freshPostgres);
+            using HttpClient ownerClient = CreateBrowserClient(factory, clientIp: "198.51.100.81", allowAutoRedirect: false);
+            using HttpClient inviterClient = CreateBrowserClient(factory, clientIp: "198.51.100.82", allowAutoRedirect: false);
+
+            // 1. Bootstrap Owner
+            string setupHtml = await (await ownerClient.GetAsync(new Uri("/setup", UriKind.Relative))).Content.ReadAsStringAsync();
+            await PostFormWithTokenAsync(
+                ownerClient,
+                "/setup",
+                ExtractAntiforgeryToken(setupHtml),
+                new Dictionary<string, string>
+                {
+                    ["Input.FullName"] = "UI Security Owner",
+                    ["Input.Email"] = "ui-sec-owner@example.com",
+                    ["Input.Password"] = StrongPassword1,
+                    ["Input.ConfirmPassword"] = StrongPassword1
+                });
+
+            // 2. Owner creates a role with ONLY staff.view + staff.create (no staff.assign_roles)
+            string createRoleHtml = await (await ownerClient.GetAsync(new Uri("/admin/roles/create", UriKind.Relative))).Content.ReadAsStringAsync();
+            List<KeyValuePair<string, string>> inviterRoleForm =
+            [
+                new("__RequestVerificationToken", ExtractAntiforgeryToken(createRoleHtml)),
+                new("Input.Name", "StaffInviterOnly"),
+                new("Input.Description", "Can view and invite staff only"),
+                new("Input.PermissionCodes", "staff.view"),
+                new("Input.PermissionCodes", "staff.create")
+            ];
+            HttpResponseMessage createInviterRoleResp = await ownerClient.PostAsync(
+                new Uri("/admin/roles/create", UriKind.Relative),
+                new FormUrlEncodedContent(inviterRoleForm));
+            Assert.Equal(HttpStatusCode.Redirect, createInviterRoleResp.StatusCode);
+
+            // Also create a higher-privilege custom role to attempt tampering with
+            string createRoleHtml2 = await (await ownerClient.GetAsync(new Uri("/admin/roles/create", UriKind.Relative))).Content.ReadAsStringAsync();
+            List<KeyValuePair<string, string>> auditorRoleForm =
+            [
+                new("__RequestVerificationToken", ExtractAntiforgeryToken(createRoleHtml2)),
+                new("Input.Name", "SecurityAuditor"),
+                new("Input.Description", "Can view audit logs"),
+                new("Input.PermissionCodes", "audit.view")
+            ];
+            HttpResponseMessage createAuditorRoleResp = await ownerClient.PostAsync(
+                new Uri("/admin/roles/create", UriKind.Relative),
+                new FormUrlEncodedContent(auditorRoleForm));
+            Assert.Equal(HttpStatusCode.Redirect, createAuditorRoleResp.StatusCode);
+
+            Guid inviterRoleId;
+            Guid auditorRoleId;
+            await using (AsyncServiceScope scope = factory.Services.CreateAsyncScope())
+            {
+                AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                inviterRoleId = await db.Roles.AsNoTracking().Where(r => r.Name == "StaffInviterOnly").Select(r => r.Id).SingleAsync();
+                auditorRoleId = await db.Roles.AsNoTracking().Where(r => r.Name == "SecurityAuditor").Select(r => r.Id).SingleAsync();
+            }
+
+            // 3. Owner invites the inviter-only staff member
+            string inviterEmail = "inviter-ui@example.com";
+            string ownerInviteHtml = await (await ownerClient.GetAsync(new Uri("/admin/staff/invite", UriKind.Relative))).Content.ReadAsStringAsync();
+            Assert.Contains("name=\"Input.RoleIds\"", ownerInviteHtml, StringComparison.Ordinal);
+
+            HttpResponseMessage inviteInviterResp = await PostFormWithTokenAsync(
+                ownerClient,
+                "/admin/staff/invite",
+                ExtractAntiforgeryToken(ownerInviteHtml),
+                new Dictionary<string, string>
+                {
+                    ["Input.FullName"] = "Limited Inviter",
+                    ["Input.Email"] = inviterEmail,
+                    ["Input.RoleIds"] = inviterRoleId.ToString()
+                });
+            Assert.Equal(HttpStatusCode.Redirect, inviteInviterResp.StatusCode);
+
+            Guid pendingStaffId;
+            await using (AsyncServiceScope scope = factory.Services.CreateAsyncScope())
+            {
+                AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                pendingStaffId = await db.Users.AsNoTracking().Where(u => u.Email == inviterEmail).Select(u => u.Id).SingleAsync();
+            }
+
+            // 4. While inviter-only staff is still Pending Invite, /admin/staff MUST NOT show Enable button for them,
+            //    and a raw POST /admin/staff/toggle-status (IsActive=true) MUST be rejected leaving IsActive == false.
+            string staffListWhilePending = await (await ownerClient.GetAsync(new Uri("/admin/staff", UriKind.Relative))).Content.ReadAsStringAsync();
+            Assert.Contains("Pending Invite", staffListWhilePending, StringComparison.Ordinal);
+            Assert.DoesNotContain("/admin/staff/toggle-status", staffListWhilePending, StringComparison.Ordinal);
+
+            HttpResponseMessage rawEnableResp = await PostFormWithTokenAsync(
+                ownerClient,
+                "/admin/staff/toggle-status",
+                ExtractAntiforgeryToken(staffListWhilePending),
+                new Dictionary<string, string>
+                {
+                    ["StaffUserId"] = pendingStaffId.ToString(),
+                    ["IsActive"] = "true"
+                });
+            Assert.Equal(HttpStatusCode.Redirect, rawEnableResp.StatusCode);
+
+            await using (AsyncServiceScope scope = factory.Services.CreateAsyncScope())
+            {
+                AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                bool stillInactive = await db.Users.AsNoTracking()
+                    .Where(u => u.Id == pendingStaffId)
+                    .Select(u => !u.IsActive)
+                    .SingleAsync();
+                Assert.True(stillInactive);
+            }
+
+            // 5. Inviter-only staff accepts invite and signs in
+            string inviteToken = factory.EmailSink.ExtractTokenFromLatestEmail(inviterEmail);
+            string acceptHtml = await (await inviterClient.GetAsync(new Uri($"/staff/accept-invite?token={Uri.EscapeDataString(inviteToken)}", UriKind.Relative))).Content.ReadAsStringAsync();
+            HttpResponseMessage acceptPost = await PostFormWithTokenAsync(
+                inviterClient,
+                "/staff/accept-invite",
+                ExtractAntiforgeryToken(acceptHtml),
+                new Dictionary<string, string>
+                {
+                    ["Input.Token"] = inviteToken,
+                    ["Input.Password"] = StrongPassword2,
+                    ["Input.ConfirmPassword"] = StrongPassword2
+                });
+            Assert.Equal(HttpStatusCode.Redirect, acceptPost.StatusCode);
+
+            string loginHtml = await (await inviterClient.GetAsync(new Uri("/login", UriKind.Relative))).Content.ReadAsStringAsync();
+            HttpResponseMessage loginPost = await PostFormWithTokenAsync(
+                inviterClient,
+                "/login",
+                ExtractAntiforgeryToken(loginHtml),
+                new Dictionary<string, string>
+                {
+                    ["Input.Email"] = inviterEmail,
+                    ["Input.Password"] = StrongPassword2
+                });
+            Assert.Equal(HttpStatusCode.Redirect, loginPost.StatusCode);
+
+            // 6. GET /admin/staff/invite for inviter-only staff MUST NOT render Input.RoleIds checkboxes or role names
+            HttpResponseMessage inviterGetInvite = await inviterClient.GetAsync(new Uri("/admin/staff/invite", UriKind.Relative));
+            Assert.Equal(HttpStatusCode.OK, inviterGetInvite.StatusCode);
+            string inviterInviteHtml = await inviterGetInvite.Content.ReadAsStringAsync();
+            Assert.DoesNotContain("name=\"Input.RoleIds\"", inviterInviteHtml, StringComparison.Ordinal);
+            Assert.DoesNotContain("SecurityAuditor", inviterInviteHtml, StringComparison.Ordinal);
+
+            // 7. Tampered POST /admin/staff/invite with Input.RoleIds MUST be rejected without creating user,
+            //    and the re-rendered form MUST still hide Input.RoleIds checkboxes.
+            string tamperedEmail = "tampered-escalation@example.com";
+            HttpResponseMessage tamperedPost = await PostFormWithTokenAsync(
+                inviterClient,
+                "/admin/staff/invite",
+                ExtractAntiforgeryToken(inviterInviteHtml),
+                new Dictionary<string, string>
+                {
+                    ["Input.FullName"] = "Tampered Escalation",
+                    ["Input.Email"] = tamperedEmail,
+                    ["Input.RoleIds"] = auditorRoleId.ToString()
+                });
+            Assert.Equal(HttpStatusCode.OK, tamperedPost.StatusCode);
+            string tamperedHtml = await tamperedPost.Content.ReadAsStringAsync();
+            Assert.Contains("do not have permission to assign roles", tamperedHtml, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("name=\"Input.RoleIds\"", tamperedHtml, StringComparison.Ordinal);
+
+            await using (AsyncServiceScope scope = factory.Services.CreateAsyncScope())
+            {
+                AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                Assert.False(await db.Users.AsNoTracking().AnyAsync(u => u.Email == tamperedEmail));
+            }
+
+            // 8. Valid POST /admin/staff/invite WITHOUT Input.RoleIds succeeds cleanly
+            string validRolelessEmail = "valid-roleless-ui@example.com";
+            HttpResponseMessage validPost = await PostFormWithTokenAsync(
+                inviterClient,
+                "/admin/staff/invite",
+                ExtractAntiforgeryToken(tamperedHtml),
+                new Dictionary<string, string>
+                {
+                    ["Input.FullName"] = "Roleless UI Staff",
+                    ["Input.Email"] = validRolelessEmail
+                });
+            Assert.Equal(HttpStatusCode.Redirect, validPost.StatusCode);
+        }
+        finally
+        {
+            await freshPostgres.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task ContactForm_HoneypotDropsBots_AndDedicatedRateLimitDoesNotBurnAuthBucket()
+    {
+        RealPostgresFixture freshPostgres = new();
+        await freshPostgres.InitializeAsync();
+        try
+        {
+            await using AppTestFactory factory = new(freshPostgres);
+            const string sharedIp = "198.51.100.88";
+            using HttpClient client = CreateBrowserClient(factory, clientIp: sharedIp, allowAutoRedirect: false);
+
+            string contactHtml = await (await client.GetAsync(new Uri("/contact", UriKind.Relative))).Content.ReadAsStringAsync();
+            string csrf = ExtractAntiforgeryToken(contactHtml);
+
+            // 1. Bot filling honeypot Input.Website redirects cleanly without saving DB row or sending email
+            string botEmail = "bot-honeypot@example.com";
+            HttpResponseMessage botResp = await PostFormWithTokenAsync(
+                client,
+                "/contact",
+                csrf,
+                new Dictionary<string, string>
+                {
+                    ["Input.Name"] = "Spam Bot",
+                    ["Input.Email"] = botEmail,
+                    ["Input.Message"] = "Buy cheap spam links!",
+                    ["Input.Website"] = "https://spam.invalid"
+                });
+            Assert.Equal(HttpStatusCode.Redirect, botResp.StatusCode);
+
+            await using (AsyncServiceScope scope = factory.Services.CreateAsyncScope())
+            {
+                AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                Assert.False(await db.ContactMessages.AsNoTracking().AnyAsync(c => c.Email == botEmail));
+            }
+            Assert.DoesNotContain(factory.EmailSink.SentEmails, m => string.Equals(m.ToEmail, botEmail, StringComparison.OrdinalIgnoreCase));
+
+            // 2. Exhaust contact bucket (ContactPermitLimit = 5 in AppTestFactory; 1 used above, 4 more allowed, 6th -> 429)
+            for (int i = 0; i < 4; i++)
+            {
+                HttpResponseMessage okResp = await PostFormWithTokenAsync(
+                    client,
+                    "/contact",
+                    csrf,
+                    new Dictionary<string, string>
+                    {
+                        ["Input.Name"] = $"Legit User {i}",
+                        ["Input.Email"] = $"legit-{i}@example.com",
+                        ["Input.Message"] = "Real inquiry message here."
+                    });
+                Assert.Equal(HttpStatusCode.Redirect, okResp.StatusCode);
+            }
+
+            HttpResponseMessage contactLimited = await PostFormWithTokenAsync(
+                client,
+                "/contact",
+                csrf,
+                new Dictionary<string, string>
+                {
+                    ["Input.Name"] = "Sixth User",
+                    ["Input.Email"] = "sixth@example.com",
+                    ["Input.Message"] = "Should hit contact rate limit."
+                });
+            Assert.Equal(HttpStatusCode.TooManyRequests, contactLimited.StatusCode);
+
+            // 3. Same IP's /login auth bucket MUST remain unaffected (not 429)
+            string loginHtml = await (await client.GetAsync(new Uri("/login", UriKind.Relative))).Content.ReadAsStringAsync();
+            HttpResponseMessage loginAttempt = await PostFormWithTokenAsync(
+                client,
+                "/login",
+                ExtractAntiforgeryToken(loginHtml),
+                new Dictionary<string, string>
+                {
+                    ["Input.Email"] = "nobody@example.com",
+                    ["Input.Password"] = "WrongPassword!99"
+                });
+            Assert.NotEqual(HttpStatusCode.TooManyRequests, loginAttempt.StatusCode);
+        }
+        finally
+        {
+            await freshPostgres.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task SettingsLogoUpload_PreservesOldLogoAndDeletesOrphanOnConcurrencyFailure()
+    {
+        RealPostgresFixture freshPostgres = new();
+        await freshPostgres.InitializeAsync();
+        List<string> filesToCleanup = [];
+        try
+        {
+            await using AppTestFactory factory = new(freshPostgres);
+            using HttpClient ownerClient = CreateBrowserClient(factory, clientIp: "198.51.100.89", allowAutoRedirect: false);
+
+            // 1. Bootstrap Owner
+            string setupHtml = await (await ownerClient.GetAsync(new Uri("/setup", UriKind.Relative))).Content.ReadAsStringAsync();
+            await PostFormWithTokenAsync(
+                ownerClient,
+                "/setup",
+                ExtractAntiforgeryToken(setupHtml),
+                new Dictionary<string, string>
+                {
+                    ["Input.FullName"] = "Settings Owner",
+                    ["Input.Email"] = "settings-logo-owner@example.com",
+                    ["Input.Password"] = StrongPassword1,
+                    ["Input.ConfirmPassword"] = StrongPassword1
+                });
+
+            byte[] validPng = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D];
+
+            // 2. First save with Logo #1 succeeds
+            string settingsHtml1 = await (await ownerClient.GetAsync(new Uri("/admin/settings", UriKind.Relative))).Content.ReadAsStringAsync();
+            using (MultipartFormDataContent form1 = new())
+            {
+                form1.Add(new StringContent(ExtractAntiforgeryToken(settingsHtml1)), "__RequestVerificationToken");
+                form1.Add(new StringContent("TavoSoft Test"), "Input.BusinessName");
+                form1.Add(new StringContent("Reliable Platform Tagline"), "Input.Tagline");
+                form1.Add(new StringContent("+8801710025023"), "Input.WhatsAppNumber");
+                form1.Add(new StringContent("support@example.com"), "Input.SupportEmail");
+                form1.Add(new StringContent("0"), "Input.RowVersion");
+                form1.Add(new ByteArrayContent(validPng), "Input.LogoFile", "logo1.png");
+
+                HttpResponseMessage save1 = await ownerClient.PostAsync(new Uri("/admin/settings", UriKind.Relative), form1);
+                Assert.Equal(HttpStatusCode.Redirect, save1.StatusCode);
+            }
+
+            string? logo1Path;
+            uint rowVersion1;
+            await using (AsyncServiceScope scope = factory.Services.CreateAsyncScope())
+            {
+                AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                var s = await db.SiteSettings.AsNoTracking().SingleAsync();
+                logo1Path = s.LogoPath;
+                rowVersion1 = s.RowVersion;
+            }
+
+            Assert.False(string.IsNullOrWhiteSpace(logo1Path));
+            Assert.StartsWith("/uploads/branding/", logo1Path, StringComparison.Ordinal);
+
+            string webRoot = Path.Combine(
+                factory.Services.GetRequiredService<Microsoft.AspNetCore.Hosting.IWebHostEnvironment>().ContentRootPath,
+                "wwwroot");
+            string brandingDir = Path.Combine(webRoot, "uploads", "branding");
+            string logo1DiskPath = Path.Combine(brandingDir, Path.GetFileName(logo1Path));
+            filesToCleanup.Add(logo1DiskPath);
+            Assert.True(File.Exists(logo1DiskPath), "Initial logo file must exist on disk.");
+
+            // Verify runtime uploaded logo is served cleanly via /uploads/*
+            HttpResponseMessage logoFetch = await ownerClient.GetAsync(new Uri(logo1Path, UriKind.Relative));
+            Assert.Equal(HttpStatusCode.OK, logoFetch.StatusCode);
+
+            // 3. Submit Logo #2 with a stale RowVersion (rowVersion1 + 999) -> concurrency failure!
+            string[] filesBeforeConflict = Directory.GetFiles(brandingDir);
+            string settingsHtml2 = await (await ownerClient.GetAsync(new Uri("/admin/settings", UriKind.Relative))).Content.ReadAsStringAsync();
+            using (MultipartFormDataContent form2 = new())
+            {
+                form2.Add(new StringContent(ExtractAntiforgeryToken(settingsHtml2)), "__RequestVerificationToken");
+                form2.Add(new StringContent("TavoSoft Conflict"), "Input.BusinessName");
+                form2.Add(new StringContent("Conflicting Tagline"), "Input.Tagline");
+                form2.Add(new StringContent("+8801710025023"), "Input.WhatsAppNumber");
+                form2.Add(new StringContent("support@example.com"), "Input.SupportEmail");
+                form2.Add(new StringContent(logo1Path), "Input.LogoPath");
+                form2.Add(new StringContent((rowVersion1 + 999).ToString(System.Globalization.CultureInfo.InvariantCulture)), "Input.RowVersion");
+                form2.Add(new ByteArrayContent(validPng), "Input.LogoFile", "logo2.png");
+
+                HttpResponseMessage conflictResp = await ownerClient.PostAsync(new Uri("/admin/settings", UriKind.Relative), form2);
+                Assert.Equal(HttpStatusCode.OK, conflictResp.StatusCode);
+                string conflictHtml = await conflictResp.Content.ReadAsStringAsync();
+                Assert.Contains("modified by another user", conflictHtml, StringComparison.OrdinalIgnoreCase);
+                Assert.Contains(logo1Path, conflictHtml, StringComparison.Ordinal);
+            }
+
+            // Old logo #1 MUST still exist on disk, and NO orphan logo #2 file may remain in brandingDir
+            Assert.True(File.Exists(logo1DiskPath), "Original logo must NOT be deleted when DB commit fails.");
+            string[] filesAfterConflict = Directory.GetFiles(brandingDir);
+            Assert.Equal(filesBeforeConflict.Length, filesAfterConflict.Length);
+        }
+        finally
+        {
+            foreach (string path in filesToCleanup)
+            {
+                if (File.Exists(path))
+                {
+                    File.Delete(path);
+                }
+            }
+
             await freshPostgres.DisposeAsync();
         }
     }

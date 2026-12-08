@@ -11,6 +11,7 @@ namespace TavoSoft.App.Common.Security;
 public static class RateLimitingExtensions
 {
     public const string AuthPolicy = "auth";
+    public const string ContactPolicy = "contact";
     public const string PublicPolicy = "public";
     public const string AuthenticatedPolicy = "authenticated";
 
@@ -101,6 +102,25 @@ public static class RateLimitingExtensions
                     {
                         PermitLimit = cfg.AuthPermitLimit,
                         Window = TimeSpan.FromSeconds(cfg.AuthWindowSeconds),
+                        QueueLimit = 0,
+                        AutoReplenishment = true
+                    });
+                });
+
+                options.AddPolicy(ContactPolicy, httpContext =>
+                {
+                    if (HttpMethods.IsGet(httpContext.Request.Method)
+                        || HttpMethods.IsHead(httpContext.Request.Method)
+                        || HttpMethods.IsOptions(httpContext.Request.Method))
+                    {
+                        return RateLimitPartition.GetNoLimiter("contact-safe-method");
+                    }
+
+                    string key = $"contact:{GetClientIpPartitionKey(httpContext)}";
+                    return RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = cfg.ContactPermitLimit,
+                        Window = TimeSpan.FromSeconds(cfg.ContactWindowSeconds),
                         QueueLimit = 0,
                         AutoReplenishment = true
                     });

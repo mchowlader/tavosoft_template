@@ -16,6 +16,9 @@ public sealed class EmailOptions
     [Range(1, 65535)]
     public int Port { get; init; } = 587;
 
+    [Range(1, 120)]
+    public int TimeoutSeconds { get; init; } = 10;
+
     public bool UseSsl { get; init; } = true;
 
     public string UserName { get; init; } = string.Empty;

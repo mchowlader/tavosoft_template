@@ -10,11 +10,13 @@ using TavoSoft.App.Data;
 using TavoSoft.App.Data.Entities;
 using TavoSoft.App.Features.Audit;
 using TavoSoft.App.Features.Auth;
+using TavoSoft.App.Features.Contacts;
 using TavoSoft.App.Features.Roles;
 using TavoSoft.App.Features.Staff;
 using TavoSoft.Contracts.Common;
 using TavoSoft.Contracts.Features.Audit;
 using TavoSoft.Contracts.Features.Auth;
+using TavoSoft.Contracts.Features.Contacts;
 using TavoSoft.Contracts.Features.Roles;
 using TavoSoft.Contracts.Features.Staff;
 using TavoSoft.Tests.Infrastructure;
@@ -578,6 +580,372 @@ public sealed class Phase2IdentityRbacAuditTests(RealPostgresFixture postgres) :
             .AsNoTracking()
             .AnyAsync(a => a.Action == "staff.invite.resent" && a.EntityId == staffId.ToString());
         Assert.True(hasAudit);
+    }
+
+    [Fact]
+    public async Task SmtpDeliveryFailure_ReportsFailureForStaffInvites_AndRevokesUndeliveredResetToken()
+    {
+        using AppTestFactory factory = new(postgres);
+        Guid ownerId = await EnsureOwnerBootstrappedAsync(factory);
+
+        await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
+        InviteStaffHandler inviteHandler = scope.ServiceProvider.GetRequiredService<InviteStaffHandler>();
+        ResendStaffInviteHandler resendHandler = scope.ServiceProvider.GetRequiredService<ResendStaffInviteHandler>();
+        ForgotPasswordHandler forgotHandler = scope.ServiceProvider.GetRequiredService<ForgotPasswordHandler>();
+        AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        string staffEmail = $"smtp-fail-staff-{Guid.NewGuid():N}@example.com";
+        factory.EmailSink.ThrowSmtpException = true;
+        try
+        {
+            Result<StaffInviteResultDto> inviteRes = await inviteHandler.HandleAsync(
+                ownerId,
+                new InviteStaffRequest
+                {
+                    FullName = "SMTP Fail Staff",
+                    Email = staffEmail,
+                    RoleIds = []
+                });
+
+            Assert.True(inviteRes.IsFailure);
+            Assert.Equal("email.delivery_failed", inviteRes.Error?.Code);
+
+            Guid createdStaffId = await db.Users
+                .AsNoTracking()
+                .Where(u => u.Email == staffEmail)
+                .Select(u => u.Id)
+                .SingleAsync();
+
+            Assert.True(await db.AuditLogs
+                .AsNoTracking()
+                .AnyAsync(a => a.Action == "staff.invite.email_failed" && a.EntityId == createdStaffId.ToString()));
+
+            Result<StaffInviteResultDto> resendRes = await resendHandler.HandleAsync(
+                ownerId,
+                new ResendStaffInviteRequest { StaffUserId = createdStaffId });
+
+            Assert.True(resendRes.IsFailure);
+            Assert.Equal("email.delivery_failed", resendRes.Error?.Code);
+            Assert.True(await db.AuditLogs
+                .AsNoTracking()
+                .AnyAsync(a => a.Action == "staff.invite.resend_failed" && a.EntityId == createdStaffId.ToString()));
+
+            string ownerEmail = await db.Users
+                .AsNoTracking()
+                .Where(u => u.Id == ownerId)
+                .Select(u => u.Email!)
+                .SingleAsync();
+
+            Result forgotRes = await forgotHandler.HandleAsync(new ForgotPasswordRequest { Email = ownerEmail });
+            Assert.True(forgotRes.IsSuccess);
+
+            bool hasActiveResetToken = await db.UserActionTokens
+                .AsNoTracking()
+                .AnyAsync(t => t.UserId == ownerId && t.Purpose == TokenPurpose.PasswordReset && t.UsedAtUtc == null);
+            Assert.False(hasActiveResetToken);
+
+            Assert.True(await db.AuditLogs
+                .AsNoTracking()
+                .AnyAsync(a => a.Action == "auth.password.reset_email_failed" && a.EntityId == ownerId.ToString()));
+        }
+        finally
+        {
+            factory.EmailSink.ThrowSmtpException = false;
+        }
+    }
+
+    [Fact]
+    public async Task StaffInvite_RequiresAssignRolesPermissionForRoleIds_AndAllowsRolelessOrAuthorizedInvites()
+    {
+        await using AppTestFactory factory = new(postgres);
+        Guid ownerId = await EnsureOwnerBootstrappedAsync(factory);
+
+        await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
+        AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        Guid ownerRoleId = await db.Roles.AsNoTracking().Where(r => r.IsSystem).Select(r => r.Id).FirstAsync();
+
+        CreateRoleHandler createRole = scope.ServiceProvider.GetRequiredService<CreateRoleHandler>();
+        InviteStaffHandler inviteHandler = scope.ServiceProvider.GetRequiredService<InviteStaffHandler>();
+        AcceptStaffInviteHandler acceptHandler = scope.ServiceProvider.GetRequiredService<AcceptStaffInviteHandler>();
+
+        // Higher non-system role that an inviter without staff.assign_roles must NOT be able to assign
+        Result<Guid> elevatedRoleRes = await createRole.HandleAsync(new CreateRoleRequest
+        {
+            Name = $"Elevated-{Guid.NewGuid():N}"[..24],
+            Description = "High privilege non-system role",
+            PermissionCodes = [StaffPermissions.View, StaffPermissions.AssignRoles]
+        });
+        Assert.True(elevatedRoleRes.IsSuccess);
+        Guid elevatedRoleId = elevatedRoleRes.Value;
+
+        // Role with ONLY staff.view + staff.create (no staff.assign_roles)
+        Result<Guid> inviterOnlyRoleRes = await createRole.HandleAsync(new CreateRoleRequest
+        {
+            Name = $"InviterOnly-{Guid.NewGuid():N}"[..24],
+            Description = "Can invite staff without assigning roles",
+            PermissionCodes = [StaffPermissions.View, StaffPermissions.Create]
+        });
+        Assert.True(inviterOnlyRoleRes.IsSuccess);
+        Guid inviterOnlyRoleId = inviterOnlyRoleRes.Value;
+
+        // Role with staff.create + staff.assign_roles
+        Result<Guid> assignerRoleRes = await createRole.HandleAsync(new CreateRoleRequest
+        {
+            Name = $"Assigner-{Guid.NewGuid():N}"[..24],
+            Description = "Can invite staff and assign non-system roles",
+            PermissionCodes = [StaffPermissions.View, StaffPermissions.Create, StaffPermissions.AssignRoles]
+        });
+        Assert.True(assignerRoleRes.IsSuccess);
+        Guid assignerRoleId = assignerRoleRes.Value;
+
+        // Create and activate the inviter-only staff user
+        string inviterEmail = $"inviter-only-{Guid.NewGuid():N}@example.com";
+        Result<StaffInviteResultDto> inviterInvite = await inviteHandler.HandleAsync(
+            ownerId,
+            new InviteStaffRequest { FullName = "Inviter Only", Email = inviterEmail, RoleIds = [inviterOnlyRoleId] });
+        Assert.True(inviterInvite.IsSuccess);
+        Guid inviterUserId = inviterInvite.Value.UserId;
+        Assert.True((await acceptHandler.HandleAsync(new AcceptStaffInviteRequest
+        {
+            Token = factory.EmailSink.ExtractTokenFromLatestEmail(inviterEmail),
+            Password = StrongPassword1
+        })).IsSuccess);
+
+        // Create and activate the assigner staff user
+        string assignerEmail = $"assigner-{Guid.NewGuid():N}@example.com";
+        Result<StaffInviteResultDto> assignerInvite = await inviteHandler.HandleAsync(
+            ownerId,
+            new InviteStaffRequest { FullName = "Role Assigner", Email = assignerEmail, RoleIds = [assignerRoleId] });
+        Assert.True(assignerInvite.IsSuccess);
+        Guid assignerUserId = assignerInvite.Value.UserId;
+        Assert.True((await acceptHandler.HandleAsync(new AcceptStaffInviteRequest
+        {
+            Token = factory.EmailSink.ExtractTokenFromLatestEmail(assignerEmail),
+            Password = StrongPassword1
+        })).IsSuccess);
+
+        // 1. Inviter without staff.assign_roles attempting to assign ANY non-system role MUST be rejected (Forbidden)
+        string escalatedEmail = $"escalated-{Guid.NewGuid():N}@example.com";
+        Result<StaffInviteResultDto> blockedInvite = await inviteHandler.HandleAsync(
+            inviterUserId,
+            new InviteStaffRequest
+            {
+                FullName = "Escalated User",
+                Email = escalatedEmail,
+                RoleIds = [elevatedRoleId]
+            });
+        Assert.True(blockedInvite.IsFailure);
+        Assert.Equal(ErrorKind.Forbidden, blockedInvite.Error?.Kind);
+        Assert.Equal("staff.assign_roles_required", blockedInvite.Error?.Code);
+        Assert.False(await db.Users.AsNoTracking().AnyAsync(u => u.Email == escalatedEmail));
+
+        // 2. Inviter without staff.assign_roles CAN invite with empty RoleIds
+        string rolelessEmail = $"roleless-{Guid.NewGuid():N}@example.com";
+        Result<StaffInviteResultDto> rolelessInvite = await inviteHandler.HandleAsync(
+            inviterUserId,
+            new InviteStaffRequest
+            {
+                FullName = "Roleless Staff",
+                Email = rolelessEmail,
+                RoleIds = []
+            });
+        Assert.True(rolelessInvite.IsSuccess);
+
+        // 3. Staff with staff.create + staff.assign_roles CAN invite with a non-system role
+        string delegatedEmail = $"delegated-{Guid.NewGuid():N}@example.com";
+        Result<StaffInviteResultDto> delegatedInvite = await inviteHandler.HandleAsync(
+            assignerUserId,
+            new InviteStaffRequest
+            {
+                FullName = "Delegated Staff",
+                Email = delegatedEmail,
+                RoleIds = [elevatedRoleId]
+            });
+        Assert.True(delegatedInvite.IsSuccess);
+
+        // 4. Active Owner CAN invite with the system Owner role (regression guard)
+        string coOwnerEmail = $"co-owner-{Guid.NewGuid():N}@example.com";
+        Result<StaffInviteResultDto> ownerInvite = await inviteHandler.HandleAsync(
+            ownerId,
+            new InviteStaffRequest
+            {
+                FullName = "Co Owner",
+                Email = coOwnerEmail,
+                RoleIds = [ownerRoleId]
+            });
+        Assert.True(ownerInvite.IsSuccess);
+    }
+
+    [Fact]
+    public async Task PasswordlessPendingOwner_CannotBeEnabled_AndDoesNotBypassLastOwnerProtection()
+    {
+        RealPostgresFixture freshPostgres = new();
+        await freshPostgres.InitializeAsync();
+        try
+        {
+            await using AppTestFactory factory = new(freshPostgres);
+            Guid ownerId = await EnsureOwnerBootstrappedAsync(factory);
+
+            await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
+            AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            Guid ownerRoleId = await db.Roles.AsNoTracking().Where(r => r.IsSystem).Select(r => r.Id).FirstAsync();
+
+            InviteStaffHandler inviteHandler = scope.ServiceProvider.GetRequiredService<InviteStaffHandler>();
+            ToggleStaffStatusHandler toggleHandler = scope.ServiceProvider.GetRequiredService<ToggleStaffStatusHandler>();
+            UpdateStaffRolesHandler updateRolesHandler = scope.ServiceProvider.GetRequiredService<UpdateStaffRolesHandler>();
+
+            // Invite a second Owner who has NOT accepted the invite yet (PasswordHash == null, IsActive == false)
+            string pendingOwnerEmail = $"pending-owner-{Guid.NewGuid():N}@example.com";
+            Result<StaffInviteResultDto> pendingInvite = await inviteHandler.HandleAsync(
+                ownerId,
+                new InviteStaffRequest
+                {
+                    FullName = "Pending Owner",
+                    Email = pendingOwnerEmail,
+                    RoleIds = [ownerRoleId]
+                });
+            Assert.True(pendingInvite.IsSuccess);
+            Guid pendingOwnerId = pendingInvite.Value.UserId;
+
+            // 1. Enabling a passwordless pending staff member MUST be rejected with Conflict (staff.invite_pending)
+            Result enablePending = await toggleHandler.HandleAsync(
+                ownerId,
+                new ToggleStaffStatusRequest { StaffUserId = pendingOwnerId, IsActive = true });
+            Assert.True(enablePending.IsFailure);
+            Assert.Equal(ErrorKind.Conflict, enablePending.Error?.Kind);
+            Assert.Equal("staff.invite_pending", enablePending.Error?.Code);
+
+            // 2. Defense-in-depth: even if is_active = true is forced directly in DB while password_hash is NULL,
+            //    StaffSecurityGuard must NOT count the passwordless Owner as an active Owner.
+            int affected = await db.Users
+                .Where(u => u.Id == pendingOwnerId)
+                .ExecuteUpdateAsync(s => s.SetProperty(u => u.IsActive, true));
+            Assert.Equal(1, affected);
+
+            // Real Owner still cannot disable themselves
+            Result selfDisable = await toggleHandler.HandleAsync(
+                ownerId,
+                new ToggleStaffStatusRequest { StaffUserId = ownerId, IsActive = false });
+            Assert.True(selfDisable.IsFailure);
+            Assert.Equal(ErrorKind.Conflict, selfDisable.Error?.Kind);
+            Assert.Equal("owner.last_owner_protected", selfDisable.Error?.Code);
+
+            // Real Owner still cannot demote themselves
+            Result selfDemote = await updateRolesHandler.HandleAsync(
+                ownerId,
+                new UpdateStaffRolesRequest { StaffUserId = ownerId, RoleIds = [] });
+            Assert.True(selfDemote.IsFailure);
+            Assert.Equal(ErrorKind.Conflict, selfDemote.Error?.Kind);
+            Assert.Equal("owner.last_owner_protected", selfDemote.Error?.Code);
+        }
+        finally
+        {
+            await freshPostgres.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task PasswordReset_ClearsActiveLockout_AllowingImmediateSignIn()
+    {
+        await using AppTestFactory factory = new(postgres);
+        string email = $"locked-reset-{Guid.NewGuid():N}@example.com";
+
+        await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
+        RegisterVisitorHandler reg = scope.ServiceProvider.GetRequiredService<RegisterVisitorHandler>();
+        AuthenticateUserHandler auth = scope.ServiceProvider.GetRequiredService<AuthenticateUserHandler>();
+        ForgotPasswordHandler forgot = scope.ServiceProvider.GetRequiredService<ForgotPasswordHandler>();
+        ResetPasswordHandler reset = scope.ServiceProvider.GetRequiredService<ResetPasswordHandler>();
+
+        Assert.True((await reg.HandleAsync(new RegisterVisitorRequest
+        {
+            FullName = "Locked User",
+            Email = email,
+            Password = StrongPassword1
+        })).IsSuccess);
+
+        // Trigger 5-attempt lockout
+        for (int i = 0; i < 5; i++)
+        {
+            _ = await auth.HandleAsync(new LoginRequest { Email = email, Password = "WrongPassword!99" }, UserType.Customer);
+        }
+
+        // Confirm account is locked out even with the valid old password
+        Result<AuthenticatedUserDto> whileLocked = await auth.HandleAsync(
+            new LoginRequest { Email = email, Password = StrongPassword1 },
+            UserType.Customer);
+        Assert.True(whileLocked.IsFailure);
+
+        // Request and complete password reset
+        Assert.True((await forgot.HandleAsync(new ForgotPasswordRequest { Email = email })).IsSuccess);
+        string resetToken = factory.EmailSink.ExtractTokenFromLatestEmail(email);
+
+        Result resetRes = await reset.HandleAsync(new ResetPasswordRequest
+        {
+            Token = resetToken,
+            NewPassword = StrongPassword2
+        });
+        Assert.True(resetRes.IsSuccess);
+
+        // User MUST be able to sign in immediately with the new password (lockout cleared)
+        Result<AuthenticatedUserDto> afterReset = await auth.HandleAsync(
+            new LoginRequest { Email = email, Password = StrongPassword2 },
+            UserType.Customer);
+        Assert.True(afterReset.IsSuccess);
+    }
+
+    [Fact]
+    public async Task SmtpTimeoutAndCancellation_HandledGracefullyAfterDbCommit()
+    {
+        await using AppTestFactory factory = new(postgres);
+        Guid ownerId = await EnsureOwnerBootstrappedAsync(factory);
+
+        await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
+        SubmitContactHandler contactHandler = scope.ServiceProvider.GetRequiredService<SubmitContactHandler>();
+        ForgotPasswordHandler forgotHandler = scope.ServiceProvider.GetRequiredService<ForgotPasswordHandler>();
+        InviteStaffHandler inviteHandler = scope.ServiceProvider.GetRequiredService<InviteStaffHandler>();
+        AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        factory.EmailSink.SimulatedException = new TimeoutException("Simulated SMTP timeout.");
+        try
+        {
+            // 1. Contact submission persists once and succeeds gracefully even on SMTP TimeoutException
+            string contactEmail = $"timeout-contact-{Guid.NewGuid():N}@example.com";
+            Result<Guid> contactRes = await contactHandler.HandleAsync(new SubmitContactRequest
+            {
+                Name = "Timeout Visitor",
+                Email = contactEmail,
+                Message = "Hello from timeout test."
+            });
+            Assert.True(contactRes.IsSuccess);
+            Assert.Equal(1, await db.ContactMessages.AsNoTracking().CountAsync(c => c.Email == contactEmail));
+
+            // 2. Staff invite handles TaskCanceledException gracefully and returns email.delivery_failed
+            factory.EmailSink.SimulatedException = new TaskCanceledException("Simulated SMTP cancel.");
+            string staffEmail = $"timeout-staff-{Guid.NewGuid():N}@example.com";
+            Result<StaffInviteResultDto> inviteRes = await inviteHandler.HandleAsync(
+                ownerId,
+                new InviteStaffRequest
+                {
+                    FullName = "Timeout Staff",
+                    Email = staffEmail,
+                    RoleIds = []
+                });
+            Assert.True(inviteRes.IsFailure);
+            Assert.Equal("email.delivery_failed", inviteRes.Error?.Code);
+
+            // 3. ForgotPassword revokes undelivered reset token on TaskCanceledException
+            string ownerEmail = await db.Users.AsNoTracking().Where(u => u.Id == ownerId).Select(u => u.Email!).SingleAsync();
+            Result forgotRes = await forgotHandler.HandleAsync(new ForgotPasswordRequest { Email = ownerEmail });
+            Assert.True(forgotRes.IsSuccess);
+            bool hasUnusedResetToken = await db.UserActionTokens
+                .AsNoTracking()
+                .AnyAsync(t => t.UserId == ownerId && t.Purpose == TokenPurpose.PasswordReset && t.UsedAtUtc == null);
+            Assert.False(hasUnusedResetToken);
+        }
+        finally
+        {
+            factory.EmailSink.SimulatedException = null;
+        }
     }
 
     private static async Task<Guid> EnsureOwnerBootstrappedAsync(AppTestFactory factory)

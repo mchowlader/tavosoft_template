@@ -87,6 +87,24 @@ public sealed class ResetPasswordHandler(
                 throw new InvalidOperationException(string.Join("; ", stampResult.Errors.Select(e => e.Description)));
             }
 
+            if (user.LockoutEnd is not null)
+            {
+                IdentityResult unlockResult = await userManager.SetLockoutEndDateAsync(user, null);
+                if (!unlockResult.Succeeded)
+                {
+                    throw new InvalidOperationException(string.Join("; ", unlockResult.Errors.Select(e => e.Description)));
+                }
+            }
+
+            if (user.AccessFailedCount > 0)
+            {
+                IdentityResult resetFailedResult = await userManager.ResetAccessFailedCountAsync(user);
+                if (!resetFailedResult.Succeeded)
+                {
+                    throw new InvalidOperationException(string.Join("; ", resetFailedResult.Errors.Select(e => e.Description)));
+                }
+            }
+
             await dbContext.UserActionTokens
                 .Where(t => t.UserId == user.Id && t.Purpose == TokenPurpose.PasswordReset && t.UsedAtUtc == null)
                 .ExecuteUpdateAsync(s => s.SetProperty(t => t.UsedAtUtc, now), ct);
@@ -103,14 +121,21 @@ public sealed class ResetPasswordHandler(
 
         if (!string.IsNullOrWhiteSpace(target.Email))
         {
-            await emailSender.SendAsync(
-                EmailTemplateBuilder.BuildNotificationEmail(
-                    toEmail: target.Email,
-                    subject: "Security Alert: Password Reset Completed",
-                    greeting: "Hello,",
-                    bodyLine: "Your TavoSoft password has been reset successfully and all previous sessions have been signed out. You can now sign in with your new password.",
-                    securityFooter: "If you did not authorize this reset, contact your administrator immediately."),
-                cancellationToken);
+            try
+            {
+                await emailSender.SendAsync(
+                    EmailTemplateBuilder.BuildNotificationEmail(
+                        toEmail: target.Email,
+                        subject: "Security Alert: Password Reset Completed",
+                        greeting: "Hello,",
+                        bodyLine: "Your TavoSoft password has been reset successfully and all previous sessions have been signed out. You can now sign in with your new password.",
+                        securityFooter: "If you did not authorize this reset, contact your administrator immediately."),
+                    cancellationToken);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                // SmtpEmailSender logs the delivery error; password reset already committed.
+            }
         }
 
         await auditWriter.WriteAsync(
@@ -120,7 +145,7 @@ public sealed class ResetPasswordHandler(
             summary: "Password reset completed via single-use token; sessions revoked.",
             overrideActorUserId: target.UserId,
             actorType: target.UserType.ToString(),
-            cancellationToken: cancellationToken);
+            cancellationToken: CancellationToken.None);
 
         return Result.Ok();
     }

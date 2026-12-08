@@ -74,7 +74,7 @@ else
                     @{
                         bool isOwner = staff.RoleNames.Contains("Owner", StringComparer.OrdinalIgnoreCase);
                     }
-                    @if (Model.CanToggleStatus && !isOwner)
+                    @if (Model.CanToggleStatus && !isOwner && (staff.IsActive || staff.HasAcceptedInvite))
                     {
                         string confirmMsg = staff.IsActive
                             ? $"Disable {staff.FullName} and revoke active sessions?"
@@ -157,7 +157,7 @@ else
                                     @{
                                         bool isOwner = staff.RoleNames.Contains("Owner", StringComparer.OrdinalIgnoreCase);
                                     }
-                                    @if (Model.CanToggleStatus && !isOwner)
+                                    @if (Model.CanToggleStatus && !isOwner && (staff.IsActive || staff.HasAcceptedInvite))
                                     {
                                         string confirmMsg = staff.IsActive
                                             ? $"Disable {staff.FullName} and revoke active sessions?"

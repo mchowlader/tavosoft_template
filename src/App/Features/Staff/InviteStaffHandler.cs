@@ -20,6 +20,7 @@ public sealed class InviteStaffHandler(
     AppDbContext dbContext,
     UserManager<AppUser> userManager,
     TransactionRunner transactionRunner,
+    IPermissionService permissionService,
     IEmailSender emailSender,
     IPublicUrlBuilder publicUrlBuilder,
     IRequestContext requestContext,
@@ -63,6 +64,13 @@ public sealed class InviteStaffHandler(
 
         if (distinctRoleIds.Length > 0)
         {
+            if (!await permissionService.HasPermissionAsync(actorUserId, StaffPermissions.AssignRoles, cancellationToken))
+            {
+                return Result.Fail<StaffInviteResultDto>(AppError.Forbidden(
+                    "staff.assign_roles_required",
+                    "You do not have permission to assign roles when inviting staff."));
+            }
+
             var rolesToAssign = await dbContext.Roles
                 .AsNoTracking()
                 .Where(r => distinctRoleIds.Contains(r.Id))
@@ -161,17 +169,34 @@ public sealed class InviteStaffHandler(
         }
 
         string acceptLink = publicUrlBuilder.Build($"/staff/accept-invite?token={Uri.EscapeDataString(rawToken)}");
-        await emailSender.SendAsync(
-            EmailTemplateBuilder.BuildActionEmail(
-                toEmail: email,
-                subject: "TavoSoft Staff Invitation",
-                greeting: $"Hello {staffUser.FullName},",
-                introLine: "You have been invited to join TavoSoft as a staff member. Click the button below to set your password and activate your account.",
-                actionLabel: "Accept Invitation & Set Password",
-                actionUrl: acceptLink,
-                expiryNote: "This invitation link expires in 24 hours and can only be used once.",
-                manualToken: rawToken),
-            cancellationToken);
+        try
+        {
+            await emailSender.SendAsync(
+                EmailTemplateBuilder.BuildActionEmail(
+                    toEmail: email,
+                    subject: "TavoSoft Staff Invitation",
+                    greeting: $"Hello {staffUser.FullName},",
+                    introLine: "You have been invited to join TavoSoft as a staff member. Click the button below to set your password and activate your account.",
+                    actionLabel: "Accept Invitation & Set Password",
+                    actionUrl: acceptLink,
+                    expiryNote: "This invitation link expires in 24 hours and can only be used once.",
+                    manualToken: rawToken),
+                cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            await auditWriter.WriteAsync(
+                action: "staff.invite.email_failed",
+                entityType: "User",
+                entityId: staffUser.Id.ToString(),
+                summary: $"Created pending staff account for {email}, but SMTP invitation delivery failed.",
+                overrideActorUserId: actorUserId,
+                cancellationToken: CancellationToken.None);
+
+            return Result.Fail<StaffInviteResultDto>(AppError.Unexpected(
+                "email.delivery_failed",
+                "Staff account created, but invitation email failed to send. Check SMTP settings and use Resend Invite."));
+        }
 
         await auditWriter.WriteAsync(
             action: "staff.invited",

@@ -26,7 +26,7 @@ public sealed class ContactController : Controller
     [HttpPost("/contact")]
     [AllowAnonymous]
     [AllowAnonymousJustification("Public Contact Us form submission.")]
-    [EnableRateLimiting(RateLimitingExtensions.AuthPolicy)]
+    [EnableRateLimiting(RateLimitingExtensions.ContactPolicy)]
     public async Task<IActionResult> Submit(
         [Bind(Prefix = nameof(ContactFormViewModel.Input))] ContactFormInput input,
         [FromServices] SubmitContactHandler submitHandler,
@@ -43,7 +43,8 @@ public sealed class ContactController : Controller
                 Name = input.Name,
                 Email = input.Email,
                 Phone = input.Phone,
-                Message = input.Message
+                Message = input.Message,
+                Website = input.Website
             },
             cancellationToken);
 

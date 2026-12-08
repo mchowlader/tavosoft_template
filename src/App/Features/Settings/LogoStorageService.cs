@@ -9,7 +9,6 @@ public sealed class LogoStorageService(IWebHostEnvironment environment)
 
     public async Task<Result<string>> SaveLogoAsync(
         IFormFile file,
-        string? previousLogoPath,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(file);
@@ -38,11 +37,7 @@ public sealed class LogoStorageService(IWebHostEnvironment environment)
             return ValidationFail("Invalid image file content.");
         }
 
-        string webRoot = string.IsNullOrWhiteSpace(environment.WebRootPath)
-            ? Path.Combine(environment.ContentRootPath, "wwwroot")
-            : environment.WebRootPath;
-
-        string brandingDir = Path.Combine(webRoot, "uploads", "branding");
+        string brandingDir = GetBrandingDirectory();
         Directory.CreateDirectory(brandingDir);
 
         string safeFileName = $"logo-{Guid.NewGuid():N}{ext}";
@@ -54,8 +49,39 @@ public sealed class LogoStorageService(IWebHostEnvironment environment)
             await readStream.CopyToAsync(writeStream, cancellationToken);
         }
 
-        DeletePreviousLogoIfSafe(brandingDir, previousLogoPath);
         return Result.Ok($"/uploads/branding/{safeFileName}");
+    }
+
+    public void DeleteLogoIfSafe(string? logoPath)
+    {
+        if (string.IsNullOrWhiteSpace(logoPath)
+            || !logoPath.StartsWith("/uploads/branding/", StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        string fileName = Path.GetFileName(logoPath);
+        if (string.IsNullOrWhiteSpace(fileName))
+        {
+            return;
+        }
+
+        string brandingDir = GetBrandingDirectory();
+        string fullPath = Path.GetFullPath(Path.Combine(brandingDir, fileName));
+        string normalizedDir = Path.GetFullPath(brandingDir);
+        if (fullPath.StartsWith(normalizedDir, StringComparison.OrdinalIgnoreCase) && File.Exists(fullPath))
+        {
+            File.Delete(fullPath);
+        }
+    }
+
+    private string GetBrandingDirectory()
+    {
+        string webRoot = string.IsNullOrWhiteSpace(environment.WebRootPath)
+            ? Path.Combine(environment.ContentRootPath, "wwwroot")
+            : environment.WebRootPath;
+
+        return Path.Combine(webRoot, "uploads", "branding");
     }
 
     private static Result<string> ValidationFail(string message) =>
@@ -84,27 +110,5 @@ public sealed class LogoStorageService(IWebHostEnvironment environment)
         }
 
         return false;
-    }
-
-    private static void DeletePreviousLogoIfSafe(string brandingDir, string? previousLogoPath)
-    {
-        if (string.IsNullOrWhiteSpace(previousLogoPath)
-            || !previousLogoPath.StartsWith("/uploads/branding/", StringComparison.Ordinal))
-        {
-            return;
-        }
-
-        string fileName = Path.GetFileName(previousLogoPath);
-        if (string.IsNullOrWhiteSpace(fileName))
-        {
-            return;
-        }
-
-        string fullPath = Path.GetFullPath(Path.Combine(brandingDir, fileName));
-        string normalizedDir = Path.GetFullPath(brandingDir);
-        if (fullPath.StartsWith(normalizedDir, StringComparison.OrdinalIgnoreCase) && File.Exists(fullPath))
-        {
-            File.Delete(fullPath);
-        }
     }
 }

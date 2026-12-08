@@ -27,6 +27,8 @@ public sealed class ContactFormInput
     [Required(ErrorMessage = "Message is required.")]
     [TrimmedStringLength(5, 2000, ErrorMessage = "Message must be between 5 and 2000 characters.")]
     public string Message { get; set; } = string.Empty;
+
+    public string? Website { get; set; }
 }
 
 public sealed class ContactsAdminIndexViewModel

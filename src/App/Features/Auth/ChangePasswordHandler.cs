@@ -50,14 +50,21 @@ public sealed class ChangePasswordHandler(
         // SecurityStamp is automatically rotated by Identity ChangePasswordAsync, invalidating other sessions.
         if (!string.IsNullOrWhiteSpace(user.Email))
         {
-            await emailSender.SendAsync(
-                EmailTemplateBuilder.BuildNotificationEmail(
-                    toEmail: user.Email,
-                    subject: "Security Alert: Password Changed",
-                    greeting: $"Hello {user.FullName},",
-                    bodyLine: "Your TavoSoft account password was changed and other active sessions were signed out.",
-                    securityFooter: "If you did not make this change, reset your password or contact your administrator immediately."),
-                cancellationToken);
+            try
+            {
+                await emailSender.SendAsync(
+                    EmailTemplateBuilder.BuildNotificationEmail(
+                        toEmail: user.Email,
+                        subject: "Security Alert: Password Changed",
+                        greeting: $"Hello {user.FullName},",
+                        bodyLine: "Your TavoSoft account password was changed and other active sessions were signed out.",
+                        securityFooter: "If you did not make this change, reset your password or contact your administrator immediately."),
+                    cancellationToken);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                // SmtpEmailSender logs the delivery error; password change already committed.
+            }
         }
 
         await auditWriter.WriteAsync(
@@ -67,7 +74,7 @@ public sealed class ChangePasswordHandler(
             summary: "User changed password and rotated security stamp.",
             overrideActorUserId: user.Id,
             actorType: user.UserType.ToString(),
-            cancellationToken: cancellationToken);
+            cancellationToken: CancellationToken.None);
 
         return Result.Ok();
     }

@@ -24,9 +24,21 @@ namespace TavoSoft.Tests.Infrastructure;
 public sealed class FakeEmailSender : IEmailSender
 {
     public ConcurrentQueue<EmailMessage> SentEmails { get; } = new();
+    public bool ThrowSmtpException { get; set; }
+    public Exception? SimulatedException { get; set; }
 
     public Task SendAsync(EmailMessage message, CancellationToken cancellationToken = default)
     {
+        if (SimulatedException is not null)
+        {
+            throw SimulatedException;
+        }
+
+        if (ThrowSmtpException)
+        {
+            throw new System.Net.Mail.SmtpException("Simulated SMTP delivery failure.");
+        }
+
         SentEmails.Enqueue(message);
         return Task.CompletedTask;
     }
@@ -94,6 +106,8 @@ public sealed class AppTestFactory(
                 ["RateLimiting:PublicWindowSeconds"] = "60",
                 ["RateLimiting:AuthPermitLimit"] = "3",
                 ["RateLimiting:AuthWindowSeconds"] = "60",
+                ["RateLimiting:ContactPermitLimit"] = "5",
+                ["RateLimiting:ContactWindowSeconds"] = "60",
                 ["RateLimiting:AuthenticatedPermitLimit"] = "240",
                 ["RateLimiting:AuthenticatedWindowSeconds"] = "60"
             };

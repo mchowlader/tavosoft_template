@@ -106,17 +106,34 @@ public sealed class ResendStaffInviteHandler(
         }, cancellationToken);
 
         string acceptLink = publicUrlBuilder.Build($"/staff/accept-invite?token={Uri.EscapeDataString(rawToken)}");
-        await emailSender.SendAsync(
-            EmailTemplateBuilder.BuildActionEmail(
-                toEmail: staff.Email,
-                subject: "TavoSoft Staff Invitation",
-                greeting: $"Hello {staff.FullName},",
-                introLine: "Here is your new TavoSoft staff invitation link. Any earlier invitation link has been invalidated.",
-                actionLabel: "Accept Invitation & Set Password",
-                actionUrl: acceptLink,
-                expiryNote: "This invitation link expires in 24 hours and can only be used once.",
-                manualToken: rawToken),
-            cancellationToken);
+        try
+        {
+            await emailSender.SendAsync(
+                EmailTemplateBuilder.BuildActionEmail(
+                    toEmail: staff.Email,
+                    subject: "TavoSoft Staff Invitation",
+                    greeting: $"Hello {staff.FullName},",
+                    introLine: "Here is your new TavoSoft staff invitation link. Any earlier invitation link has been invalidated.",
+                    actionLabel: "Accept Invitation & Set Password",
+                    actionUrl: acceptLink,
+                    expiryNote: "This invitation link expires in 24 hours and can only be used once.",
+                    manualToken: rawToken),
+                cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            await auditWriter.WriteAsync(
+                action: "staff.invite.resend_failed",
+                entityType: "User",
+                entityId: staff.Id.ToString(),
+                summary: $"Failed to deliver resent staff invitation to {staff.Email} via SMTP.",
+                overrideActorUserId: actorUserId,
+                cancellationToken: CancellationToken.None);
+
+            return Result.Fail<StaffInviteResultDto>(AppError.Unexpected(
+                "email.delivery_failed",
+                "Failed to send invitation email. Please check SMTP settings and try again."));
+        }
 
         await auditWriter.WriteAsync(
             action: "staff.invite.resent",

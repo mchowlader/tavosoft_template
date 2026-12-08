@@ -81,27 +81,40 @@ public sealed class ForgotPasswordHandler(
         }, cancellationToken);
 
         string resetLink = publicUrlBuilder.Build($"/reset-password?token={Uri.EscapeDataString(rawToken)}");
-        await emailSender.SendAsync(
-            EmailTemplateBuilder.BuildActionEmail(
-                toEmail: user.Email ?? email,
-                subject: "Password Reset Request",
-                greeting: $"Hello {user.FullName},",
-                introLine: "We received a request to reset the password for your TavoSoft account. Click the button below to choose a new password.",
-                actionLabel: "Reset Password",
-                actionUrl: resetLink,
-                expiryNote: "This reset link expires in 30 minutes and can only be used once.",
-                manualToken: rawToken,
-                securityFooter: "If you did not request a password reset, you can safely ignore this email. Your existing password remains unchanged."),
-            cancellationToken);
+        bool emailDelivered = true;
+        try
+        {
+            await emailSender.SendAsync(
+                EmailTemplateBuilder.BuildActionEmail(
+                    toEmail: user.Email ?? email,
+                    subject: "Password Reset Request",
+                    greeting: $"Hello {user.FullName},",
+                    introLine: "We received a request to reset the password for your TavoSoft account. Click the button below to choose a new password.",
+                    actionLabel: "Reset Password",
+                    actionUrl: resetLink,
+                    expiryNote: "This reset link expires in 30 minutes and can only be used once.",
+                    manualToken: rawToken,
+                    securityFooter: "If you did not request a password reset, you can safely ignore this email. Your existing password remains unchanged."),
+                cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            emailDelivered = false;
+            await dbContext.UserActionTokens
+                .Where(t => t.TokenHash == tokenHash && t.Purpose == TokenPurpose.PasswordReset && t.UsedAtUtc == null)
+                .ExecuteUpdateAsync(s => s.SetProperty(t => t.UsedAtUtc, clock.UtcNow), CancellationToken.None);
+        }
 
         await auditWriter.WriteAsync(
-            action: "auth.password.reset_requested",
+            action: emailDelivered ? "auth.password.reset_requested" : "auth.password.reset_email_failed",
             entityType: "User",
             entityId: user.Id.ToString(),
-            summary: "Single-use password reset token issued.",
+            summary: emailDelivered
+                ? "Single-use password reset token issued and emailed."
+                : "Password reset requested, but SMTP delivery failed; undelivered token revoked.",
             overrideActorUserId: user.Id,
             actorType: user.UserType.ToString(),
-            cancellationToken: cancellationToken);
+            cancellationToken: CancellationToken.None);
 
         return Result.Ok();
     }

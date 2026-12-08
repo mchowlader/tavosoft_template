@@ -84,6 +84,13 @@ public sealed class ToggleStaffStatusHandler(
                 }
             }
 
+            if (request.IsActive && string.IsNullOrEmpty(user.PasswordHash))
+            {
+                return Result.Fail(AppError.Conflict(
+                    "staff.invite_pending",
+                    "This staff member has not accepted the invitation yet. Resend the invite instead of enabling the account."));
+            }
+
             user.IsActive = request.IsActive;
             user.LockoutEnd = request.IsActive ? null : DateTimeOffset.MaxValue;
 

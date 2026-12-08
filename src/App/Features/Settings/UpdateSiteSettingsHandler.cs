@@ -50,7 +50,11 @@ public sealed class UpdateSiteSettingsHandler(
         entity.AboutContent = string.IsNullOrWhiteSpace(request.AboutContent) ? null : request.AboutContent.Trim();
         if (!string.IsNullOrWhiteSpace(request.LogoPath))
         {
-            entity.LogoPath = request.LogoPath.Trim();
+            string trimmedLogoPath = request.LogoPath.Trim();
+            if (trimmedLogoPath.StartsWith("/uploads/branding/", StringComparison.Ordinal))
+            {
+                entity.LogoPath = trimmedLogoPath;
+            }
         }
 
         try

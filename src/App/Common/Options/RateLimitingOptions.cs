@@ -12,6 +12,12 @@ public sealed class RateLimitingOptions
     [Range(1, 3600)]
     public int AuthWindowSeconds { get; init; } = 60;
 
+    [Range(1, 1000)]
+    public int ContactPermitLimit { get; init; } = 30;
+
+    [Range(1, 3600)]
+    public int ContactWindowSeconds { get; init; } = 60;
+
     [Range(1, 10000)]
     public int PublicPermitLimit { get; init; } = 120;
 

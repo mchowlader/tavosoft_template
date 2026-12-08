@@ -21,6 +21,8 @@ public sealed class SubmitContactRequest
     [Required(ErrorMessage = "Message is required.")]
     [TrimmedStringLength(5, 2000, ErrorMessage = "Message must be between 5 and 2000 characters.")]
     public string Message { get; init; } = string.Empty;
+
+    public string? Website { get; init; }
 }
 
 public sealed class ContactQueryRequest

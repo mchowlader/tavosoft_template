@@ -25,6 +25,7 @@ public sealed class StaffInviteViewModel
 {
     public InviteInput Input { get; init; } = new();
     public IReadOnlyList<RoleListItemDto> AvailableRoles { get; init; } = [];
+    public bool CanAssignRoles { get; init; }
 }
 
 public sealed class InviteInput

@@ -20,7 +20,7 @@ internal static class StaffSecurityGuard
             .AsNoTracking()
             .Where(ur => ur.UserId == userId)
             .Join(dbContext.Roles.AsNoTracking().Where(r => r.IsSystem), ur => ur.RoleId, r => r.Id, (ur, _) => ur.UserId)
-            .Join(dbContext.Users.AsNoTracking().Where(u => u.IsActive && u.UserType == UserType.Staff), uid => uid, u => u.Id, (uid, _) => uid)
+            .Join(dbContext.Users.AsNoTracking().Where(u => u.IsActive && u.UserType == UserType.Staff && !string.IsNullOrEmpty(u.PasswordHash)), uid => uid, u => u.Id, (uid, _) => uid)
             .AnyAsync(cancellationToken);
     }
 
@@ -32,7 +32,7 @@ internal static class StaffSecurityGuard
             .AsNoTracking()
             .Where(ur => ur.UserId != excludedUserId)
             .Join(dbContext.Roles.AsNoTracking().Where(r => r.IsSystem), ur => ur.RoleId, r => r.Id, (ur, _) => ur.UserId)
-            .Join(dbContext.Users.AsNoTracking().Where(u => u.IsActive && u.UserType == UserType.Staff), uid => uid, u => u.Id, (uid, _) => uid)
+            .Join(dbContext.Users.AsNoTracking().Where(u => u.IsActive && u.UserType == UserType.Staff && !string.IsNullOrEmpty(u.PasswordHash)), uid => uid, u => u.Id, (uid, _) => uid)
             .Distinct()
             .CountAsync(cancellationToken);
 }

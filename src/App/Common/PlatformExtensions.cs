@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.HostFiltering;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Razor;
 using Microsoft.AspNetCore.ResponseCompression;
+using Microsoft.Extensions.FileProviders;
 using TavoSoft.App.Common.Errors;
 using TavoSoft.App.Common.Health;
 using TavoSoft.App.Common.Logging;
@@ -169,12 +170,28 @@ public static class PlatformExtensions
         }
 
         app.UseResponseCompression();
+
+        // Serve runtime-uploaded assets (/uploads/*) before routing/rate-limiting so they never consume API/page rate-limit buckets.
+        string webRoot = string.IsNullOrWhiteSpace(app.Environment.WebRootPath)
+            ? Path.Combine(app.Environment.ContentRootPath, "wwwroot")
+            : app.Environment.WebRootPath;
+        string uploadsDir = Path.Combine(webRoot, "uploads");
+        Directory.CreateDirectory(uploadsDir);
+        app.UseStaticFiles(new StaticFileOptions
+        {
+            FileProvider = new PhysicalFileProvider(uploadsDir),
+            RequestPath = "/uploads",
+            OnPrepareResponse = ctx =>
+            {
+                ctx.Context.Response.Headers.XContentTypeOptions = "nosniff";
+            }
+        });
+
         app.UseRouting();
         app.UseAuthentication();
         app.UseRateLimiter();
         app.UseAuthorization();
 
-        app.UseStaticFiles();
         app.MapStaticAssets()
             .AllowAnonymous()
             .DisableRateLimiting()

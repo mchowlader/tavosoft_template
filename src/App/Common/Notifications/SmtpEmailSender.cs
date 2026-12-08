@@ -60,7 +60,8 @@ public sealed partial class SmtpEmailSender(
             using SmtpClient client = new(config.Host, config.Port)
             {
                 EnableSsl = config.UseSsl,
-                DeliveryMethod = SmtpDeliveryMethod.Network
+                DeliveryMethod = SmtpDeliveryMethod.Network,
+                Timeout = config.TimeoutSeconds * 1000
             };
 
             if (!string.IsNullOrWhiteSpace(config.UserName))
@@ -68,20 +69,21 @@ public sealed partial class SmtpEmailSender(
                 client.Credentials = new NetworkCredential(config.UserName, config.Password);
             }
 
-            await client.SendMailAsync(mail, cancellationToken);
+            using CancellationTokenSource timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeoutCts.CancelAfter(TimeSpan.FromSeconds(config.TimeoutSeconds));
+
+            await client.SendMailAsync(mail, timeoutCts.Token);
             LogSent(logger, message.Subject);
         }
-        catch (FormatException ex)
+        catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
         {
             LogFailed(logger, ex, message.Subject);
+            throw new TimeoutException($"SMTP delivery timed out after {config.TimeoutSeconds} seconds.", ex);
         }
-        catch (SmtpException ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             LogFailed(logger, ex, message.Subject);
-        }
-        catch (InvalidOperationException ex)
-        {
-            LogFailed(logger, ex, message.Subject);
+            throw;
         }
     }
 }

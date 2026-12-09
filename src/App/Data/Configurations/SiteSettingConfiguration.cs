@@ -18,6 +18,7 @@ public sealed class SiteSettingConfiguration : IEntityTypeConfiguration<SiteSett
         builder.Property(x => x.Address).HasMaxLength(250);
         builder.Property(x => x.AboutContent).HasMaxLength(2000);
         builder.Property(x => x.LogoPath).HasMaxLength(260);
+        builder.Property(x => x.CopyrightText).HasMaxLength(200);
 
         builder.Property(x => x.RowVersion)
             .IsRowVersion();

@@ -39,6 +39,12 @@ public sealed partial class Phase3WebUiIntegrationTests(RealPostgresFixture post
             Assert.Contains("/css/app.css", html, StringComparison.Ordinal);
             Assert.Contains("/js/htmx.min.js", html, StringComparison.Ordinal);
             Assert.Contains("/js/app.js", html, StringComparison.Ordinal);
+            Assert.Contains(@"id=""app-page-loader""", html, StringComparison.Ordinal);
+            Assert.Contains("ts-wave-loader", html, StringComparison.Ordinal);
+            Assert.DoesNotContain("ts-top-loader", html, StringComparison.Ordinal);
+            Assert.DoesNotContain("ts-spinner", html, StringComparison.Ordinal);
+            Assert.Contains("ts-toast-viewport", html, StringComparison.Ordinal);
+            Assert.Contains(@"data-toast-template=""success""", html, StringComparison.Ordinal);
 
             string csp = resp.Headers.GetValues("Content-Security-Policy").Single();
             Assert.Contains("script-src 'self' 'nonce-", csp, StringComparison.Ordinal);
@@ -325,6 +331,17 @@ public sealed partial class Phase3WebUiIntegrationTests(RealPostgresFixture post
                     ["Input.RoleIds"] = staffReaderRoleId.ToString()
                 });
             Assert.Equal(HttpStatusCode.Redirect, postInvite.StatusCode);
+
+            // Follow redirect to /admin/staff and verify standard success toast + single page-middle wave loader
+            HttpResponseMessage staffAfterInvite = await ownerClient.GetAsync(new Uri("/admin/staff", UriKind.Relative));
+            Assert.Equal(HttpStatusCode.OK, staffAfterInvite.StatusCode);
+            string staffAfterInviteHtml = await staffAfterInvite.Content.ReadAsStringAsync();
+            Assert.Contains("ts-toast-success", staffAfterInviteHtml, StringComparison.Ordinal);
+            Assert.Contains($"Invitation sent to {staffEmail}.", staffAfterInviteHtml, StringComparison.Ordinal);
+            Assert.Contains(@"id=""app-page-loader""", staffAfterInviteHtml, StringComparison.Ordinal);
+            Assert.Contains("ts-wave-loader", staffAfterInviteHtml, StringComparison.Ordinal);
+            Assert.DoesNotContain("ts-top-loader", staffAfterInviteHtml, StringComparison.Ordinal);
+            Assert.DoesNotContain("ts-spinner", staffAfterInviteHtml, StringComparison.Ordinal);
 
             string inviteToken = factory.EmailSink.ExtractTokenFromLatestEmail(staffEmail);
 
@@ -1233,7 +1250,14 @@ public sealed partial class Phase3WebUiIntegrationTests(RealPostgresFixture post
 
             byte[] validPng = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D];
 
-            // 2. First save with Logo #1 succeeds
+            // 2. First save with wide horizontal Logo #1 (400x100 PNG IHDR) succeeds as logo-wide-*
+            byte[] widePng =
+            [
+                0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+                0x00, 0x00, 0x00, 0x0D, (byte)'I', (byte)'H', (byte)'D', (byte)'R',
+                0x00, 0x00, 0x01, 0x90, // width = 400
+                0x00, 0x00, 0x00, 0x64  // height = 100
+            ];
             string settingsHtml1 = await (await ownerClient.GetAsync(new Uri("/admin/settings", UriKind.Relative))).Content.ReadAsStringAsync();
             using (MultipartFormDataContent form1 = new())
             {
@@ -1243,7 +1267,7 @@ public sealed partial class Phase3WebUiIntegrationTests(RealPostgresFixture post
                 form1.Add(new StringContent("+8801710025023"), "Input.WhatsAppNumber");
                 form1.Add(new StringContent("support@example.com"), "Input.SupportEmail");
                 form1.Add(new StringContent("0"), "Input.RowVersion");
-                form1.Add(new ByteArrayContent(validPng), "Input.LogoFile", "logo1.png");
+                form1.Add(new ByteArrayContent(widePng), "Input.LogoFile", "logo1.png");
 
                 HttpResponseMessage save1 = await ownerClient.PostAsync(new Uri("/admin/settings", UriKind.Relative), form1);
                 Assert.Equal(HttpStatusCode.Redirect, save1.StatusCode);
@@ -1260,7 +1284,7 @@ public sealed partial class Phase3WebUiIntegrationTests(RealPostgresFixture post
             }
 
             Assert.False(string.IsNullOrWhiteSpace(logo1Path));
-            Assert.StartsWith("/uploads/branding/", logo1Path, StringComparison.Ordinal);
+            Assert.StartsWith("/uploads/branding/logo-wide-", logo1Path, StringComparison.Ordinal);
 
             string webRoot = Path.Combine(
                 factory.Services.GetRequiredService<Microsoft.AspNetCore.Hosting.IWebHostEnvironment>().ContentRootPath,
@@ -1299,6 +1323,99 @@ public sealed partial class Phase3WebUiIntegrationTests(RealPostgresFixture post
             Assert.True(File.Exists(logo1DiskPath), "Original logo must NOT be deleted when DB commit fails.");
             string[] filesAfterConflict = Directory.GetFiles(brandingDir);
             Assert.Equal(filesBeforeConflict.Length, filesAfterConflict.Length);
+
+            // 4. Uploaded logo renders across public header, auth cards, admin desktop sidebar (full+compact), and mobile drawer
+            using HttpClient anonClient = CreateBrowserClient(factory, clientIp: "198.51.100.90", allowAutoRedirect: false);
+
+            string homeHtml = await (await anonClient.GetAsync(new Uri("/", UriKind.Relative))).Content.ReadAsStringAsync();
+            Assert.Contains(logo1Path, homeHtml, StringComparison.Ordinal);
+
+            string loginHtml = await (await anonClient.GetAsync(new Uri("/login", UriKind.Relative))).Content.ReadAsStringAsync();
+            Assert.Contains(logo1Path, loginHtml, StringComparison.Ordinal);
+
+            string registerHtml = await (await anonClient.GetAsync(new Uri("/register", UriKind.Relative))).Content.ReadAsStringAsync();
+            Assert.Contains(logo1Path, registerHtml, StringComparison.Ordinal);
+
+            string adminHtml = await (await ownerClient.GetAsync(new Uri("/admin", UriKind.Relative))).Content.ReadAsStringAsync();
+            Assert.Contains(logo1Path, adminHtml, StringComparison.Ordinal);
+            Assert.Contains("ts-sidebar-logo-full", adminHtml, StringComparison.Ordinal);
+            Assert.Contains("ts-sidebar-logo-compact", adminHtml, StringComparison.Ordinal);
+
+            // 5. Remove Logo clears DB LogoPath, deletes file from disk, writes audit log, and reverts UI to monogram fallback
+            string settingsBeforeRemoveHtml = await (await ownerClient.GetAsync(new Uri("/admin/settings", UriKind.Relative))).Content.ReadAsStringAsync();
+            Assert.Contains("/admin/settings/remove-logo", settingsBeforeRemoveHtml, StringComparison.Ordinal);
+
+            HttpResponseMessage removeResp = await PostFormWithTokenAsync(
+                ownerClient,
+                "/admin/settings/remove-logo",
+                ExtractAntiforgeryToken(settingsBeforeRemoveHtml),
+                new Dictionary<string, string>
+                {
+                    ["rowVersion"] = rowVersion1.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                });
+            Assert.Equal(HttpStatusCode.Redirect, removeResp.StatusCode);
+            Assert.Equal("/admin/settings", removeResp.Headers.Location?.ToString());
+
+            Assert.False(File.Exists(logo1DiskPath), "Removed logo file must be deleted from disk.");
+
+            await using (AsyncServiceScope verifyScope = factory.Services.CreateAsyncScope())
+            {
+                AppDbContext db = verifyScope.ServiceProvider.GetRequiredService<AppDbContext>();
+                string? storedLogoPath = await db.SiteSettings.AsNoTracking().Select(s => s.LogoPath).SingleAsync();
+                Assert.Null(storedLogoPath);
+
+                bool hasRemoveAudit = await db.AuditLogs.AsNoTracking()
+                    .AnyAsync(a => a.Action == "settings.logo_removed");
+                Assert.True(hasRemoveAudit);
+            }
+
+            string loginAfterRemoveHtml = await (await anonClient.GetAsync(new Uri("/login", UriKind.Relative))).Content.ReadAsStringAsync();
+            Assert.DoesNotContain(logo1Path, loginAfterRemoveHtml, StringComparison.Ordinal);
+
+            // 6. Uploading a square PNG (200x200) classifies as logo-icon-* and displays BusinessName alongside the icon
+            byte[] squarePng =
+            [
+                0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+                0x00, 0x00, 0x00, 0x0D, (byte)'I', (byte)'H', (byte)'D', (byte)'R',
+                0x00, 0x00, 0x00, 0xC8, // width = 200
+                0x00, 0x00, 0x00, 0xC8  // height = 200
+            ];
+            uint rowVersionAfterRemove;
+            await using (AsyncServiceScope scope = factory.Services.CreateAsyncScope())
+            {
+                AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                rowVersionAfterRemove = await db.SiteSettings.AsNoTracking().Select(s => s.RowVersion).SingleAsync();
+            }
+
+            string settingsForSquareHtml = await (await ownerClient.GetAsync(new Uri("/admin/settings", UriKind.Relative))).Content.ReadAsStringAsync();
+            using (MultipartFormDataContent squareForm = new())
+            {
+                squareForm.Add(new StringContent(ExtractAntiforgeryToken(settingsForSquareHtml)), "__RequestVerificationToken");
+                squareForm.Add(new StringContent("TavoSoft Test"), "Input.BusinessName");
+                squareForm.Add(new StringContent("Reliable Platform Tagline"), "Input.Tagline");
+                squareForm.Add(new StringContent("+8801710025023"), "Input.WhatsAppNumber");
+                squareForm.Add(new StringContent("support@example.com"), "Input.SupportEmail");
+                squareForm.Add(new StringContent(rowVersionAfterRemove.ToString(System.Globalization.CultureInfo.InvariantCulture)), "Input.RowVersion");
+                squareForm.Add(new ByteArrayContent(squarePng), "Input.LogoFile", "square.png");
+
+                HttpResponseMessage squareSave = await ownerClient.PostAsync(new Uri("/admin/settings", UriKind.Relative), squareForm);
+                Assert.Equal(HttpStatusCode.Redirect, squareSave.StatusCode);
+            }
+
+            string? squareLogoPath;
+            await using (AsyncServiceScope scope = factory.Services.CreateAsyncScope())
+            {
+                AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                squareLogoPath = await db.SiteSettings.AsNoTracking().Select(s => s.LogoPath).SingleAsync();
+            }
+
+            Assert.False(string.IsNullOrWhiteSpace(squareLogoPath));
+            Assert.StartsWith("/uploads/branding/logo-icon-", squareLogoPath, StringComparison.Ordinal);
+            filesToCleanup.Add(Path.Combine(brandingDir, Path.GetFileName(squareLogoPath)));
+
+            string settingsWithSquareHtml = await (await ownerClient.GetAsync(new Uri("/admin/settings", UriKind.Relative))).Content.ReadAsStringAsync();
+            Assert.Contains("Square icon", settingsWithSquareHtml, StringComparison.Ordinal);
+            Assert.Contains(squareLogoPath, settingsWithSquareHtml, StringComparison.Ordinal);
         }
         finally
         {

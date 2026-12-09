@@ -171,7 +171,7 @@ public sealed class StaffController : Controller
         }
         else
         {
-            this.SetFlashSuccess($"A new invitation has been sent to {result.Value.Email}.");
+            this.SetFlashSuccess($"Invitation resent to {result.Value.Email}.");
         }
 
         return Redirect("/admin/staff");
@@ -324,7 +324,7 @@ public sealed class StaffController : Controller
             return vm is null ? NotFound() : View(vm);
         }
 
-        this.SetFlashSuccess("Staff role assignments updated.");
+        this.SetFlashSuccess("Staff roles updated.");
         return Redirect("/admin/staff");
     }
 
@@ -401,7 +401,7 @@ public sealed class StaffController : Controller
             return View(new AcceptInviteViewModel { Input = input });
         }
 
-        this.SetFlashSuccess("Invitation accepted. Please sign in to continue.");
+        this.SetFlashSuccess("Invitation accepted. Sign in to continue.");
         return Redirect("/login");
     }
 

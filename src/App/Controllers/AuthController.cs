@@ -78,7 +78,7 @@ public sealed class AuthController : Controller
         }
 
         await webSignInService.SignInByUserIdAsync(result.Value, isPersistent: false, cancellationToken);
-        this.SetFlashSuccess("Owner account created. Welcome to TavoSoft Admin.");
+        this.SetFlashSuccess("Owner account created.");
         return Redirect("/admin");
     }
 
@@ -125,7 +125,7 @@ public sealed class AuthController : Controller
             return View(new RegisterViewModel { Input = input });
         }
 
-        this.SetFlashSuccess("Account created successfully. Please sign in.");
+        this.SetFlashSuccess("Account created. Sign in to continue.");
         return Redirect("/login");
     }
 
@@ -286,7 +286,7 @@ public sealed class AuthController : Controller
             return View(new ResetPasswordViewModel { Input = input });
         }
 
-        this.SetFlashSuccess("Password updated successfully. Please sign in with your new password.");
+        this.SetFlashSuccess("Password updated. Sign in with your new password.");
         return Redirect("/login");
     }
 
@@ -300,7 +300,7 @@ public sealed class AuthController : Controller
     public async Task<IActionResult> LogoutPost([FromServices] IWebSignInService webSignInService)
     {
         await webSignInService.SignOutAsync();
-        this.SetFlashSuccess("You have been signed out.");
+        this.SetFlashSuccess("Signed out.");
         return Redirect("/login");
     }
 

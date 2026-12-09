@@ -11,6 +11,7 @@ public sealed record SiteSettingsDto(
     string? Address,
     string? AboutContent,
     string? LogoPath,
+    string? CopyrightText,
     uint RowVersion)
 {
     public static SiteSettingsDto Default => new(
@@ -21,6 +22,7 @@ public sealed record SiteSettingsDto(
         Address: "Dhaka, Bangladesh",
         AboutContent: "We build reliable, mobile-first web applications, e-commerce platforms, and inventory automation systems for growing businesses.",
         LogoPath: null,
+        CopyrightText: null,
         RowVersion: 0);
 }
 
@@ -52,5 +54,13 @@ public sealed class UpdateSiteSettingsRequest
     [StringLength(260, ErrorMessage = "Logo path cannot exceed 260 characters.")]
     public string? LogoPath { get; init; }
 
+    [StringLength(200, ErrorMessage = "Copyright text cannot exceed 200 characters.")]
+    public string? CopyrightText { get; init; }
+
+    public uint RowVersion { get; init; }
+}
+
+public sealed class RemoveSiteLogoRequest
+{
     public uint RowVersion { get; init; }
 }

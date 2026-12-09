@@ -73,6 +73,11 @@ public sealed class AuthorizationMatrixTests
         AssertHasPolicy(routeEndpoints, "/admin/categories/create", $"{PermissionPolicyNames.Prefix}categories.create");
         AssertHasPolicy(routeEndpoints, "/admin/categories/{id:guid}/edit", $"{PermissionPolicyNames.Prefix}categories.edit");
         AssertHasPolicy(routeEndpoints, "/admin/categories/delete", $"{PermissionPolicyNames.Prefix}categories.delete");
+        AssertHasPolicy(routeEndpoints, "/admin/settings/remove-logo", $"{PermissionPolicyNames.Prefix}settings.edit");
+        AssertHasPolicy(routeEndpoints, "/admin/about", $"{PermissionPolicyNames.Prefix}about.view");
+        AssertHasPolicy(routeEndpoints, "/admin/about/create", $"{PermissionPolicyNames.Prefix}about.create");
+        AssertHasPolicy(routeEndpoints, "/admin/about/{id:guid}/edit", $"{PermissionPolicyNames.Prefix}about.edit");
+        AssertHasPolicy(routeEndpoints, "/admin/about/delete", $"{PermissionPolicyNames.Prefix}about.delete");
 
         // Authenticated customer/account routes MUST carry [Authorize] across all HTTP methods.
         AssertRequiresAuthentication(routeEndpoints, "/account");

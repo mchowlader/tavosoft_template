@@ -1,4 +1,5 @@
 using TavoSoft.App.Common.Security;
+using TavoSoft.App.Features.About;
 using TavoSoft.App.Features.Audit;
 using TavoSoft.App.Features.Categories;
 using TavoSoft.App.Features.Roles;
@@ -25,6 +26,10 @@ public sealed class PermissionRegistryTests
         Assert.True(registry.IsValid(CategoriesPermissions.Create));
         Assert.True(registry.IsValid(CategoriesPermissions.Edit));
         Assert.True(registry.IsValid(CategoriesPermissions.Delete));
+        Assert.True(registry.IsValid(AboutPermissions.View));
+        Assert.True(registry.IsValid(AboutPermissions.Create));
+        Assert.True(registry.IsValid(AboutPermissions.Edit));
+        Assert.True(registry.IsValid(AboutPermissions.Delete));
         Assert.False(registry.IsValid("unknown.permission"));
 
         Assert.Contains(registry.Groups, g => g.Feature == "staff");
@@ -32,6 +37,7 @@ public sealed class PermissionRegistryTests
         Assert.Contains(registry.Groups, g => g.Feature == "audit");
         Assert.Contains(registry.Groups, g => g.Feature == "logs");
         Assert.Contains(registry.Groups, g => g.Feature == "categories");
+        Assert.Contains(registry.Groups, g => g.Feature == "about");
     }
 
     [Fact]

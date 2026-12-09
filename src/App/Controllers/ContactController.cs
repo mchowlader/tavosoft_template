@@ -4,7 +4,10 @@ using Microsoft.AspNetCore.RateLimiting;
 using TavoSoft.App.Common.Results;
 using TavoSoft.App.Common.Security;
 using TavoSoft.App.Common.Ui;
+using TavoSoft.App.Features.About;
 using TavoSoft.App.Features.Contacts;
+using TavoSoft.App.Features.Settings;
+using TavoSoft.App.ViewModels.About;
 using TavoSoft.App.ViewModels.Contacts;
 using TavoSoft.Contracts.Common;
 using TavoSoft.Contracts.Features.Contacts;
@@ -16,7 +19,16 @@ public sealed class ContactController : Controller
     [HttpGet("/about")]
     [AllowAnonymous]
     [AllowAnonymousJustification("Public About Us page.")]
-    public IActionResult About() => View();
+    public async Task<IActionResult> About(
+        [FromServices] GetSiteSettingsHandler siteHandler,
+        [FromServices] ListPublicAboutSectionsHandler sectionsHandler,
+        CancellationToken cancellationToken)
+    {
+        AboutPageViewModel vm = new(
+            await siteHandler.HandleAsync(cancellationToken),
+            await sectionsHandler.HandleAsync(cancellationToken));
+        return View(vm);
+    }
 
     [HttpGet("/contact")]
     [AllowAnonymous]
@@ -54,7 +66,7 @@ public sealed class ContactController : Controller
             return View("Index", new ContactFormViewModel { Input = input });
         }
 
-        this.SetFlashSuccess("Thank you for contacting us. A representative will reach out shortly.");
+        this.SetFlashSuccess("Message received. Our team will respond shortly.");
         return Redirect("/contact");
     }
 

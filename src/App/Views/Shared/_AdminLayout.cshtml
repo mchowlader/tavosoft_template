@@ -21,7 +21,7 @@
     <meta name="theme-color" content="#FFFFFF" />
     <meta name="csrf-token" content="@csrfToken" />
     <meta name="htmx-config" content='{"allowEval":false,"selfRequestsOnly":true,"includeIndicatorStyles":false}' />
-    <title>@pageTitle — TavoSoft Admin</title>
+    <title>@pageTitle — @site.BusinessName Admin</title>
     <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="~/manifest.webmanifest" />
     <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
@@ -29,21 +29,13 @@
     <script src="~/js/app.js" asp-append-version="true" defer></script>
 </head>
 <body class="min-h-dvh bg-[var(--ts-canvas)] text-[var(--ts-text)] antialiased" data-sidebar="@(sidebarCollapsed ? "collapsed" : "expanded")">
+    <partial name="_PageLoader" />
+    <partial name="_Alert" />
     <div class="flex min-h-dvh">
         <!-- Desktop Fixed Sidebar (Light Neutral Shell) -->
         <aside class="ts-sidebar hidden w-64 shrink-0 flex-col border-r border-[var(--ts-sidebar-border)] bg-[var(--ts-sidebar-bg)] text-[var(--ts-text)] lg:flex">
-            <div class="ts-sidebar-brand-row flex h-14 items-center gap-2.5 border-b border-[var(--ts-sidebar-border)] px-4">
-                <a href="/admin" title="@site.BusinessName" class="ts-sidebar-brand flex min-h-[44px] items-center gap-2.5 text-sm font-semibold tracking-tight text-[var(--ts-text)]">
-                    @if (!string.IsNullOrWhiteSpace(site.LogoPath))
-                    {
-                        <img src="@site.LogoPath" alt="@site.BusinessName" class="h-9 w-auto max-w-[140px] rounded-md object-contain" />
-                    }
-                    else
-                    {
-                        <span class="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--ts-primary)] text-xs font-bold text-[var(--ts-primary-fg)]">@(site.BusinessName.Length > 0 ? char.ToUpperInvariant(site.BusinessName[0]) : 'T')</span>
-                    }
-                    <span class="ts-nav-label">@site.BusinessName</span>
-                </a>
+            <div class="ts-sidebar-brand-row flex h-[68px] items-center gap-2.5 border-b border-[var(--ts-sidebar-border)] px-4">
+                <partial name="_BrandMark" model="@(new BrandMarkModel(site.BusinessName, site.LogoPath, BrandMarkVariant.AdminSidebar, "/admin"))" />
             </div>
 
             <div class="flex-1 overflow-y-auto px-3 py-3">
@@ -54,18 +46,8 @@
         <!-- Mobile Slide-Over Drawer Backdrop & Panel -->
         <div class="ts-drawer-backdrop lg:hidden" data-drawer-backdrop="true" data-open="false"></div>
         <aside class="ts-drawer lg:hidden pt-safe pb-safe" data-drawer="true" data-open="false" aria-hidden="true" aria-label="Admin navigation drawer">
-            <div class="flex h-14 items-center justify-between border-b border-[var(--ts-sidebar-border)] px-4">
-                <span class="flex items-center gap-2 text-sm font-semibold text-[var(--ts-text)]">
-                    @if (!string.IsNullOrWhiteSpace(site.LogoPath))
-                    {
-                        <img src="@site.LogoPath" alt="@site.BusinessName" class="h-8 w-auto max-w-[120px] rounded-md object-contain" />
-                    }
-                    else
-                    {
-                        <span class="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--ts-primary)] text-xs font-bold text-[var(--ts-primary-fg)]">@(site.BusinessName.Length > 0 ? char.ToUpperInvariant(site.BusinessName[0]) : 'T')</span>
-                    }
-                    <span>@site.BusinessName</span>
-                </span>
+            <div class="flex h-[68px] items-center justify-between gap-2 border-b border-[var(--ts-sidebar-border)] px-4">
+                <partial name="_BrandMark" model="@(new BrandMarkModel(site.BusinessName, site.LogoPath, BrandMarkVariant.MobileDrawer, "/admin"))" />
                 <button type="button"
                         data-drawer-close="true"
                         class="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-[var(--ts-sidebar-text)] transition-colors hover:bg-[var(--ts-sidebar-hover-bg)] hover:text-[var(--ts-text)]"
@@ -115,7 +97,7 @@
             </header>
 
             <!-- Desktop Top Subbar -->
-            <header class="hidden h-14 items-center justify-between border-b border-[var(--ts-border)] bg-[var(--ts-surface)] px-4 lg:flex">
+            <header class="hidden h-[68px] items-center justify-between border-b border-[var(--ts-border)] bg-[var(--ts-surface)] px-4 lg:flex">
                 <div class="flex items-center gap-2">
                     <button type="button"
                             data-sidebar-toggle="true"
@@ -161,16 +143,10 @@
             </header>
 
             <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 lg:pb-10 pb-mobile-nav">
-                <div id="app-flash-container">
-                    <partial name="_Alert" />
-                </div>
                 @RenderBody()
             </main>
 
-            <footer class="hidden border-t border-[var(--ts-border)] bg-[var(--ts-surface)] px-6 py-3 text-xs text-[var(--ts-text-muted)] lg:flex lg:items-center lg:justify-between">
-                <span>&copy; @DateTime.UtcNow.Year TavoSoft. All rights reserved.</span>
-                <span>Developed by <strong class="font-semibold text-[var(--ts-text)]">TavoSoft</strong></span>
-            </footer>
+            <partial name="_SiteFooter" model="site" />
         </div>
     </div>
 

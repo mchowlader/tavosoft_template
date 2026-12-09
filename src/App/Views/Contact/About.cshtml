@@ -1,33 +1,73 @@
-@inject TavoSoft.App.Features.Settings.GetSiteSettingsHandler SiteSettingsHandler
+@model TavoSoft.App.ViewModels.About.AboutPageViewModel
 @{
     ViewData["Title"] = "About Us";
-    var site = await SiteSettingsHandler.HandleAsync(Context.RequestAborted);
+    var site = Model.Site;
     string waDigits = new(site.WhatsAppNumber.Where(char.IsDigit).ToArray());
+    string intro = string.IsNullOrWhiteSpace(site.AboutContent)
+        ? "We build reliable, mobile-first web applications, e-commerce platforms, and inventory automation systems for growing businesses."
+        : site.AboutContent;
 }
 
-<section class="mx-auto max-w-3xl space-y-6 py-6 sm:py-10">
+<section class="mx-auto max-w-5xl space-y-6 py-6 sm:py-10">
     <div class="ts-card space-y-4 sm:p-8">
-        <div>
-            <h1 class="text-2xl font-semibold tracking-tight text-[var(--ts-text)] sm:text-3xl">About @site.BusinessName</h1>
-            <p class="mt-1 text-sm text-[var(--ts-text-muted)]">@site.Tagline</p>
+        <span class="ts-badge-neutral">About @site.BusinessName</span>
+        <h1 class="text-2xl font-semibold tracking-tight text-[var(--ts-text)] sm:text-3xl">@site.Tagline</h1>
+        <p class="max-w-3xl whitespace-pre-line text-sm leading-relaxed text-[var(--ts-text-muted)] sm:text-base">@intro</p>
+        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <partial name="_Button" model="@(new ButtonModel("Contact Us", ButtonVariant.Primary, ButtonSize.Standard, Href: "/contact", Icon: "inbox", FullWidthOnMobile: true))" />
+            @if (!string.IsNullOrEmpty(waDigits))
+            {
+                <a href="https://wa.me/@waDigits" target="_blank" rel="noopener noreferrer" class="ts-btn-secondary w-full sm:w-auto">WhatsApp: @site.WhatsAppNumber</a>
+            }
         </div>
+    </div>
 
-        <div class="border-t border-[var(--ts-border)] pt-4 text-sm leading-relaxed text-[var(--ts-text)] whitespace-pre-line">
-            @(string.IsNullOrWhiteSpace(site.AboutContent)
-                ? "We build reliable, mobile-first web applications, e-commerce platforms, and inventory automation systems for growing businesses."
-                : site.AboutContent)
-        </div>
+    @if (Model.Sections.Count > 0)
+    {
+        @foreach (var item in Model.Sections)
+        {
+            bool hasImage = !string.IsNullOrWhiteSpace(item.ImagePath);
+            bool imageLeft = string.Equals(item.ImageAlignment, "Left", StringComparison.Ordinal);
+            <div class="ts-card sm:p-8" data-about-section="@item.Id">
+                @if (hasImage)
+                {
+                    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
+                        <div class="lg:col-span-5 @(imageLeft ? "lg:order-1" : "lg:order-2")">
+                            <img src="@item.ImagePath" alt="@item.Title" loading="lazy" class="aspect-[16/10] w-full rounded-lg border border-[var(--ts-border)] object-cover" />
+                        </div>
+                        <div class="space-y-3 lg:col-span-7 @(imageLeft ? "lg:order-2" : "lg:order-1")">
+                            @if (!string.IsNullOrWhiteSpace(item.Badge))
+                            {
+                                <span class="ts-badge-neutral">@item.Badge</span>
+                            }
+                            <h2 class="text-xl font-semibold tracking-tight text-[var(--ts-text)]">@item.Title</h2>
+                            <p class="whitespace-pre-line text-sm leading-relaxed text-[var(--ts-text-muted)]">@item.Body</p>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="space-y-3">
+                        @if (!string.IsNullOrWhiteSpace(item.Badge))
+                        {
+                            <span class="ts-badge-neutral">@item.Badge</span>
+                        }
+                        <h2 class="text-xl font-semibold tracking-tight text-[var(--ts-text)]">@item.Title</h2>
+                        <p class="whitespace-pre-line text-sm leading-relaxed text-[var(--ts-text-muted)]">@item.Body</p>
+                    </div>
+                }
+            </div>
+        }
+    }
 
-        <div class="flex flex-wrap items-center gap-3 border-t border-[var(--ts-border)] pt-4 text-xs text-[var(--ts-text-muted)]">
+    <div class="ts-card flex flex-col gap-2 text-xs text-[var(--ts-text-muted)] sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex flex-wrap items-center gap-3">
             <span><strong class="text-[var(--ts-text)]">Email:</strong> @site.SupportEmail</span>
             @if (!string.IsNullOrWhiteSpace(site.Address))
             {
                 <span><strong class="text-[var(--ts-text)]">Address:</strong> @site.Address</span>
             }
-            @if (!string.IsNullOrEmpty(waDigits))
-            {
-                <a href="https://wa.me/@waDigits" target="_blank" rel="noopener noreferrer" class="ts-link">WhatsApp: @site.WhatsAppNumber</a>
-            }
         </div>
+        <a href="/contact" class="ts-link">Send us a message</a>
     </div>
 </section>

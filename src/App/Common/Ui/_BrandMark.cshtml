@@ -1,0 +1,89 @@
+@model TavoSoft.App.Common.Ui.BrandMarkModel
+@using TavoSoft.App.Common.Ui
+
+@{
+    string businessName = string.IsNullOrWhiteSpace(Model.BusinessName) ? "TavoSoft" : Model.BusinessName.Trim();
+    bool hasLogo = !string.IsNullOrWhiteSpace(Model.LogoPath);
+    bool isSquareLogo = Model.IsSquareLogo;
+    string href = string.IsNullOrWhiteSpace(Model.Href)
+        ? (Model.Variant is BrandMarkVariant.AdminSidebar or BrandMarkVariant.MobileDrawer ? "/admin" : "/")
+        : Model.Href;
+}
+
+@if (Model.Variant == BrandMarkVariant.AuthCard)
+{
+    <div class="mb-4 flex justify-center">
+        <a href="@href" title="@businessName" class="inline-flex min-h-[44px] items-center justify-center rounded-lg focus:ring-2 focus:ring-[var(--ts-primary-ring)] focus:outline-none">
+            @if (hasLogo && isSquareLogo)
+            {
+                <img src="@Model.LogoPath" alt="@businessName" class="h-14 w-14 rounded-xl object-contain" />
+            }
+            else if (hasLogo)
+            {
+                <img src="@Model.LogoPath" alt="@businessName" class="h-14 w-auto max-w-[240px] object-contain" />
+            }
+            else
+            {
+                <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--ts-primary)] text-lg font-bold text-[var(--ts-primary-fg)] shadow-xs">@Model.Initial</span>
+            }
+        </a>
+    </div>
+}
+else if (Model.Variant == BrandMarkVariant.AdminSidebar)
+{
+    <a href="@href" title="@businessName" class="ts-sidebar-brand flex min-h-[44px] max-w-full items-center gap-2.5 overflow-hidden">
+        @if (hasLogo && isSquareLogo)
+        {
+            <img src="@Model.LogoPath" alt="@businessName" class="h-10 w-10 shrink-0 rounded-lg object-contain" />
+            <span class="ts-nav-label truncate text-lg font-bold tracking-tight text-[var(--ts-text)]">@businessName</span>
+        }
+        else if (hasLogo)
+        {
+            <img src="@Model.LogoPath" alt="@businessName" class="ts-sidebar-logo-full h-11 w-auto max-w-[208px] object-contain" />
+            <span class="ts-sidebar-logo-compact hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--ts-primary)] text-base font-bold text-[var(--ts-primary-fg)] shadow-xs">@Model.Initial</span>
+        }
+        else
+        {
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--ts-primary)] text-base font-bold text-[var(--ts-primary-fg)] shadow-xs">@Model.Initial</span>
+            <span class="ts-nav-label truncate text-lg font-bold tracking-tight text-[var(--ts-text)]">@businessName</span>
+        }
+    </a>
+}
+else if (Model.Variant == BrandMarkVariant.MobileDrawer)
+{
+    <a href="@href" title="@businessName" class="flex min-h-[44px] min-w-0 items-center gap-2.5 py-1">
+        @if (hasLogo && isSquareLogo)
+        {
+            <img src="@Model.LogoPath" alt="@businessName" class="h-10 w-10 shrink-0 rounded-lg object-contain" />
+            <span class="truncate text-lg font-bold tracking-tight text-[var(--ts-text)]">@businessName</span>
+        }
+        else if (hasLogo)
+        {
+            <img src="@Model.LogoPath" alt="@businessName" class="h-11 w-auto max-w-[195px] object-contain" />
+        }
+        else
+        {
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--ts-primary)] text-base font-bold text-[var(--ts-primary-fg)] shadow-xs">@Model.Initial</span>
+            <span class="truncate text-lg font-bold tracking-tight text-[var(--ts-text)]">@businessName</span>
+        }
+    </a>
+}
+else
+{
+    <a href="@href" title="@businessName" class="inline-flex min-h-[44px] shrink-0 items-center gap-2.5 py-1">
+        @if (hasLogo && isSquareLogo)
+        {
+            <img src="@Model.LogoPath" alt="@businessName" class="h-10 w-10 shrink-0 rounded-lg object-contain" />
+            <span class="text-lg font-bold tracking-tight text-[var(--ts-text)]">@businessName</span>
+        }
+        else if (hasLogo)
+        {
+            <img src="@Model.LogoPath" alt="@businessName" class="h-11 w-auto max-w-[200px] object-contain sm:h-12 sm:max-w-[230px]" />
+        }
+        else
+        {
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--ts-primary)] text-base font-bold text-[var(--ts-primary-fg)] shadow-xs">@Model.Initial</span>
+            <span class="text-lg font-bold tracking-tight text-[var(--ts-text)]">@businessName</span>
+        }
+    </a>
+}

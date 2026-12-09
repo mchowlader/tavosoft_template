@@ -1,22 +1,118 @@
 @using TavoSoft.App.Common.Ui
-@if (TempData[FlashTempDataKeys.Message] is string flashMessage && !string.IsNullOrWhiteSpace(flashMessage))
-{
-    string kind = TempData[FlashTempDataKeys.Kind] as string ?? "info";
-    string boxClasses = kind switch
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    string? flashMessage = TempData[FlashTempDataKeys.Message] as string;
+    string rawKind = (TempData[FlashTempDataKeys.Kind] as string ?? "success").Trim().ToLowerInvariant();
+    string normalizedKind = rawKind switch
     {
-        "error" => "border-red-200 bg-red-50 text-red-800",
-        "warning" => "border-amber-200 bg-amber-50 text-amber-900",
-        _ => "border-emerald-200 bg-emerald-50 text-emerald-900"
+        "error" => "error",
+        "warning" => "warning",
+        _ => "success"
     };
-    string ariaRole = kind == "error" ? "alert" : "status";
+    string toastClass = normalizedKind switch
+    {
+        "error" => "ts-toast-error",
+        "warning" => "ts-toast-warning",
+        _ => "ts-toast-success"
+    };
+    string iconWrapClass = normalizedKind switch
+    {
+        "error" => "ts-toast-icon-error",
+        "warning" => "ts-toast-icon-warning",
+        _ => "ts-toast-icon-success"
+    };
+    string titleClass = normalizedKind switch
+    {
+        "error" => "text-red-800",
+        "warning" => "text-amber-900",
+        _ => "text-emerald-800"
+    };
+    string iconName = normalizedKind switch
+    {
+        "error" => "alert-circle",
+        "warning" => "alert-triangle",
+        _ => "check-circle"
+    };
+    string titleText = normalizedKind switch
+    {
+        "error" => "Error",
+        "warning" => "Warning",
+        _ => "Success"
+    };
+    string ariaRole = normalizedKind == "error" ? "alert" : "status";
+}
 
-    <div class="mx-auto mb-4 flex max-w-md items-center justify-between gap-3 rounded-xl border px-3.5 py-2 text-xs font-medium shadow-xs sm:text-sm @boxClasses" role="@ariaRole">
-        <span>@flashMessage</span>
+<div id="app-flash-container" class="ts-toast-viewport" aria-live="polite">
+    @if (!string.IsNullOrWhiteSpace(flashMessage))
+    {
+        <div class="ts-toast @toastClass" role="@ariaRole">
+            <span class="@iconWrapClass" aria-hidden="true">
+                <partial name="_Icon" model="@iconName" />
+            </span>
+            <div class="min-w-0 flex-1 pt-0.5">
+                <p class="text-xs font-semibold uppercase tracking-wide @titleClass">@titleText</p>
+                <p class="mt-0.5 text-sm font-medium text-[var(--ts-text)]" data-toast-message="true">@flashMessage</p>
+            </div>
+            <button type="button"
+                    class="-my-1.5 -mr-1.5 inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-md text-[var(--ts-text-muted)] transition-colors hover:bg-[var(--ts-surface-muted)] hover:text-[var(--ts-text)]"
+                    data-alert-dismiss="true"
+                    aria-label="Dismiss notification">
+                <partial name="_Icon" model="@("x")" />
+            </button>
+        </div>
+    }
+</div>
+
+<template data-toast-template="success">
+    <div class="ts-toast ts-toast-success" role="status">
+        <span class="ts-toast-icon-success" aria-hidden="true">
+            <partial name="_Icon" model="@("check-circle")" />
+        </span>
+        <div class="min-w-0 flex-1 pt-0.5">
+            <p class="text-xs font-semibold uppercase tracking-wide text-emerald-800">Success</p>
+            <p class="mt-0.5 text-sm font-medium text-[var(--ts-text)]" data-toast-message="true"></p>
+        </div>
         <button type="button"
-                class="inline-flex min-h-[36px] shrink-0 items-center rounded-md px-2 text-xs font-medium opacity-75 hover:opacity-100"
+                class="-my-1.5 -mr-1.5 inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-md text-[var(--ts-text-muted)] transition-colors hover:bg-[var(--ts-surface-muted)] hover:text-[var(--ts-text)]"
                 data-alert-dismiss="true"
                 aria-label="Dismiss notification">
-            Close
+            <partial name="_Icon" model="@("x")" />
         </button>
     </div>
-}
+</template>
+
+<template data-toast-template="warning">
+    <div class="ts-toast ts-toast-warning" role="status">
+        <span class="ts-toast-icon-warning" aria-hidden="true">
+            <partial name="_Icon" model="@("alert-triangle")" />
+        </span>
+        <div class="min-w-0 flex-1 pt-0.5">
+            <p class="text-xs font-semibold uppercase tracking-wide text-amber-900">Warning</p>
+            <p class="mt-0.5 text-sm font-medium text-[var(--ts-text)]" data-toast-message="true"></p>
+        </div>
+        <button type="button"
+                class="-my-1.5 -mr-1.5 inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-md text-[var(--ts-text-muted)] transition-colors hover:bg-[var(--ts-surface-muted)] hover:text-[var(--ts-text)]"
+                data-alert-dismiss="true"
+                aria-label="Dismiss notification">
+            <partial name="_Icon" model="@("x")" />
+        </button>
+    </div>
+</template>
+
+<template data-toast-template="error">
+    <div class="ts-toast ts-toast-error" role="alert">
+        <span class="ts-toast-icon-error" aria-hidden="true">
+            <partial name="_Icon" model="@("alert-circle")" />
+        </span>
+        <div class="min-w-0 flex-1 pt-0.5">
+            <p class="text-xs font-semibold uppercase tracking-wide text-red-800">Error</p>
+            <p class="mt-0.5 text-sm font-medium text-[var(--ts-text)]" data-toast-message="true"></p>
+        </div>
+        <button type="button"
+                class="-my-1.5 -mr-1.5 inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-md text-[var(--ts-text-muted)] transition-colors hover:bg-[var(--ts-surface-muted)] hover:text-[var(--ts-text)]"
+                data-alert-dismiss="true"
+                aria-label="Dismiss notification">
+            <partial name="_Icon" model="@("x")" />
+        </button>
+    </div>
+</template>

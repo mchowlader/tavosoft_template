@@ -10,28 +10,86 @@
     BackLabel: "Dashboard"))" />
 
 <div class="mx-auto max-w-2xl">
-    <form method="post" action="/admin/settings" enctype="multipart/form-data" class="ts-card space-y-4">
-        @Html.AntiForgeryToken()
-        <input type="hidden" asp-for="Input.RowVersion" />
-        <input type="hidden" asp-for="Input.LogoPath" />
-
-        <partial name="_ValidationSummary" model="@("ModelOnly")" />
-
-        <div>
-            <label asp-for="Input.LogoFile" class="ts-label">Brand Logo <span class="font-normal text-[var(--ts-text-muted)]">(PNG, JPG, WebP · max 2 MB)</span></label>
-            @if (!string.IsNullOrWhiteSpace(Model.Input.LogoPath))
-            {
-                <div class="mb-2 flex items-center gap-3">
-                    <img src="@Model.Input.LogoPath" alt="Current brand logo" class="h-10 w-10 rounded-md border border-[var(--ts-border)] object-contain bg-white p-0.5" />
-                    <span class="text-xs text-[var(--ts-text-muted)]">Current logo</span>
+    <div class="ts-card space-y-5">
+        <div class="rounded-lg border border-[var(--ts-border)] bg-[var(--ts-surface-muted)] p-4">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-center gap-3">
+                    @if (!string.IsNullOrWhiteSpace(Model.Input.LogoPath))
+                    {
+                        bool isSquareLogo = Model.Input.LogoPath.Contains("/logo-icon-", StringComparison.OrdinalIgnoreCase);
+                        <div class="flex h-16 min-w-[140px] items-center justify-center rounded-md border border-[var(--ts-border)] bg-[var(--ts-surface)] px-3.5 py-2">
+                            <img src="@Model.Input.LogoPath" alt="Current brand logo" class="@(isSquareLogo ? "h-12 w-12 object-contain" : "h-12 w-auto max-w-[220px] object-contain")" />
+                        </div>
+                    }
+                    else
+                    {
+                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[var(--ts-primary)] text-base font-bold text-[var(--ts-primary-fg)] shadow-xs">@(Model.Input.BusinessName.Length > 0 ? char.ToUpperInvariant(Model.Input.BusinessName[0]) : 'T')</span>
+                    }
+                    <div>
+                        <p class="text-sm font-semibold text-[var(--ts-text)]">Brand Logo</p>
+                        @if (string.IsNullOrWhiteSpace(Model.Input.LogoPath))
+                        {
+                            <p class="text-xs text-[var(--ts-text-muted)]">No custom logo uploaded</p>
+                        }
+                        else if (Model.Input.LogoPath.Contains("/logo-icon-", StringComparison.OrdinalIgnoreCase))
+                        {
+                            <p class="mt-0.5 text-xs text-amber-800">Square icon · shown with business name</p>
+                        }
+                    </div>
                 </div>
-            }
+
+                @if (Model.CanEdit && !string.IsNullOrWhiteSpace(Model.Input.LogoPath))
+                {
+                    <form method="post"
+                          action="/admin/settings/remove-logo"
+                          data-confirm-message="Remove the current brand logo and revert to the default monogram?"
+                          class="shrink-0">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="rowVersion" value="@Model.Input.RowVersion" />
+                        <partial name="_Button" model="@(new ButtonModel(
+                            Label: "Remove Logo",
+                            Variant: ButtonVariant.Secondary,
+                            Size: ButtonSize.Compact,
+                            Type: "submit",
+                            Icon: "trash",
+                            FullWidthOnMobile: true))" />
+                    </form>
+                }
+            </div>
+        </div>
+
+        <form method="post" action="/admin/settings" enctype="multipart/form-data" class="space-y-4">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Input.RowVersion" />
+            <input type="hidden" asp-for="Input.LogoPath" />
+
+            <partial name="_ValidationSummary" model="@("ModelOnly")" />
+
             @if (Model.CanEdit)
             {
-                <input asp-for="Input.LogoFile" type="file" accept=".png,.jpg,.jpeg,.webp" class="ts-input py-1.5 text-sm" />
-                <span asp-validation-for="Input.LogoFile" class="ts-field-error"></span>
+                <div>
+                    <label asp-for="Input.LogoFile" class="ts-label">Upload Brand Logo</label>
+                    <div class="ts-file-drop" data-file-field>
+                        <label asp-for="Input.LogoFile" class="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
+                            <span class="ts-file-btn">
+                                <partial name="_Icon" model="@("upload")" />
+                                <span>Choose Image</span>
+                            </span>
+                            <span class="ts-file-name" data-file-name data-empty-text="No file selected">No file selected</span>
+                        </label>
+                        <input asp-for="Input.LogoFile" type="file" accept=".png,.jpg,.jpeg,.webp" class="sr-only" />
+                        <button type="button"
+                                data-file-clear
+                                class="hidden inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--ts-text-muted)] transition hover:bg-[var(--ts-surface-muted)] hover:text-red-700"
+                                aria-label="Clear selected file"
+                                title="Clear selected file">
+                            <partial name="_Icon" model="@("x")" />
+                        </button>
+                    </div>
+                    <p class="mt-1.5 text-xs text-[var(--ts-text-muted)]">PNG, JPG, or WebP · Max 2 MB · Recommended 400×100 px transparent</p>
+                    <span asp-validation-for="Input.LogoFile" class="ts-field-error"></span>
+                </div>
             }
-        </div>
 
         <div>
             <label asp-for="Input.BusinessName" class="ts-label">Business / Brand Name</label>
@@ -66,9 +124,17 @@
         </div>
 
         <div>
-            <label asp-for="Input.AboutContent" class="ts-label">About Us Content <span class="font-normal text-[var(--ts-text-muted)]">(optional)</span></label>
-            <textarea asp-for="Input.AboutContent" rows="4" class="ts-textarea" maxlength="2000" readonly="@(!Model.CanEdit)" placeholder="Tell visitors about your business..."></textarea>
+            <label asp-for="Input.AboutContent" class="ts-label">About Page Intro Summary <span class="font-normal text-[var(--ts-text-muted)]">(optional)</span></label>
+            <textarea asp-for="Input.AboutContent" rows="4" class="ts-textarea" maxlength="2000" readonly="@(!Model.CanEdit)" placeholder="Short intro shown at the top of the About page..."></textarea>
+            <p class="mt-1.5 text-xs text-[var(--ts-text-muted)]">Image and text sections are managed separately: <a href="/admin/about" class="ts-link">Manage About page sections</a></p>
             <span asp-validation-for="Input.AboutContent" class="ts-field-error"></span>
+        </div>
+
+        <div>
+            <label asp-for="Input.CopyrightText" class="ts-label">Footer Copyright Text <span class="font-normal text-[var(--ts-text-muted)]">(optional)</span></label>
+            <input asp-for="Input.CopyrightText" class="ts-input" maxlength="200" readonly="@(!Model.CanEdit)" placeholder="e.g. &copy; 2026 Your Company Name. All rights reserved." />
+            <p class="mt-1.5 text-xs text-[var(--ts-text-muted)]">Shown on the left side of the footer on every page. Leave blank to use "&copy; Year Business Name. All rights reserved." The "Developed by TavoSoft" credit stays fixed on the right.</p>
+            <span asp-validation-for="Input.CopyrightText" class="ts-field-error"></span>
         </div>
 
         @if (Model.CanEdit)
@@ -78,5 +144,6 @@
                 SubmitIcon: "save",
                 CancelHref: "/admin"))" />
         }
-    </form>
+        </form>
+    </div>
 </div>

@@ -68,7 +68,7 @@ public sealed class AccountController : Controller
                 cancellationToken);
         }
 
-        this.SetFlashSuccess("Profile updated successfully.");
+        this.SetFlashSuccess("Profile updated.");
         return Redirect("/account");
     }
 
@@ -115,7 +115,7 @@ public sealed class AccountController : Controller
 
         // Refresh the current browser's cookie with the rotated SecurityStamp while revoking other devices.
         await webSignInService.RefreshSignInAsync(userId, cancellationToken);
-        this.SetFlashSuccess("Password changed and active sessions on other devices revoked.");
+        this.SetFlashSuccess("Password updated and other active sessions revoked.");
         return Redirect("/account");
     }
 

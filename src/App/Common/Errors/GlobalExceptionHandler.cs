@@ -117,8 +117,32 @@ public sealed partial class GlobalExceptionHandler(
             string safeRequestId = WebUtility.HtmlEncode(requestId);
             httpContext.Response.ContentType = "text/html; charset=utf-8";
             await httpContext.Response.WriteAsync(
-                $"<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Server Error — TavoSoft</title></head>" +
-                $"<body><main><h1>Something went wrong</h1><p>An unexpected error occurred. Please try again.</p><p>Error Reference: <code>{safeRequestId}</code></p></main></body></html>",
+                $$"""
+                <!DOCTYPE html>
+                <html lang="en">
+                <head>
+                    <meta charset="utf-8">
+                    <meta name="viewport" content="width=device-width,initial-scale=1">
+                    <title>Server Error — TavoSoft</title>
+                    <link rel="stylesheet" href="/css/error.css">
+                </head>
+                <body>
+                    <main class="error-card">
+                        <div class="error-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10" />
+                                <line x1="12" y1="8" x2="12" y2="12" />
+                                <line x1="12" y1="16" x2="12.01" y2="16" />
+                            </svg>
+                        </div>
+                        <h1 class="error-title">Something went wrong</h1>
+                        <p class="error-desc">An unexpected error occurred. Please try again or return to the home page.</p>
+                        <p class="error-ref">Error Reference: <code>{{safeRequestId}}</code></p>
+                        <a href="/" class="error-btn">Back to Home</a>
+                    </main>
+                </body>
+                </html>
+                """,
                 cancellationToken);
         }
 

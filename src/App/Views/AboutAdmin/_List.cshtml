@@ -1,0 +1,64 @@
+@model TavoSoft.App.ViewModels.About.AboutAdminIndexViewModel
+@{
+    Dictionary<string, string?> queryParams = new(StringComparer.Ordinal) { ["Search"] = Model.Search };
+}
+
+<partial name="_ValidationSummary" model="@("All")" />
+
+@if (Model.SectionsPage.Items.Count == 0)
+{
+    <partial name="_EmptyState" model="@(new EmptyStateModel(
+        Title: "No Custom Sections Yet",
+        Description: "The About page currently shows the default showcase. Add your first section to replace it with your own content.",
+        ActionLabel: Model.CanCreate ? "Add Section" : null,
+        ActionHref: Model.CanCreate ? "/admin/about/create" : null))" />
+}
+else
+{
+    <div class="space-y-3">
+        @foreach (var item in Model.SectionsPage.Items)
+        {
+            <article class="ts-card flex flex-col gap-3 sm:flex-row sm:items-center">
+                @if (!string.IsNullOrWhiteSpace(item.ImagePath))
+                {
+                    <img src="@item.ImagePath" alt="@item.Title" class="h-20 w-full rounded-md border border-[var(--ts-border)] object-cover sm:w-32" />
+                }
+                <div class="min-w-0 flex-1 space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="ts-badge-neutral ts-num">#@item.DisplayOrder</span>
+                        <h2 class="truncate text-base font-semibold text-[var(--ts-text)]">@item.Title</h2>
+                        <span class="@(item.IsActive ? "ts-badge-success" : "ts-badge-neutral")">@(item.IsActive ? "Visible" : "Hidden")</span>
+                        @if (!string.IsNullOrWhiteSpace(item.ImagePath))
+                        {
+                            <span class="ts-badge-neutral">Image @item.ImageAlignment</span>
+                        }
+                    </div>
+                    <p class="line-clamp-2 text-sm text-[var(--ts-text-muted)]">@item.Body</p>
+                </div>
+                <div class="flex shrink-0 items-center justify-end gap-2">
+                    @if (Model.CanEdit)
+                    {
+                        <partial name="_Button" model="@ButtonModel.EditIcon($"/admin/about/{item.Id}/edit")" />
+                    }
+                    @if (Model.CanDelete)
+                    {
+                        <form method="post" action="/admin/about/delete" data-confirm-message="Delete section '@item.Title'?" class="inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="Id" value="@item.Id" />
+                            <input type="hidden" name="RowVersion" value="@item.RowVersion" />
+                            <partial name="_Button" model="@ButtonModel.DeleteIcon()" />
+                        </form>
+                    }
+                </div>
+            </article>
+        }
+    </div>
+}
+
+<partial name="_Pagination" model="@(new PaginationModel(
+    Model.SectionsPage.Page,
+    Model.SectionsPage.PageSize,
+    Model.SectionsPage.TotalCount,
+    "/admin/about",
+    queryParams,
+    "#about-list-region"))" />

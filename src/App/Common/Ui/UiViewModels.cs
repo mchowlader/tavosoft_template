@@ -23,6 +23,30 @@ public enum ButtonSize
     Icon
 }
 
+public enum BrandMarkVariant
+{
+    PublicHeader,
+    AdminSidebar,
+    MobileDrawer,
+    AuthCard
+}
+
+public sealed record BrandMarkModel(
+    string BusinessName,
+    string? LogoPath,
+    BrandMarkVariant Variant = BrandMarkVariant.PublicHeader,
+    string? Href = null)
+{
+    public char Initial =>
+        !string.IsNullOrWhiteSpace(BusinessName)
+            ? char.ToUpperInvariant(BusinessName.Trim()[0])
+            : 'T';
+
+    public bool IsSquareLogo =>
+        !string.IsNullOrWhiteSpace(LogoPath)
+        && LogoPath.Contains("/logo-icon-", StringComparison.OrdinalIgnoreCase);
+}
+
 public sealed record ButtonModel(
     string Label,
     ButtonVariant Variant = ButtonVariant.Primary,

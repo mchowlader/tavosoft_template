@@ -34,6 +34,9 @@ public sealed class SiteSettingsInput
     [StringLength(2000, ErrorMessage = "About content cannot exceed 2000 characters.")]
     public string? AboutContent { get; set; }
 
+    [StringLength(200, ErrorMessage = "Copyright text cannot exceed 200 characters.")]
+    public string? CopyrightText { get; set; }
+
     public string? LogoPath { get; set; }
     public IFormFile? LogoFile { get; set; }
 

@@ -28,6 +28,7 @@ public sealed class GetSiteSettingsHandler(AppDbContext dbContext, IMemoryCache 
                 s.Address,
                 s.AboutContent,
                 s.LogoPath,
+                s.CopyrightText,
                 s.RowVersion))
             .SingleOrDefaultAsync(cancellationToken)
             ?? SiteSettingsDto.Default;

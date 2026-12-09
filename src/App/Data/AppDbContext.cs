@@ -18,6 +18,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<SiteSetting> SiteSettings => Set<SiteSetting>();
     public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
+    public DbSet<AboutSection> AboutSections => Set<AboutSection>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

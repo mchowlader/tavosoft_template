@@ -17,7 +17,7 @@
     <meta name="theme-color" content="#FFFFFF" />
     <meta name="csrf-token" content="@csrfToken" />
     <meta name="htmx-config" content='{"allowEval":false,"selfRequestsOnly":true,"includeIndicatorStyles":false}' />
-    <title>@pageTitle — TavoSoft</title>
+    <title>@pageTitle — @site.BusinessName</title>
     <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="~/manifest.webmanifest" />
     <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
@@ -25,19 +25,11 @@
     <script src="~/js/app.js" asp-append-version="true" defer></script>
 </head>
 <body class="flex min-h-dvh flex-col bg-[var(--ts-canvas)] text-[var(--ts-text)] antialiased">
+    <partial name="_PageLoader" />
+    <partial name="_Alert" />
     <header class="sticky top-0 z-30 border-b border-[var(--ts-border)] bg-[var(--ts-surface)] text-[var(--ts-text)] pt-safe">
-        <div class="flex h-14 w-full items-center justify-between gap-4 px-4 sm:px-6">
-            <a href="/" class="flex min-h-[44px] shrink-0 items-center gap-2.5 text-sm font-semibold tracking-tight text-[var(--ts-text)]">
-                @if (!string.IsNullOrWhiteSpace(site.LogoPath))
-                {
-                    <img src="@site.LogoPath" alt="@site.BusinessName" class="h-9 w-auto max-w-[140px] rounded-md object-contain" />
-                }
-                else
-                {
-                    <span class="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--ts-primary)] text-xs font-bold text-[var(--ts-primary-fg)]">@(site.BusinessName.Length > 0 ? char.ToUpperInvariant(site.BusinessName[0]) : 'T')</span>
-                }
-                <span>@site.BusinessName</span>
-            </a>
+        <div class="flex h-[68px] w-full items-center justify-between gap-4 px-4 sm:px-6">
+            <partial name="_BrandMark" model="@(new BrandMarkModel(site.BusinessName, site.LogoPath, BrandMarkVariant.PublicHeader, "/"))" />
 
             <nav aria-label="Main navigation" class="hidden items-center gap-1 md:flex">
                 <a href="/" class="rounded-lg px-3 py-2 text-sm font-medium transition-colors @(currentPath == "/" ? "bg-[var(--ts-accent-soft)] text-[var(--ts-accent)]" : "text-[var(--ts-text-muted)] hover:bg-[var(--ts-surface-muted)] hover:text-[var(--ts-text)]")">Home</a>
@@ -87,26 +79,10 @@
     </header>
 
     <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:pb-10 pb-mobile-nav">
-        <div id="app-flash-container">
-            <partial name="_Alert" />
-        </div>
         @RenderBody()
     </main>
 
-    <footer class="border-t border-[var(--ts-border)] bg-[var(--ts-surface)] py-4 pb-20 text-xs text-[var(--ts-text-muted)] lg:pb-4">
-        <div class="mx-auto flex max-w-6xl flex-col items-center gap-2 px-4 text-center sm:px-6 lg:flex-row lg:justify-between lg:text-left">
-            <span>&copy; @DateTime.UtcNow.Year TavoSoft. All rights reserved.</span>
-            <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-                <a href="/about" class="hover:text-[var(--ts-text)]">About</a>
-                <a href="/contact" class="hover:text-[var(--ts-text)]">Contact Us</a>
-                <a href="mailto:@site.SupportEmail" class="hover:text-[var(--ts-text)]">@site.SupportEmail</a>
-                @if (!string.IsNullOrEmpty(waDigits))
-                {
-                    <a href="https://wa.me/@waDigits" target="_blank" rel="noopener noreferrer" class="ts-link">WhatsApp: @site.WhatsAppNumber</a>
-                }
-            </div>
-        </div>
-    </footer>
+    <partial name="_SiteFooter" model="site" />
 
     <nav aria-label="Mobile navigation" class="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--ts-nav-border)] bg-[var(--ts-nav-bg)] pb-safe lg:hidden">
         <div class="flex items-stretch justify-around px-2">

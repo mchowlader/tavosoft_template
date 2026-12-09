@@ -1,0 +1,92 @@
+@model TavoSoft.App.ViewModels.About.AboutSectionFormViewModel
+@{
+    string postUrl = Model.IsEdit ? $"/admin/about/{Model.SectionId}/edit" : "/admin/about/create";
+}
+
+<div class="mx-auto max-w-2xl">
+    <div class="ts-card">
+        <form method="post" action="@postUrl" enctype="multipart/form-data" class="space-y-4">
+            @Html.AntiForgeryToken()
+            @if (Model.IsEdit)
+            {
+                <input type="hidden" asp-for="Input.RowVersion" />
+            }
+
+            <partial name="_ValidationSummary" model="@("ModelOnly")" />
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div class="sm:col-span-2">
+                    <label asp-for="Input.Title" class="ts-label">Section Title</label>
+                    <input asp-for="Input.Title" class="ts-input" required minlength="2" maxlength="120" placeholder="e.g. Our Story" />
+                    <span asp-validation-for="Input.Title" class="ts-field-error"></span>
+                </div>
+                <div>
+                    <label asp-for="Input.Badge" class="ts-label">Badge <span class="font-normal text-[var(--ts-text-muted)]">(optional)</span></label>
+                    <input asp-for="Input.Badge" class="ts-input" maxlength="60" placeholder="e.g. Since 2020" />
+                    <span asp-validation-for="Input.Badge" class="ts-field-error"></span>
+                </div>
+            </div>
+
+            <div>
+                <label asp-for="Input.Body" class="ts-label">Content</label>
+                <textarea asp-for="Input.Body" rows="7" class="ts-textarea" required minlength="10" maxlength="4000" placeholder="Write the section text. Line breaks are preserved."></textarea>
+                <span asp-validation-for="Input.Body" class="ts-field-error"></span>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.CurrentImagePath))
+            {
+                <div class="flex items-center gap-3 rounded-lg border border-[var(--ts-border)] bg-[var(--ts-surface-muted)] p-3">
+                    <img src="@Model.CurrentImagePath" alt="Current section image" class="h-16 w-24 rounded-md border border-[var(--ts-border)] object-cover" />
+                    <label class="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-sm font-medium text-[var(--ts-text)]">
+                        <input asp-for="Input.RemoveImage" type="checkbox" class="ts-checkbox" />
+                        <span>Remove current image</span>
+                    </label>
+                </div>
+            }
+
+            <div>
+                <label asp-for="Input.ImageFile" class="ts-label">@(string.IsNullOrWhiteSpace(Model.CurrentImagePath) ? "Section Image" : "Replace Image") <span class="font-normal text-[var(--ts-text-muted)]">(optional)</span></label>
+                <div class="ts-file-drop" data-file-field>
+                    <label asp-for="Input.ImageFile" class="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
+                        <span class="ts-file-btn">
+                            <partial name="_Icon" model="@("upload")" />
+                            <span>Choose Image</span>
+                        </span>
+                        <span class="ts-file-name" data-file-name data-empty-text="No file selected">No file selected</span>
+                    </label>
+                    <input asp-for="Input.ImageFile" type="file" accept=".png,.jpg,.jpeg,.webp" class="sr-only" />
+                    <button type="button" data-file-clear class="hidden inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--ts-text-muted)] transition hover:bg-[var(--ts-surface-muted)] hover:text-red-700" aria-label="Clear selected file" title="Clear selected file">
+                        <partial name="_Icon" model="@("x")" />
+                    </button>
+                </div>
+                <p class="mt-1.5 text-xs text-[var(--ts-text-muted)]">PNG, JPG, or WebP · Max 2 MB · Recommended 1200×750 px</p>
+                <span asp-validation-for="Input.ImageFile" class="ts-field-error"></span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:items-end">
+                <div>
+                    <label asp-for="Input.ImageAlignment" class="ts-label">Image Position</label>
+                    <select asp-for="Input.ImageAlignment" class="ts-select">
+                        <option value="Right">Right of text</option>
+                        <option value="Left">Left of text</option>
+                    </select>
+                    <span asp-validation-for="Input.ImageAlignment" class="ts-field-error"></span>
+                </div>
+                <div>
+                    <label asp-for="Input.DisplayOrder" class="ts-label">Display Order</label>
+                    <input asp-for="Input.DisplayOrder" type="number" min="0" max="100000" required class="ts-input" />
+                    <span asp-validation-for="Input.DisplayOrder" class="ts-field-error"></span>
+                </div>
+                <label class="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-sm font-medium text-[var(--ts-text)]">
+                    <input asp-for="Input.IsActive" type="checkbox" class="ts-checkbox" />
+                    <span>Visible on About page</span>
+                </label>
+            </div>
+
+            <partial name="_FormActions" model="@(new FormActionsModel(
+                SubmitLabel: Model.IsEdit ? "Save" : "Create",
+                SubmitIcon: "save",
+                CancelHref: "/admin/about"))" />
+        </form>
+    </div>
+</div>

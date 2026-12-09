@@ -9,8 +9,7 @@ Build a clean, fast, security-hardened, mobile-app-grade, **domain-agnostic** `.
 - `tests/Tests` (`TavoSoft.Tests`): xUnit Unit Tests + Real PostgreSQL Integration Tests + Authorization Matrix + Architecture Boundary Tests.
 
 ## Single Source of Truth (Do Not Duplicate)
-- **All locked engineering, security, dual-side validation, UI reuse, Mobile-App-Feel UX, verification, QA, and anti-hang rules** live in:
-  - [tavosoft-platform.md](../.agents/rules/tavosoft-platform.md) (Primary Rulebook)
+- **All locked engineering, security, dual-side validation, UI reuse, Mobile-App-Feel UX, testing, and anti-hang rules** live in the path-scoped rule files under [../.agents/rules/](../.agents/rules/) (`platform-core.md`, `platform-backend.md`, `platform-ui.md`, `platform-tests.md`), plus the [tavosoft-dev skill](../.agents/skills/tavosoft-dev/SKILL.md) for the execution workflow & verification gates.
 - **Roadmap & Phase Status:** [FINAL_PLAN.md](./docs/FINAL_PLAN.md)
 - **Visual Design Standard ("Graphite & Paper"):** [DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md)
 - **Architecture Decisions:** [DECISIONS.md](./docs/DECISIONS.md)

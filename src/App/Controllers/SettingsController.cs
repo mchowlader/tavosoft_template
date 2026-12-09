@@ -32,6 +32,7 @@ public sealed class SettingsController : Controller
                 SupportEmail = dto.SupportEmail,
                 Address = dto.Address,
                 AboutContent = dto.AboutContent,
+                CopyrightText = dto.CopyrightText,
                 LogoPath = dto.LogoPath,
                 RowVersion = dto.RowVersion
             }
@@ -82,6 +83,7 @@ public sealed class SettingsController : Controller
                 SupportEmail = input.SupportEmail,
                 Address = input.Address,
                 AboutContent = input.AboutContent,
+                CopyrightText = input.CopyrightText,
                 LogoPath = newUploadedLogoPath,
                 RowVersion = input.RowVersion
             },
@@ -108,6 +110,33 @@ public sealed class SettingsController : Controller
         }
 
         this.SetFlashSuccess("Site and contact settings updated.");
+        return Redirect("/admin/settings");
+    }
+
+    [HttpPost("/admin/settings/remove-logo")]
+    [RequirePermission(SettingsPermissions.Edit)]
+    public async Task<IActionResult> RemoveLogo(
+        [FromForm] uint rowVersion,
+        [FromServices] RemoveSiteLogoHandler removeHandler,
+        [FromServices] LogoStorageService logoStorage,
+        CancellationToken cancellationToken)
+    {
+        Result<string?> result = await removeHandler.HandleAsync(
+            new RemoveSiteLogoRequest { RowVersion = rowVersion },
+            cancellationToken);
+
+        if (result.IsFailure)
+        {
+            this.SetFlashError(result.Error!.Message);
+            return Redirect("/admin/settings");
+        }
+
+        if (!string.IsNullOrWhiteSpace(result.Value))
+        {
+            logoStorage.DeleteLogoIfSafe(result.Value);
+        }
+
+        this.SetFlashSuccess("Brand logo removed.");
         return Redirect("/admin/settings");
     }
 }

@@ -1,23 +1,23 @@
 @model TavoSoft.App.ViewModels.About.AboutPageViewModel
 @{
-    ViewData["Title"] = "About Us";
+    ViewData["Title"] = L["AboutUs"].Value;
     var site = Model.Site;
     string waDigits = new(site.WhatsAppNumber.Where(char.IsDigit).ToArray());
     string intro = string.IsNullOrWhiteSpace(site.AboutContent)
-        ? "We build reliable, mobile-first web applications, e-commerce platforms, and inventory automation systems for growing businesses."
+        ? L["AboutDefaultIntro"].Value
         : site.AboutContent;
 }
 
 <section class="mx-auto max-w-5xl space-y-6 py-6 sm:py-10">
     <div class="ts-card space-y-4 sm:p-8">
-        <span class="ts-badge-neutral">About @site.BusinessName</span>
+        <span class="ts-badge-neutral">@L["About"] @site.BusinessName</span>
         <h1 class="text-2xl font-semibold tracking-tight text-[var(--ts-text)] sm:text-3xl">@site.Tagline</h1>
         <p class="max-w-3xl whitespace-pre-line text-sm leading-relaxed text-[var(--ts-text-muted)] sm:text-base">@intro</p>
         <div class="flex flex-wrap items-center gap-2.5 pt-1">
-            <partial name="_Button" model="@(new ButtonModel("Contact Us", ButtonVariant.Primary, ButtonSize.Standard, Href: "/contact", Icon: "inbox", FullWidthOnMobile: true))" />
+            <partial name="_Button" model="@(new ButtonModel(L["ContactUs"], ButtonVariant.Primary, ButtonSize.Standard, Href: "/contact", Icon: "inbox", FullWidthOnMobile: true))" />
             @if (!string.IsNullOrEmpty(waDigits))
             {
-                <a href="https://wa.me/@waDigits" target="_blank" rel="noopener noreferrer" class="ts-btn-secondary w-full sm:w-auto">WhatsApp: @site.WhatsAppNumber</a>
+                <a href="https://wa.me/@waDigits" target="_blank" rel="noopener noreferrer" class="ts-btn-secondary w-full sm:w-auto">@L["WhatsApp"]: @site.WhatsAppNumber</a>
             }
         </div>
     </div>
@@ -62,12 +62,12 @@
 
     <div class="ts-card flex flex-col gap-2 text-xs text-[var(--ts-text-muted)] sm:flex-row sm:items-center sm:justify-between">
         <div class="flex flex-wrap items-center gap-3">
-            <span><strong class="text-[var(--ts-text)]">Email:</strong> @site.SupportEmail</span>
+            <span><strong class="text-[var(--ts-text)]">@L["Email"]:</strong> @site.SupportEmail</span>
             @if (!string.IsNullOrWhiteSpace(site.Address))
             {
-                <span><strong class="text-[var(--ts-text)]">Address:</strong> @site.Address</span>
+                <span><strong class="text-[var(--ts-text)]">@L["Address"]:</strong> @site.Address</span>
             }
         </div>
-        <a href="/contact" class="ts-link">Send us a message</a>
+        <a href="/contact" class="ts-link">@L["SendUsAMessage"]</a>
     </div>
 </section>

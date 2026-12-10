@@ -1,13 +1,13 @@
 @model TavoSoft.Contracts.Features.Categories.CategoryDetailDto
 @{
-    ViewData["Title"] = $"Category — {Model.Name}";
+    ViewData["Title"] = $"{L["Category"]} — {Model.Name}";
     Layout = "_AdminLayout";
 }
 
 <partial name="_PageHeader" model="@(new PageHeaderModel(
     Title: Model.Name,
     BackHref: "/admin/categories",
-    BackLabel: "Back to Categories"))" />
+    BackLabel: L["BackToCategories"]))" />
 
 <div class="mx-auto max-w-xl">
     <div class="ts-card">

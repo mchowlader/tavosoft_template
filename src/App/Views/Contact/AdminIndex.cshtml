@@ -1,10 +1,10 @@
 @model TavoSoft.App.ViewModels.Contacts.ContactsAdminIndexViewModel
 @{
-    ViewData["Title"] = "Contact Messages";
+    ViewData["Title"] = L["ContactMessages"].Value;
     Layout = "_AdminLayout";
 }
 
-<partial name="_PageHeader" model="@(new PageHeaderModel("Contact Messages", BackHref: "/admin", BackLabel: "Dashboard"))" />
+<partial name="_PageHeader" model="@(new PageHeaderModel(L["ContactMessages"], BackHref: "/admin", BackLabel: L["Dashboard"]))" />
 
 <form method="get"
       action="/admin/contacts"
@@ -14,13 +14,13 @@
       class="ts-card mb-5">
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-end">
         <div class="sm:col-span-2">
-            <label for="contacts-search" class="ts-label">Search Messages</label>
-            <input id="contacts-search" name="Search" value="@Model.Search" maxlength="100" class="ts-input" placeholder="Search by name, email, or message..." />
+            <label for="contacts-search" class="ts-label">@L["SearchMessages"]</label>
+            <input id="contacts-search" name="Search" value="@Model.Search" maxlength="100" class="ts-input" placeholder="@L["SearchMessagesPlaceholder"]" />
         </div>
 
         <div class="flex gap-2">
-            <partial name="_Button" model="@(ButtonModel.Filter() with { CssClass = "flex-1" })" />
-            <partial name="_Button" model="@ButtonModel.Reset("/admin/contacts")" />
+            <partial name="_Button" model="@(ButtonModel.Filter(L["Filter"]) with { CssClass = "flex-1" })" />
+            <partial name="_Button" model="@ButtonModel.Reset("/admin/contacts", L["Reset"])" />
         </div>
     </div>
 </form>

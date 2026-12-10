@@ -12,7 +12,7 @@
     <td class="ts-num px-4 py-3 font-medium text-[var(--ts-text)]">@Model.Item.DisplayOrder</td>
     <td class="px-4 py-3">
         <span class="@(Model.Item.IsActive ? "ts-badge-success" : "ts-badge-neutral")">
-            @(Model.Item.IsActive ? "Active" : "Inactive")
+            @(Model.Item.IsActive ? L["Active"] : L["Inactive"])
         </span>
     </td>
     <td class="ts-num px-4 py-3 whitespace-nowrap text-xs text-[var(--ts-text-muted)]">

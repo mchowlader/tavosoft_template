@@ -10,7 +10,7 @@
     string waDigits = new(site.WhatsAppNumber.Where(char.IsDigit).ToArray());
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -32,12 +32,13 @@
             <partial name="_BrandMark" model="@(new BrandMarkModel(site.BusinessName, site.LogoPath, BrandMarkVariant.PublicHeader, "/"))" />
 
             <nav aria-label="Main navigation" class="hidden items-center gap-1 md:flex">
-                <a href="/" class="rounded-lg px-3 py-2 text-sm font-medium transition-colors @(currentPath == "/" ? "bg-[var(--ts-accent-soft)] text-[var(--ts-accent)]" : "text-[var(--ts-text-muted)] hover:bg-[var(--ts-surface-muted)] hover:text-[var(--ts-text)]")">Home</a>
-                <a href="/about" class="rounded-lg px-3 py-2 text-sm font-medium transition-colors @(currentPath.StartsWith("/about", StringComparison.OrdinalIgnoreCase) ? "bg-[var(--ts-accent-soft)] text-[var(--ts-accent)]" : "text-[var(--ts-text-muted)] hover:bg-[var(--ts-surface-muted)] hover:text-[var(--ts-text)]")">About</a>
-                <a href="/contact" class="rounded-lg px-3 py-2 text-sm font-medium transition-colors @(currentPath.StartsWith("/contact", StringComparison.OrdinalIgnoreCase) ? "bg-[var(--ts-accent-soft)] text-[var(--ts-accent)]" : "text-[var(--ts-text-muted)] hover:bg-[var(--ts-surface-muted)] hover:text-[var(--ts-text)]")">Contact Us</a>
+                <a href="/" class="rounded-lg px-3 py-2 text-sm font-medium transition-colors @(currentPath == "/" ? "bg-[var(--ts-accent-soft)] text-[var(--ts-accent)]" : "text-[var(--ts-text-muted)] hover:bg-[var(--ts-surface-muted)] hover:text-[var(--ts-text)]")">@L["Home"]</a>
+                <a href="/about" class="rounded-lg px-3 py-2 text-sm font-medium transition-colors @(currentPath.StartsWith("/about", StringComparison.OrdinalIgnoreCase) ? "bg-[var(--ts-accent-soft)] text-[var(--ts-accent)]" : "text-[var(--ts-text-muted)] hover:bg-[var(--ts-surface-muted)] hover:text-[var(--ts-text)]")">@L["About"]</a>
+                <a href="/contact" class="rounded-lg px-3 py-2 text-sm font-medium transition-colors @(currentPath.StartsWith("/contact", StringComparison.OrdinalIgnoreCase) ? "bg-[var(--ts-accent-soft)] text-[var(--ts-accent)]" : "text-[var(--ts-text-muted)] hover:bg-[var(--ts-surface-muted)] hover:text-[var(--ts-text)]")">@L["ContactUs"]</a>
             </nav>
 
             <div class="flex shrink-0 items-center gap-2">
+                <partial name="_LanguageSwitcher" />
                 @if (isAuthenticated)
                 {
                     <details class="relative" data-dropdown="true">
@@ -46,24 +47,24 @@
                         </summary>
                         <div class="absolute right-0 z-40 mt-2 w-52 rounded-xl border border-[var(--ts-border)] bg-[var(--ts-surface)] p-1.5 shadow-lg">
                             <div class="border-b border-[var(--ts-border)] px-3 py-2 text-xs text-[var(--ts-text-muted)] truncate">
-                                @(User.Identity?.Name ?? "Signed in")
+                                @(User.Identity?.Name ?? L["SignedIn"].Value)
                             </div>
                             <a href="/account" class="mt-1 flex min-h-[40px] items-center gap-2 rounded-lg px-3 py-2 text-sm text-[var(--ts-text)] hover:bg-[var(--ts-surface-muted)]">
                                 <partial name="_Icon" model="@("user")" />
-                                <span>Profile</span>
+                                <span>@L["Profile"]</span>
                             </a>
                             @if (isStaff)
                             {
                                 <a href="/admin" class="flex min-h-[40px] items-center gap-2 rounded-lg px-3 py-2 text-sm text-[var(--ts-text)] hover:bg-[var(--ts-surface-muted)]">
                                     <partial name="_Icon" model="@("shield")" />
-                                    <span>Admin Console</span>
+                                    <span>@L["AdminConsole"]</span>
                                 </a>
                             }
                             <form method="post" action="/logout" class="mt-1 border-t border-[var(--ts-border)] pt-1">
                                 @Html.AntiForgeryToken()
                                 <button type="submit" class="flex min-h-[40px] w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-red-700 hover:bg-red-50">
                                     <partial name="_Icon" model="@("logout")" />
-                                    <span>Sign Out</span>
+                                    <span>@L["SignOut"]</span>
                                 </button>
                             </form>
                         </div>
@@ -71,8 +72,8 @@
                 }
                 else
                 {
-                    <a href="/login" class="hidden min-h-[40px] items-center rounded-lg px-3 py-1.5 text-sm font-medium text-[var(--ts-text-muted)] transition-colors hover:bg-[var(--ts-surface-muted)] hover:text-[var(--ts-text)] sm:inline-flex">Sign In</a>
-                    <a href="/register" class="hidden min-h-[40px] items-center rounded-lg bg-[var(--ts-primary)] px-4 py-1.5 text-sm font-medium text-[var(--ts-primary-fg)] shadow-xs transition-colors hover:bg-[var(--ts-primary-hover)] sm:inline-flex">Sign Up</a>
+                    <a href="/login" class="hidden min-h-[40px] items-center rounded-lg px-3 py-1.5 text-sm font-medium text-[var(--ts-text-muted)] transition-colors hover:bg-[var(--ts-surface-muted)] hover:text-[var(--ts-text)] sm:inline-flex">@L["Login"]</a>
+                    <a href="/register" class="hidden min-h-[40px] items-center rounded-lg bg-[var(--ts-primary)] px-4 py-1.5 text-sm font-medium text-[var(--ts-primary-fg)] shadow-xs transition-colors hover:bg-[var(--ts-primary-hover)] sm:inline-flex">@L["SignUp"]</a>
                 }
             </div>
         </div>
@@ -88,15 +89,15 @@
         <div class="flex items-stretch justify-around px-2">
             <a href="/" class="@(currentPath == "/" ? "ts-bottom-nav-item-active" : "ts-bottom-nav-item")">
                 <partial name="_Icon" model="@("dashboard")" />
-                <span>Home</span>
+                <span>@L["Home"]</span>
             </a>
             <a href="/about" class="@(currentPath.StartsWith("/about", StringComparison.OrdinalIgnoreCase) ? "ts-bottom-nav-item-active" : "ts-bottom-nav-item")">
                 <partial name="_Icon" model="@("activity")" />
-                <span>About</span>
+                <span>@L["About"]</span>
             </a>
             <a href="/contact" class="@(currentPath.StartsWith("/contact", StringComparison.OrdinalIgnoreCase) ? "ts-bottom-nav-item-active" : "ts-bottom-nav-item")">
                 <partial name="_Icon" model="@("inbox")" />
-                <span>Contact</span>
+                <span>@L["Contact"]</span>
             </a>
 
             @if (isAuthenticated)
@@ -105,7 +106,7 @@
                     @Html.AntiForgeryToken()
                     <button type="submit" class="ts-bottom-nav-item w-full">
                         <partial name="_Icon" model="@("logout")" />
-                        <span>Sign Out</span>
+                        <span>@L["SignOut"]</span>
                     </button>
                 </form>
             }
@@ -113,7 +114,7 @@
             {
                 <a href="/login" class="@(currentPath.StartsWith("/login", StringComparison.OrdinalIgnoreCase) ? "ts-bottom-nav-item-active" : "ts-bottom-nav-item")">
                     <partial name="_Icon" model="@("login")" />
-                    <span>Sign In</span>
+                    <span>@L["SignIn"]</span>
                 </a>
             }
         </div>

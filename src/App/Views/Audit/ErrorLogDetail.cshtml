@@ -1,14 +1,14 @@
 @model TavoSoft.Contracts.Features.Audit.ErrorLogDetailDto
 @{
-    ViewData["Title"] = "Error Log Detail";
+    ViewData["Title"] = L["ErrorLogDetail"].Value;
     Layout = "_AdminLayout";
 }
 
 <partial name="_PageHeader" model="@(new PageHeaderModel(
-    Title: "Error Log Detail",
+    Title: L["ErrorLogDetail"],
     Subtitle: Model.RequestId,
     BackHref: "/admin/logs",
-    BackLabel: "Back to Error Logs"))" />
+    BackLabel: L["BackToErrorLogs"]))" />
 
 <div class="ts-card">
     <partial name="_ErrorLogDetail" model="Model" />

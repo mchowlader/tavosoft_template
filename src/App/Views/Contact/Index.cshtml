@@ -1,7 +1,7 @@
 @model TavoSoft.App.ViewModels.Contacts.ContactFormViewModel
 @inject TavoSoft.App.Features.Settings.GetSiteSettingsHandler SiteSettingsHandler
 @{
-    ViewData["Title"] = "Contact Us";
+    ViewData["Title"] = L["ContactUs"].Value;
     var site = await SiteSettingsHandler.HandleAsync(Context.RequestAborted);
     string waDigits = new(site.WhatsAppNumber.Where(char.IsDigit).ToArray());
 }
@@ -9,9 +9,9 @@
 <section class="mx-auto max-w-2xl space-y-6 py-6 sm:py-10">
     <div class="ts-card sm:p-8">
         <div class="mb-5">
-            <h1 class="text-2xl font-semibold tracking-tight text-[var(--ts-text)]">Contact Us</h1>
+            <h1 class="text-2xl font-semibold tracking-tight text-[var(--ts-text)]">@L["ContactUs"]</h1>
             <p class="mt-1 text-sm text-[var(--ts-text-muted)]">
-                Send us a message and a representative from @site.BusinessName will get back to you.
+                @string.Format(L["ContactSubtitleFormat"].Value, site.BusinessName)
             </p>
         </div>
 
@@ -26,41 +26,41 @@
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                    <label asp-for="Input.Name" class="ts-label">Your Name</label>
-                    <input asp-for="Input.Name" class="ts-input" required minlength="2" maxlength="100" placeholder="Full name" />
+                    <label asp-for="Input.Name" class="ts-label">@L["YourName"]</label>
+                    <input asp-for="Input.Name" class="ts-input" required minlength="2" maxlength="100" placeholder="@L["FullName"]" />
                     <span asp-validation-for="Input.Name" class="ts-field-error"></span>
                 </div>
 
                 <div>
-                    <label asp-for="Input.Email" class="ts-label">Email Address</label>
+                    <label asp-for="Input.Email" class="ts-label">@L["EmailAddress"]</label>
                     <input asp-for="Input.Email" type="email" class="ts-input" required maxlength="150" placeholder="you@example.com" />
                     <span asp-validation-for="Input.Email" class="ts-field-error"></span>
                 </div>
             </div>
 
             <div>
-                <label asp-for="Input.Phone" class="ts-label">Phone / WhatsApp <span class="font-normal text-[var(--ts-text-muted)]">(optional)</span></label>
+                <label asp-for="Input.Phone" class="ts-label">@L["PhoneWhatsApp"] <span class="font-normal text-[var(--ts-text-muted)]">(@L["Optional"])</span></label>
                 <input asp-for="Input.Phone" class="ts-input" maxlength="30" placeholder="+880 1XXX-XXXXXX" />
                 <span asp-validation-for="Input.Phone" class="ts-field-error"></span>
             </div>
 
             <div>
-                <label asp-for="Input.Message" class="ts-label">Message</label>
-                <textarea asp-for="Input.Message" rows="4" class="ts-textarea" required minlength="5" maxlength="2000" placeholder="How can we help you?"></textarea>
+                <label asp-for="Input.Message" class="ts-label">@L["Message"]</label>
+                <textarea asp-for="Input.Message" rows="4" class="ts-textarea" required minlength="5" maxlength="2000" placeholder="@L["MessagePlaceholder"]"></textarea>
                 <span asp-validation-for="Input.Message" class="ts-field-error"></span>
             </div>
 
             <partial name="_FormActions" model="@(new FormActionsModel(
-                SubmitLabel: "Send Message",
+                SubmitLabel: L["SendMessage"],
                 SubmitIcon: "save",
                 HideCancel: true))" />
         </form>
 
         <div class="mt-6 hidden flex-wrap items-center justify-between gap-2 border-t border-[var(--ts-border)] pt-4 text-xs text-[var(--ts-text-muted)] sm:flex">
-            <span>Email: <strong class="text-[var(--ts-text)]">@site.SupportEmail</strong></span>
+            <span>@L["Email"]: <strong class="text-[var(--ts-text)]">@site.SupportEmail</strong></span>
             @if (!string.IsNullOrEmpty(waDigits))
             {
-                <a href="https://wa.me/@waDigits" target="_blank" rel="noopener noreferrer" class="ts-link">WhatsApp: @site.WhatsAppNumber</a>
+                <a href="https://wa.me/@waDigits" target="_blank" rel="noopener noreferrer" class="ts-link">@L["WhatsApp"]: @site.WhatsAppNumber</a>
             }
         </div>
     </div>

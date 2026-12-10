@@ -11,7 +11,7 @@
 
             <a href="@item.Href" class="@(isActive ? "ts-bottom-nav-item-active" : "ts-bottom-nav-item")">
                 <partial name="_NavIcon" model="item.Icon" />
-                <span class="truncate">@item.Title</span>
+                <span class="truncate">@L[item.Title]</span>
             </a>
         }
     </div>
@@ -25,9 +25,9 @@ else
                 ? string.Equals(Model.CurrentPath.TrimEnd('/'), "/admin", StringComparison.OrdinalIgnoreCase)
                 : Model.CurrentPath.StartsWith(item.Href, StringComparison.OrdinalIgnoreCase);
 
-            <a href="@item.Href" title="@item.Title" class="@(isActive ? "ts-nav-item-active" : "ts-nav-item")">
+            <a href="@item.Href" title="@L[item.Title]" class="@(isActive ? "ts-nav-item-active" : "ts-nav-item")">
                 <partial name="_NavIcon" model="item.Icon" />
-                <span class="ts-nav-label">@item.Title</span>
+                <span class="ts-nav-label">@L[item.Title]</span>
             </a>
         }
     </nav>

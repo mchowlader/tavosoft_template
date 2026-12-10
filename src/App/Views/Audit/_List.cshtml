@@ -15,8 +15,8 @@
 @if (Model.AuditPage.Items.Count == 0)
 {
     <partial name="_EmptyState" model="@(new EmptyStateModel(
-        Title: "No Audit Events Found",
-        Description: "No audit trail records matched your active filters."))" />
+        Title: L["NoAuditEventsFound"],
+        Description: L["NoAuditMatchedDesc"]))" />
 }
 else
 {
@@ -53,11 +53,11 @@ else
             <table class="ts-table">
                 <thead class="ts-thead">
                     <tr>
-                        <th class="px-4 py-3">Time (Dhaka)</th>
-                        <th class="px-4 py-3">Action</th>
-                        <th class="px-4 py-3">Summary</th>
-                        <th class="px-4 py-3">Actor / Entity</th>
-                        <th class="px-4 py-3">Client IP / Request ID</th>
+                        <th class="px-4 py-3">@L["TimeDhaka"]</th>
+                        <th class="px-4 py-3">@L["Action"]</th>
+                        <th class="px-4 py-3">@L["Summary"]</th>
+                        <th class="px-4 py-3">@L["ActorEntity"]</th>
+                        <th class="px-4 py-3">@L["ClientIpRequestId"]</th>
                     </tr>
                 </thead>
                 <tbody class="ts-tbody">

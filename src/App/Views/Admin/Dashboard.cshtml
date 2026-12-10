@@ -1,47 +1,47 @@
 @model TavoSoft.App.ViewModels.Admin.AdminDashboardViewModel
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = L["Dashboard"].Value;
     Layout = "_AdminLayout";
 }
 
-<partial name="_PageHeader" model="@(new PageHeaderModel("Admin Dashboard"))" />
+<partial name="_PageHeader" model="@(new PageHeaderModel(L["AdminDashboard"]))" />
 
 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
     @if (Model.CanViewStaff)
     {
         <a href="/admin/staff" class="ts-card transition-colors hover:border-[var(--ts-border-strong)]">
-            <p class="text-xs font-semibold uppercase tracking-wider text-[var(--ts-text-muted)]">Staff Accounts</p>
-            <p class="ts-num mt-2 text-2xl font-bold tracking-tight text-[var(--ts-text)]">@Model.Summary.ActiveStaffCount <span class="text-sm font-medium text-[var(--ts-text-muted)]">/ @Model.Summary.TotalStaffCount active</span></p>
-            <p class="mt-2.5 text-xs font-medium text-[var(--ts-accent)]">Manage Staff</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-[var(--ts-text-muted)]">@L["StaffAccounts"]</p>
+            <p class="ts-num mt-2 text-2xl font-bold tracking-tight text-[var(--ts-text)]">@Model.Summary.ActiveStaffCount <span class="text-sm font-medium text-[var(--ts-text-muted)]">/ @Model.Summary.TotalStaffCount @L["ActiveLower"]</span></p>
+            <p class="mt-2.5 text-xs font-medium text-[var(--ts-accent)]">@L["ManageStaff"]</p>
         </a>
     }
 
     @if (Model.CanViewRoles)
     {
         <a href="/admin/roles" class="ts-card transition-colors hover:border-[var(--ts-border-strong)]">
-            <p class="text-xs font-semibold uppercase tracking-wider text-[var(--ts-text-muted)]">RBAC Roles</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-[var(--ts-text-muted)]">@L["RbacRoles"]</p>
             <p class="ts-num mt-2 text-2xl font-bold tracking-tight text-[var(--ts-text)]">@Model.Summary.TotalRolesCount</p>
-            <p class="mt-2.5 text-xs font-medium text-[var(--ts-accent)]">Permission Matrix</p>
+            <p class="mt-2.5 text-xs font-medium text-[var(--ts-accent)]">@L["PermissionMatrix"]</p>
         </a>
     }
 
     @if (Model.CanViewAudit)
     {
         <a href="/admin/audit" class="ts-card transition-colors hover:border-[var(--ts-border-strong)]">
-            <p class="text-xs font-semibold uppercase tracking-wider text-[var(--ts-text-muted)]">Audit Events (24h)</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-[var(--ts-text-muted)]">@L["AuditEvents24h"]</p>
             <p class="ts-num mt-2 text-2xl font-bold tracking-tight text-[var(--ts-text)]">@Model.Summary.AuditEventsLast24Hours</p>
-            <p class="mt-2.5 text-xs font-medium text-[var(--ts-accent)]">View Audit Log</p>
+            <p class="mt-2.5 text-xs font-medium text-[var(--ts-accent)]">@L["ViewAuditLog"]</p>
         </a>
     }
 
     @if (Model.CanViewLogs)
     {
         <a href="/admin/logs" class="ts-card transition-colors hover:border-[var(--ts-border-strong)]">
-            <p class="text-xs font-semibold uppercase tracking-wider text-[var(--ts-text-muted)]">Error Logs (24h)</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-[var(--ts-text-muted)]">@L["ErrorLogs24h"]</p>
             <p class="ts-num mt-2 text-2xl font-bold tracking-tight @(Model.Summary.ErrorLogsLast24Hours > 0 ? "text-red-700" : "text-[var(--ts-text)]")">
                 @Model.Summary.ErrorLogsLast24Hours
             </p>
-            <p class="mt-2.5 text-xs font-medium text-[var(--ts-accent)]">View Error Logs</p>
+            <p class="mt-2.5 text-xs font-medium text-[var(--ts-accent)]">@L["ViewErrorLogs"]</p>
         </a>
     }
 </div>
@@ -49,9 +49,9 @@
 @if (!Model.CanViewStaff && !Model.CanViewRoles && !Model.CanViewAudit && !Model.CanViewLogs)
 {
     <div class="ts-card mt-4">
-        <h2 class="text-base font-semibold text-[var(--ts-text)]">No Admin Modules Assigned</h2>
+        <h2 class="text-base font-semibold text-[var(--ts-text)]">@L["NoAdminModulesAssigned"]</h2>
         <p class="mt-1 text-sm text-[var(--ts-text-muted)]">
-            Your account is active without admin module permissions. Visit <a href="/account" class="ts-link">Account Settings</a>.
+            @L["NoAdminModulesDesc"] <a href="/account" class="ts-link">@L["AccountSettings"]</a>.
         </p>
     </div>
 }

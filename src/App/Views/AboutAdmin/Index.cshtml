@@ -1,13 +1,13 @@
 @model TavoSoft.App.ViewModels.About.AboutAdminIndexViewModel
 @{
-    ViewData["Title"] = "About Page";
+    ViewData["Title"] = L["About Page"].Value;
     Layout = "_AdminLayout";
 }
 
 <partial name="_PageHeader" model="@(new PageHeaderModel(
-    Title: "About Page Sections",
-    Subtitle: "Add, order, and edit the text and image blocks shown on /about.",
-    ActionLabel: Model.CanCreate ? "Add Section" : null,
+    Title: L["AboutPageSections"],
+    Subtitle: L["AboutPageSectionsSubtitle"],
+    ActionLabel: Model.CanCreate ? L["AddSection"].Value : null,
     ActionHref: Model.CanCreate ? "/admin/about/create" : null))" />
 
 <div id="about-list-region">

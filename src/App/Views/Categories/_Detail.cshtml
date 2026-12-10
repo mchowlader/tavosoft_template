@@ -5,37 +5,37 @@
 
     <partial name="_ModalHeader" model="@(new ModalHeaderModel(
         Title: Model.Name,
-        Subtitle: "Category details",
+        Subtitle: L["CategoryDetails"],
         Icon: "folder",
         ShowClose: isHtmx))" />
 
 <dl class="divide-y divide-[var(--ts-border)] text-sm">
     <div class="py-3 sm:grid sm:grid-cols-3 sm:gap-4">
-        <dt class="font-medium text-[var(--ts-text-muted)]">Status</dt>
+        <dt class="font-medium text-[var(--ts-text-muted)]">@L["Status"]</dt>
         <dd class="mt-1 sm:col-span-2 sm:mt-0">
-            <span class="@(Model.IsActive ? "ts-badge-success" : "ts-badge-neutral")">@(Model.IsActive ? "Active" : "Inactive")</span>
+            <span class="@(Model.IsActive ? "ts-badge-success" : "ts-badge-neutral")">@(Model.IsActive ? L["Active"] : L["Inactive"])</span>
         </dd>
     </div>
     <div class="py-3 sm:grid sm:grid-cols-3 sm:gap-4">
-        <dt class="font-medium text-[var(--ts-text-muted)]">Slug</dt>
+        <dt class="font-medium text-[var(--ts-text-muted)]">@L["Slug"]</dt>
         <dd class="mt-1 font-mono text-xs text-[var(--ts-text)] sm:col-span-2 sm:mt-0">/@Model.Slug</dd>
     </div>
     <div class="py-3 sm:grid sm:grid-cols-3 sm:gap-4">
-        <dt class="font-medium text-[var(--ts-text-muted)]">Display Order</dt>
+        <dt class="font-medium text-[var(--ts-text-muted)]">@L["DisplayOrder"]</dt>
         <dd class="ts-num mt-1 text-[var(--ts-text)] sm:col-span-2 sm:mt-0">@Model.DisplayOrder</dd>
     </div>
     <div class="py-3 sm:grid sm:grid-cols-3 sm:gap-4">
-        <dt class="font-medium text-[var(--ts-text-muted)]">Description</dt>
+        <dt class="font-medium text-[var(--ts-text-muted)]">@L["Description"]</dt>
         <dd class="mt-1 break-words text-[var(--ts-text)] sm:col-span-2 sm:mt-0">
             @(string.IsNullOrWhiteSpace(Model.Description) ? "—" : Model.Description)
         </dd>
     </div>
     <div class="py-3 sm:grid sm:grid-cols-3 sm:gap-4">
-        <dt class="font-medium text-[var(--ts-text-muted)]">Created (Dhaka)</dt>
+        <dt class="font-medium text-[var(--ts-text-muted)]">@L["CreatedDhaka"]</dt>
         <dd class="ts-num mt-1 text-[var(--ts-text)] sm:col-span-2 sm:mt-0">@DhakaTime.FormatDisplay(Model.CreatedAtUtc)</dd>
     </div>
     <div class="py-3 sm:grid sm:grid-cols-3 sm:gap-4">
-        <dt class="font-medium text-[var(--ts-text-muted)]">Updated (Dhaka)</dt>
+        <dt class="font-medium text-[var(--ts-text-muted)]">@L["UpdatedDhaka"]</dt>
         <dd class="ts-num mt-1 text-[var(--ts-text)] sm:col-span-2 sm:mt-0">
             @(Model.UpdatedAtUtc.HasValue ? DhakaTime.FormatDisplay(Model.UpdatedAtUtc.Value) : "—")
         </dd>
@@ -45,10 +45,10 @@
 <div class="mt-5 flex justify-end border-t border-[var(--ts-border)] pt-4">
     @if (isHtmx)
     {
-        <partial name="_Button" model="@ButtonModel.Cancel(closeModal: true, label: "Close")" />
+        <partial name="_Button" model="@ButtonModel.Cancel(closeModal: true, label: L["Close"])" />
     }
     else
     {
-        <partial name="_Button" model="@ButtonModel.SecondaryLink("Back to Categories", "/admin/categories", icon: "arrow-left")" />
+        <partial name="_Button" model="@ButtonModel.SecondaryLink(L["BackToCategories"], "/admin/categories", icon: "arrow-left")" />
     }
 </div>

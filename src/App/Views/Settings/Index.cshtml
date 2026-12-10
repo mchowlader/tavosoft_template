@@ -1,13 +1,13 @@
 @model TavoSoft.App.ViewModels.Settings.SiteSettingsViewModel
 @{
-    ViewData["Title"] = "Site Settings";
+    ViewData["Title"] = L["SiteSettings"].Value;
     Layout = "_AdminLayout";
 }
 
 <partial name="_PageHeader" model="@(new PageHeaderModel(
-    Title: "Site & Contact Settings",
+    Title: L["SiteAndContactSettings"],
     BackHref: "/admin",
-    BackLabel: "Dashboard"))" />
+    BackLabel: L["Dashboard"]))" />
 
 <div class="mx-auto max-w-2xl">
     <div class="ts-card space-y-5">
@@ -26,14 +26,14 @@
                         <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[var(--ts-primary)] text-base font-bold text-[var(--ts-primary-fg)] shadow-xs">@(Model.Input.BusinessName.Length > 0 ? char.ToUpperInvariant(Model.Input.BusinessName[0]) : 'T')</span>
                     }
                     <div>
-                        <p class="text-sm font-semibold text-[var(--ts-text)]">Brand Logo</p>
+                        <p class="text-sm font-semibold text-[var(--ts-text)]">@L["BrandLogo"]</p>
                         @if (string.IsNullOrWhiteSpace(Model.Input.LogoPath))
                         {
-                            <p class="text-xs text-[var(--ts-text-muted)]">No custom logo uploaded</p>
+                            <p class="text-xs text-[var(--ts-text-muted)]">@L["NoCustomLogoUploaded"]</p>
                         }
                         else if (Model.Input.LogoPath.Contains("/logo-icon-", StringComparison.OrdinalIgnoreCase))
                         {
-                            <p class="mt-0.5 text-xs text-amber-800">Square icon · shown with business name</p>
+                            <p class="mt-0.5 text-xs text-amber-800">@L["SquareIconNote"]</p>
                         }
                     </div>
                 </div>
@@ -47,7 +47,7 @@
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="rowVersion" value="@Model.Input.RowVersion" />
                         <partial name="_Button" model="@(new ButtonModel(
-                            Label: "Remove Logo",
+                            Label: L["RemoveLogo"],
                             Variant: ButtonVariant.Secondary,
                             Size: ButtonSize.Compact,
                             Type: "submit",
@@ -68,14 +68,14 @@
             @if (Model.CanEdit)
             {
                 <div>
-                    <label asp-for="Input.LogoFile" class="ts-label">Upload Brand Logo</label>
+                    <label asp-for="Input.LogoFile" class="ts-label">@L["UploadBrandLogo"]</label>
                     <div class="ts-file-drop" data-file-field>
                         <label asp-for="Input.LogoFile" class="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
                             <span class="ts-file-btn">
                                 <partial name="_Icon" model="@("upload")" />
-                                <span>Choose Image</span>
+                                <span>@L["ChooseImage"]</span>
                             </span>
-                            <span class="ts-file-name" data-file-name data-empty-text="No file selected">No file selected</span>
+                            <span class="ts-file-name" data-file-name data-empty-text="@L["NoFileSelected"]">@L["NoFileSelected"]</span>
                         </label>
                         <input asp-for="Input.LogoFile" type="file" accept=".png,.jpg,.jpeg,.webp" class="sr-only" />
                         <button type="button"
@@ -92,55 +92,55 @@
             }
 
         <div>
-            <label asp-for="Input.BusinessName" class="ts-label">Business / Brand Name</label>
+            <label asp-for="Input.BusinessName" class="ts-label">@L["BusinessBrandName"]</label>
             <input asp-for="Input.BusinessName" class="ts-input" required minlength="2" maxlength="100" readonly="@(!Model.CanEdit)" />
             <span asp-validation-for="Input.BusinessName" class="ts-field-error"></span>
         </div>
 
         <div>
-            <label asp-for="Input.Tagline" class="ts-label">Tagline / Short Description</label>
+            <label asp-for="Input.Tagline" class="ts-label">@L["TaglineShortDescription"]</label>
             <input asp-for="Input.Tagline" class="ts-input" required minlength="4" maxlength="200" readonly="@(!Model.CanEdit)" />
             <span asp-validation-for="Input.Tagline" class="ts-field-error"></span>
         </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-                <label asp-for="Input.WhatsAppNumber" class="ts-label">WhatsApp Number</label>
+                <label asp-for="Input.WhatsAppNumber" class="ts-label">@L["WhatsAppNumber"]</label>
                 <input asp-for="Input.WhatsAppNumber" class="ts-input" required minlength="6" maxlength="30" placeholder="+880 1710-025023" readonly="@(!Model.CanEdit)" />
                 <span asp-validation-for="Input.WhatsAppNumber" class="ts-field-error"></span>
             </div>
 
             <div>
-                <label asp-for="Input.SupportEmail" class="ts-label">Support Email</label>
+                <label asp-for="Input.SupportEmail" class="ts-label">@L["SupportEmail"]</label>
                 <input asp-for="Input.SupportEmail" type="email" class="ts-input" required maxlength="150" readonly="@(!Model.CanEdit)" />
                 <span asp-validation-for="Input.SupportEmail" class="ts-field-error"></span>
             </div>
         </div>
 
         <div>
-            <label asp-for="Input.Address" class="ts-label">Business Address <span class="font-normal text-[var(--ts-text-muted)]">(optional)</span></label>
+            <label asp-for="Input.Address" class="ts-label">@L["BusinessAddress"] <span class="font-normal text-[var(--ts-text-muted)]">(@L["Optional"])</span></label>
             <input asp-for="Input.Address" class="ts-input" maxlength="250" readonly="@(!Model.CanEdit)" />
             <span asp-validation-for="Input.Address" class="ts-field-error"></span>
         </div>
 
         <div>
-            <label asp-for="Input.AboutContent" class="ts-label">About Page Intro Summary <span class="font-normal text-[var(--ts-text-muted)]">(optional)</span></label>
-            <textarea asp-for="Input.AboutContent" rows="4" class="ts-textarea" maxlength="2000" readonly="@(!Model.CanEdit)" placeholder="Short intro shown at the top of the About page..."></textarea>
-            <p class="mt-1.5 text-xs text-[var(--ts-text-muted)]">Image and text sections are managed separately: <a href="/admin/about" class="ts-link">Manage About page sections</a></p>
+            <label asp-for="Input.AboutContent" class="ts-label">@L["AboutPageIntroSummary"] <span class="font-normal text-[var(--ts-text-muted)]">(@L["Optional"])</span></label>
+            <textarea asp-for="Input.AboutContent" rows="4" class="ts-textarea" maxlength="2000" readonly="@(!Model.CanEdit)" placeholder="@L["AboutIntroPlaceholder"]"></textarea>
+            <p class="mt-1.5 text-xs text-[var(--ts-text-muted)]">@L["AboutSectionsSeparateNote"] <a href="/admin/about" class="ts-link">@L["ManageAboutSections"]</a></p>
             <span asp-validation-for="Input.AboutContent" class="ts-field-error"></span>
         </div>
 
         <div>
-            <label asp-for="Input.CopyrightText" class="ts-label">Footer Copyright Text <span class="font-normal text-[var(--ts-text-muted)]">(optional)</span></label>
+            <label asp-for="Input.CopyrightText" class="ts-label">@L["FooterCopyrightText"] <span class="font-normal text-[var(--ts-text-muted)]">(@L["Optional"])</span></label>
             <input asp-for="Input.CopyrightText" class="ts-input" maxlength="200" readonly="@(!Model.CanEdit)" placeholder="e.g. &copy; 2026 Your Company Name. All rights reserved." />
-            <p class="mt-1.5 text-xs text-[var(--ts-text-muted)]">Shown on the left side of the footer on every page. Leave blank to use "&copy; Year Business Name. All rights reserved." The "Developed by TavoSoft" credit stays fixed on the right.</p>
+            <p class="mt-1.5 text-xs text-[var(--ts-text-muted)]">@L["FooterCopyrightHelp"]</p>
             <span asp-validation-for="Input.CopyrightText" class="ts-field-error"></span>
         </div>
 
         @if (Model.CanEdit)
         {
             <partial name="_FormActions" model="@(new FormActionsModel(
-                SubmitLabel: "Save",
+                SubmitLabel: L["Save"],
                 SubmitIcon: "save",
                 CancelHref: "/admin"))" />
         }

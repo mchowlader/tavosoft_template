@@ -1,14 +1,14 @@
 @model TavoSoft.App.ViewModels.Staff.StaffEditViewModel
 @{
-    ViewData["Title"] = "Edit Staff Member";
+    ViewData["Title"] = L["EditStaffMember"].Value;
     Layout = "_AdminLayout";
 }
 
 <partial name="_PageHeader" model="@(new PageHeaderModel(
-    Title: "Edit Staff Member",
+    Title: L["EditStaffMember"],
     Subtitle: Model.Staff?.Email,
     BackHref: "/admin/staff",
-    BackLabel: "Back to Staff"))" />
+    BackLabel: L["BackToStaff"]))" />
 
 <div class="ts-card max-w-xl">
     <partial name="_EditForm" model="Model" />

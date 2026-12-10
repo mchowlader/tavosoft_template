@@ -8,8 +8,8 @@
 @if (isHtmx)
 {
     <partial name="_ModalHeader" model="@(new ModalHeaderModel(
-        Title: "Edit Staff",
-        Subtitle: "Update staff member details.",
+        Title: L["EditStaff"],
+        Subtitle: L["EditStaffSubtitle"],
         Icon: "users"))" />
 }
 
@@ -25,7 +25,7 @@
     @if (Model.Staff is not null)
     {
         <div>
-            <span class="ts-label">Email Address</span>
+            <span class="ts-label">@L["EmailAddress"]</span>
             <div class="rounded-md border border-[var(--ts-border)] bg-[var(--ts-surface-muted)] px-3.5 py-2.5 text-base text-[var(--ts-text-muted)]">
                 @Model.Staff.Email
             </div>
@@ -33,19 +33,19 @@
     }
 
     <div>
-        <label asp-for="Input.FullName" class="ts-label">Full Name</label>
+        <label asp-for="Input.FullName" class="ts-label">@L["FullName"]</label>
         <input asp-for="Input.FullName" class="ts-input" autocomplete="name" required minlength="2" maxlength="150" />
         <span asp-validation-for="Input.FullName" class="ts-field-error"></span>
     </div>
 
     <div>
-        <label asp-for="Input.PhoneNumber" class="ts-label">Phone Number <span class="font-normal text-[var(--ts-text-muted)]">(optional)</span></label>
+        <label asp-for="Input.PhoneNumber" class="ts-label">@L["PhoneNumber"] <span class="font-normal text-[var(--ts-text-muted)]">(@L["Optional"])</span></label>
         <input asp-for="Input.PhoneNumber" type="tel" class="ts-input" autocomplete="tel" maxlength="30" placeholder="+88017..." />
         <span asp-validation-for="Input.PhoneNumber" class="ts-field-error"></span>
     </div>
 
     <partial name="_FormActions" model="@(new FormActionsModel(
-        SubmitLabel: "Save",
+        SubmitLabel: L["Save"],
         SubmitIcon: "save",
         CancelHref: isHtmx ? null : "/admin/staff",
         IsModal: isHtmx))" />

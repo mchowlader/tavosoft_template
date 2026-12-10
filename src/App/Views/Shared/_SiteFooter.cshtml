@@ -1,12 +1,12 @@
 @model TavoSoft.Contracts.Features.Settings.SiteSettingsDto
 @{
     string copyrightText = string.IsNullOrWhiteSpace(Model.CopyrightText)
-        ? $"© {DateTime.UtcNow.Year} {Model.BusinessName}. All rights reserved."
+        ? $"© {DateTime.UtcNow.Year} {Model.BusinessName}. {L["AllRightsReserved"]}"
         : Model.CopyrightText;
 }
 <footer class="border-t border-[var(--ts-border)] bg-[var(--ts-surface)] py-3.5 pb-20 text-xs text-[var(--ts-text-muted)] lg:pb-3.5" data-site-footer="true">
     <div class="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-1.5 px-4 text-center sm:flex-row sm:px-6 sm:text-left">
         <span data-footer-copyright="true">@copyrightText</span>
-        <span class="shrink-0" data-footer-credit="true">Developed by <strong class="font-semibold text-[var(--ts-text)]">TavoSoft</strong></span>
+        <span class="shrink-0" data-footer-credit="true">@L["DevelopedBy"] <strong class="font-semibold text-[var(--ts-text)]">TavoSoft</strong></span>
     </div>
 </footer>

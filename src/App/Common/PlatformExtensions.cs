@@ -1,11 +1,16 @@
+using System.Globalization;
 using System.IO.Compression;
+using System.Text.Encodings.Web;
+using System.Text.Unicode;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.HostFiltering;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Razor;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.WebEncoders;
 using TavoSoft.App.Common.Errors;
 using TavoSoft.App.Common.Health;
 using TavoSoft.App.Common.Logging;
@@ -16,11 +21,14 @@ using TavoSoft.App.Common.Security;
 using TavoSoft.App.Common.Time;
 using TavoSoft.App.Common.Ui;
 using TavoSoft.App.Data;
+using TavoSoft.App.Resources;
 
 namespace TavoSoft.App.Common;
 
 public static class PlatformExtensions
 {
+    private static readonly string[] SupportedCultures = ["en", "bn"];
+
     public static IServiceCollection AddAppPlatform(
         this IServiceCollection services,
         IConfiguration configuration,
@@ -106,9 +114,33 @@ public static class PlatformExtensions
 
         services.AddSingleton<MenuRegistry>();
 
+        services.AddLocalization();
+
+        services.Configure<WebEncoderOptions>(options =>
+        {
+            options.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.BasicLatin, UnicodeRanges.Bengali);
+        });
+
+        services.Configure<RequestLocalizationOptions>(options =>
+        {
+            options.DefaultRequestCulture = new RequestCulture(culture: "en", uiCulture: "en");
+            options.SupportedCultures = [new CultureInfo("en")];
+            options.SupportedUICultures = SupportedCultures.Select(c => new CultureInfo(c)).ToList();
+            options.RequestCultureProviders =
+            [
+                new CookieRequestCultureProvider(),
+                new QueryStringRequestCultureProvider()
+            ];
+        });
+
         services.AddControllersWithViews(options =>
         {
             options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+        })
+        .AddViewLocalization()
+        .AddDataAnnotationsLocalization(options =>
+        {
+            options.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(SharedResource));
         });
 
         services.Configure<RazorViewEngineOptions>(options =>
@@ -188,6 +220,7 @@ public static class PlatformExtensions
         });
 
         app.UseRouting();
+        app.UseRequestLocalization();
         app.UseAuthentication();
         app.UseRateLimiter();
         app.UseAuthorization();

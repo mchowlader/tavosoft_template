@@ -1,13 +1,13 @@
 @model TavoSoft.App.ViewModels.Staff.StaffInviteViewModel
 @{
-    ViewData["Title"] = "Invite Staff Member";
+    ViewData["Title"] = L["InviteStaffMember"].Value;
     Layout = "_AdminLayout";
 }
 
 <partial name="_PageHeader" model="@(new PageHeaderModel(
-    Title: "Invite Staff Member",
+    Title: L["InviteStaffMember"],
     BackHref: "/admin/staff",
-    BackLabel: "Back to Staff"))" />
+    BackLabel: L["BackToStaff"]))" />
 
 <div class="mx-auto max-w-xl">
     <div class="ts-card">

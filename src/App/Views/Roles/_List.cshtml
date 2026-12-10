@@ -11,11 +11,11 @@
 @if (Model.RolesPage.Items.Count == 0)
 {
     <partial name="_EmptyState" model="@(new EmptyStateModel(
-        Title: "No Roles Found",
+        Title: L["NoRolesFound"],
         Description: string.IsNullOrWhiteSpace(Model.Search)
-            ? "Create a custom role to grant granular staff permissions."
-            : "No roles matched your search filter.",
-        ActionLabel: Model.CanCreate ? "Create" : null,
+            ? L["CreateCustomRoleDesc"].Value
+            : L["NoRolesMatchedDesc"].Value,
+        ActionLabel: Model.CanCreate ? L["Create"].Value : null,
         ActionHref: Model.CanCreate ? "/admin/roles/create" : null))" />
 }
 else
@@ -35,17 +35,17 @@ else
                     </div>
                     @if (role.IsSystem)
                     {
-                        <span class="ts-badge-warning shrink-0">System</span>
+                        <span class="ts-badge-warning shrink-0">@L["System"]</span>
                     }
                     else
                     {
-                        <span class="ts-badge-neutral shrink-0">Custom</span>
+                        <span class="ts-badge-neutral shrink-0">@L["Custom"]</span>
                     }
                 </div>
 
                 <div class="ts-num flex flex-wrap gap-2 text-xs font-medium text-[var(--ts-text-muted)]">
-                    <span class="ts-badge-neutral">@role.PermissionCount permissions</span>
-                    <span class="ts-badge-neutral">@role.AssignedStaffCount staff assigned</span>
+                    <span class="ts-badge-neutral">@role.PermissionCount @L["PermissionsLower"]</span>
+                    <span class="ts-badge-neutral">@role.AssignedStaffCount @L["StaffAssignedLower"]</span>
                 </div>
 
                 <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
@@ -73,11 +73,11 @@ else
             <table class="ts-table">
                 <thead class="ts-thead">
                     <tr>
-                        <th class="px-4 py-3">Role</th>
-                        <th class="px-4 py-3">Type</th>
-                        <th class="px-4 py-3">Permissions</th>
-                        <th class="px-4 py-3">Assigned Staff</th>
-                        <th class="px-4 py-3 text-right">Actions</th>
+                        <th class="px-4 py-3">@L["Role"]</th>
+                        <th class="px-4 py-3">@L["Type"]</th>
+                        <th class="px-4 py-3">@L["Permissions"]</th>
+                        <th class="px-4 py-3">@L["AssignedStaff"]</th>
+                        <th class="px-4 py-3 text-right">@L["Actions"]</th>
                     </tr>
                 </thead>
                 <tbody class="ts-tbody">
@@ -94,11 +94,11 @@ else
                             <td class="px-4 py-3">
                                 @if (role.IsSystem)
                                 {
-                                    <span class="ts-badge-warning">System Protected</span>
+                                    <span class="ts-badge-warning">@L["SystemProtected"]</span>
                                 }
                                 else
                                 {
-                                    <span class="ts-badge-neutral">Custom</span>
+                                    <span class="ts-badge-neutral">@L["Custom"]</span>
                                 }
                             </td>
                             <td class="ts-num px-4 py-3 font-medium text-[var(--ts-text)]">@role.PermissionCount</td>

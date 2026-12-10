@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="About" xml:space="preserve"><value>About</value></data>
+  <data name="About Page" xml:space="preserve"><value>About Page</value></data>
+  <data name="AboutDefaultIntro" xml:space="preserve"><value>We build reliable, mobile-first web applications, e-commerce platforms, and inventory automation systems for growing businesses.</value></data>
+  <data name="AboutIntroPlaceholder" xml:space="preserve"><value>Short intro shown at the top of the About page...</value></data>
+  <data name="AboutPageIntroSummary" xml:space="preserve"><value>About Page Intro Summary</value></data>
+  <data name="AboutPageSections" xml:space="preserve"><value>About Page Sections</value></data>
+  <data name="AboutPageSectionsSubtitle" xml:space="preserve"><value>Add, order, and edit the text and image blocks shown on /about.</value></data>
+  <data name="AboutSectionsSeparateNote" xml:space="preserve"><value>Image and text sections are managed separately:</value></data>
+  <data name="AboutUs" xml:space="preserve"><value>About Us</value></data>
+  <data name="AccessDenied" xml:space="preserve"><value>Access Denied</value></data>
+  <data name="AccessDeniedMessage" xml:space="preserve"><value>You do not have permission to view this page or perform this action.</value></data>
+  <data name="AccountSettings" xml:space="preserve"><value>Account Settings</value></data>
+  <data name="Action" xml:space="preserve"><value>Action</value></data>
+  <data name="Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Active" xml:space="preserve"><value>Active</value></data>
+  <data name="ActiveCategory" xml:space="preserve"><value>Active category</value></data>
+  <data name="ActiveLower" xml:space="preserve"><value>active</value></data>
+  <data name="ActorEntity" xml:space="preserve"><value>Actor / Entity</value></data>
+  <data name="AddAboutSection" xml:space="preserve"><value>Add About Section</value></data>
+  <data name="AddCategorySubtitle" xml:space="preserve"><value>Add a category to organize items.</value></data>
+  <data name="Address" xml:space="preserve"><value>Address</value></data>
+  <data name="AddSection" xml:space="preserve"><value>Add Section</value></data>
+  <data name="AdminConsole" xml:space="preserve"><value>Admin Console</value></data>
+  <data name="AdminDashboard" xml:space="preserve"><value>Admin Dashboard</value></data>
+  <data name="All" xml:space="preserve"><value>All</value></data>
+  <data name="AllRightsReserved" xml:space="preserve"><value>All rights reserved.</value></data>
+  <data name="AlreadyRegistered" xml:space="preserve"><value>Already registered?</value></data>
+  <data name="ApplicationErrorLogs" xml:space="preserve"><value>Application Error Logs</value></data>
+  <data name="AssignedRoles" xml:space="preserve"><value>Assigned Roles</value></data>
+  <data name="AssignedStaff" xml:space="preserve"><value>Assigned Staff</value></data>
+  <data name="AssignRoles" xml:space="preserve"><value>Assign Roles</value></data>
+  <data name="AssignStaffRoles" xml:space="preserve"><value>Assign Staff Roles</value></data>
+  <data name="Audit Logs" xml:space="preserve"><value>Audit Logs</value></data>
+  <data name="AuditEvents24h" xml:space="preserve"><value>Audit Events (24h)</value></data>
+  <data name="AuditTimeline" xml:space="preserve"><value>Audit Timeline</value></data>
+  <data name="BackToAdminConsole" xml:space="preserve"><value>Back to Admin Console</value></data>
+  <data name="BackToCategories" xml:space="preserve"><value>Back to Categories</value></data>
+  <data name="BackToPage1" xml:space="preserve"><value>Back to Page 1</value></data>
+  <data name="BackToRoles" xml:space="preserve"><value>Back to Roles</value></data>
+  <data name="BackToSignIn" xml:space="preserve"><value>Back to Sign In</value></data>
+  <data name="BackToStaff" xml:space="preserve"><value>Back to Staff</value></data>
+  <data name="Badge" xml:space="preserve"><value>Badge</value></data>
+  <data name="BrandLogo" xml:space="preserve"><value>Brand Logo</value></data>
+  <data name="BusinessAddress" xml:space="preserve"><value>Business Address</value></data>
+  <data name="BusinessBrandName" xml:space="preserve"><value>Business / Brand Name</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Categories" xml:space="preserve"><value>Categories</value></data>
+  <data name="Category" xml:space="preserve"><value>Category</value></data>
+  <data name="CategoryDescriptionPlaceholder" xml:space="preserve"><value>Short description for this category...</value></data>
+  <data name="CategoryName" xml:space="preserve"><value>Category Name</value></data>
+  <data name="CategoryNamePlaceholder" xml:space="preserve"><value>e.g. Electronics</value></data>
+  <data name="ChangePassword" xml:space="preserve"><value>Change Password</value></data>
+  <data name="ChangePasswordNote" xml:space="preserve"><value>Other active sessions are signed out automatically on password change.</value></data>
+  <data name="ChatOnWhatsApp" xml:space="preserve"><value>Chat on WhatsApp</value></data>
+  <data name="ChooseImage" xml:space="preserve"><value>Choose Image</value></data>
+  <data name="ClientIp" xml:space="preserve"><value>Client IP</value></data>
+  <data name="ClientIpRequestId" xml:space="preserve"><value>Client IP / Request ID</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="CompletePasswordReset" xml:space="preserve"><value>Complete Password Reset</value></data>
+  <data name="Confirm" xml:space="preserve"><value>Confirm</value></data>
+  <data name="ConfirmAction" xml:space="preserve"><value>Confirm Action</value></data>
+  <data name="ConfirmActionPrompt" xml:space="preserve"><value>Are you sure you want to continue?</value></data>
+  <data name="ConfirmNewPassword" xml:space="preserve"><value>Confirm New Password</value></data>
+  <data name="ConfirmPassword" xml:space="preserve"><value>Confirm Password</value></data>
+  <data name="Contact" xml:space="preserve"><value>Contact</value></data>
+  <data name="ContactMessages" xml:space="preserve"><value>Contact Messages</value></data>
+  <data name="Contacts" xml:space="preserve"><value>Contacts</value></data>
+  <data name="ContactSubtitleFormat" xml:space="preserve"><value>Send us a message and a representative from {0} will get back to you.</value></data>
+  <data name="ContactUs" xml:space="preserve"><value>Contact Us</value></data>
+  <data name="Content" xml:space="preserve"><value>Content</value></data>
+  <data name="Create" xml:space="preserve"><value>Create</value></data>
+  <data name="CreateAnAccount" xml:space="preserve"><value>Create an account</value></data>
+  <data name="CreateCustomRoleDesc" xml:space="preserve"><value>Create a custom role to grant granular staff permissions.</value></data>
+  <data name="Created" xml:space="preserve"><value>Created</value></data>
+  <data name="CreatedDhaka" xml:space="preserve"><value>Created (Dhaka)</value></data>
+  <data name="CreateFirstCategoryDesc" xml:space="preserve"><value>Create your first category to organize items cleanly.</value></data>
+  <data name="CreateOwnerAccount" xml:space="preserve"><value>Create Owner Account</value></data>
+  <data name="CreateRole" xml:space="preserve"><value>Create Role</value></data>
+  <data name="CreateSystemOwner" xml:space="preserve"><value>Create System Owner</value></data>
+  <data name="CreateYourAccount" xml:space="preserve"><value>Create your account</value></data>
+  <data name="CurrentPassword" xml:space="preserve"><value>Current Password</value></data>
+  <data name="Custom" xml:space="preserve"><value>Custom</value></data>
+  <data name="Dashboard" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Details" xml:space="preserve"><value>Details</value></data>
+  <data name="DevelopedBy" xml:space="preserve"><value>Developed by</value></data>
+  <data name="Disabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="DisplayOrder" xml:space="preserve"><value>Display Order</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="EditAboutSection" xml:space="preserve"><value>Edit About Section</value></data>
+  <data name="EditCategory" xml:space="preserve"><value>Edit Category</value></data>
+  <data name="EditRole" xml:space="preserve"><value>Edit Role</value></data>
+  <data name="EditStaff" xml:space="preserve"><value>Edit Staff</value></data>
+  <data name="EditStaffMember" xml:space="preserve"><value>Edit Staff Member</value></data>
+  <data name="EditStaffSubtitle" xml:space="preserve"><value>Update staff member details.</value></data>
+  <data name="Email" xml:space="preserve"><value>Email</value></data>
+  <data name="EmailAddress" xml:space="preserve"><value>Email Address</value></data>
+  <data name="EnterResetToken" xml:space="preserve"><value>Enter Reset Token</value></data>
+  <data name="EntityType" xml:space="preserve"><value>Entity Type</value></data>
+  <data name="Error Logs" xml:space="preserve"><value>Error Logs</value></data>
+  <data name="ErrorLogs24h" xml:space="preserve"><value>Error Logs (24h)</value></data>
+  <data name="Exception" xml:space="preserve"><value>Exception</value></data>
+  <data name="Filter" xml:space="preserve"><value>Filter</value></data>
+  <data name="FooterCopyrightHelp" xml:space="preserve"><value>Shown on the left side of the footer on every page. Leave blank to use "© Year Business Name. All rights reserved." The "Developed by TavoSoft" credit stays fixed on the right.</value></data>
+  <data name="FooterCopyrightText" xml:space="preserve"><value>Footer Copyright Text</value></data>
+  <data name="ForgotPasswordLink" xml:space="preserve"><value>Forgot password?</value></data>
+  <data name="ForgotPasswordSubmittedMessage" xml:space="preserve"><value>If an active account matches that email, password reset instructions have been sent. Reset tokens expire after 30 minutes.</value></data>
+  <data name="ForgotPasswordSubtitle" xml:space="preserve"><value>Enter your email address to receive reset instructions if your account is active.</value></data>
+  <data name="ForgotPasswordTitle" xml:space="preserve"><value>Forgot Password</value></data>
+  <data name="From Date" xml:space="preserve"><value>From Date</value></data>
+  <data name="FullName" xml:space="preserve"><value>Full Name</value></data>
+  <data name="FullNamePlaceholder" xml:space="preserve"><value>Your full name</value></data>
+  <data name="GetStartedFree" xml:space="preserve"><value>Get started with your free account</value></data>
+  <data name="Hidden" xml:space="preserve"><value>Hidden</value></data>
+  <data name="Home" xml:space="preserve"><value>Home</value></data>
+  <data name="HomeCardEcommerceDesc" xml:space="preserve"><value>Mobile-first storefronts, order tracking, and automated customer notifications.</value></data>
+  <data name="HomeCardEcommerceTitle" xml:space="preserve"><value>E-Commerce &amp; Orders</value></data>
+  <data name="HomeCardInventoryDesc" xml:space="preserve"><value>Real-time stock control, role-based staff access, and clear audit trails.</value></data>
+  <data name="HomeCardInventoryTitle" xml:space="preserve"><value>Inventory Automation</value></data>
+  <data name="HomeCardWebAppsDesc" xml:space="preserve"><value>Fast, secure business portals and management systems tailored to your workflow.</value></data>
+  <data name="HomeCardWebAppsTitle" xml:space="preserve"><value>Custom Web Applications</value></data>
+  <data name="ImagePosition" xml:space="preserve"><value>Image Position</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="InitialOwnerSetup" xml:space="preserve"><value>Initial Owner Setup</value></data>
+  <data name="InitialRoles" xml:space="preserve"><value>Initial Roles</value></data>
+  <data name="Invite" xml:space="preserve"><value>Invite</value></data>
+  <data name="InviteFirstStaffDesc" xml:space="preserve"><value>Invite your first team member to collaborate.</value></data>
+  <data name="InviteStaff" xml:space="preserve"><value>Invite Staff</value></data>
+  <data name="InviteStaffMember" xml:space="preserve"><value>Invite Staff Member</value></data>
+  <data name="InviteStaffSubtitle" xml:space="preserve"><value>Send a secure 24-hour invitation link.</value></data>
+  <data name="KeepMeSignedIn" xml:space="preserve"><value>Keep me signed in on this device</value></data>
+  <data name="Language" xml:space="preserve"><value>Language</value></data>
+  <data name="LeftOfText" xml:space="preserve"><value>Left of text</value></data>
+  <data name="Login" xml:space="preserve"><value>Login</value></data>
+  <data name="Logout" xml:space="preserve"><value>Logout</value></data>
+  <data name="ManageAboutSections" xml:space="preserve"><value>Manage About page sections</value></data>
+  <data name="ManageStaff" xml:space="preserve"><value>Manage Staff</value></data>
+  <data name="Message" xml:space="preserve"><value>Message</value></data>
+  <data name="MessagePlaceholder" xml:space="preserve"><value>How can we help you?</value></data>
+  <data name="Minimum10Characters" xml:space="preserve"><value>Minimum 10 characters.</value></data>
+  <data name="MyAccount" xml:space="preserve"><value>My Account</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="NewCategory" xml:space="preserve"><value>New Category</value></data>
+  <data name="NewestFirst" xml:space="preserve"><value>Newest First</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>New Password</value></data>
+  <data name="NewUserPrompt" xml:space="preserve"><value>New user?</value></data>
+  <data name="Next" xml:space="preserve"><value>Next</value></data>
+  <data name="NoAdminModulesAssigned" xml:space="preserve"><value>No Admin Modules Assigned</value></data>
+  <data name="NoAdminModulesDesc" xml:space="preserve"><value>Your account is active without admin module permissions. Visit</value></data>
+  <data name="NoAuditEventsFound" xml:space="preserve"><value>No Audit Events Found</value></data>
+  <data name="NoAuditMatchedDesc" xml:space="preserve"><value>No audit trail records matched your active filters.</value></data>
+  <data name="NoCategoriesFound" xml:space="preserve"><value>No Categories Found</value></data>
+  <data name="NoCategoriesMatchedDesc" xml:space="preserve"><value>No categories matched your active filters.</value></data>
+  <data name="NoContactMessages" xml:space="preserve"><value>No Contact Messages</value></data>
+  <data name="NoContactMessagesDesc" xml:space="preserve"><value>Incoming visitor inquiries from the Contact Us page will appear here.</value></data>
+  <data name="NoCustomLogoUploaded" xml:space="preserve"><value>No custom logo uploaded</value></data>
+  <data name="NoCustomSectionsDesc" xml:space="preserve"><value>The About page currently shows the default showcase. Add your first section to replace it with your own content.</value></data>
+  <data name="NoCustomSectionsYet" xml:space="preserve"><value>No Custom Sections Yet</value></data>
+  <data name="NoErrorLogsFound" xml:space="preserve"><value>No Error Logs Found</value></data>
+  <data name="NoErrorLogsMatchedDesc" xml:space="preserve"><value>No error log records matched your filter.</value></data>
+  <data name="NoFileSelected" xml:space="preserve"><value>No file selected</value></data>
+  <data name="NoMessagesMatchedDesc" xml:space="preserve"><value>No messages matched your search filter.</value></data>
+  <data name="None" xml:space="preserve"><value>None</value></data>
+  <data name="NoRoles" xml:space="preserve"><value>No Roles</value></data>
+  <data name="NoRolesFound" xml:space="preserve"><value>No Roles Found</value></data>
+  <data name="NoRolesMatchedDesc" xml:space="preserve"><value>No roles matched your search filter.</value></data>
+  <data name="NoStaffMatchedDesc" xml:space="preserve"><value>No staff members matched your search filter.</value></data>
+  <data name="NoStaffMembersFound" xml:space="preserve"><value>No Staff Members Found</value></data>
+  <data name="Notifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Of" xml:space="preserve"><value>of</value></data>
+  <data name="OldestFirst" xml:space="preserve"><value>Oldest First</value></data>
+  <data name="OneTimeSetup" xml:space="preserve"><value>One-Time Setup</value></data>
+  <data name="Optional" xml:space="preserve"><value>optional</value></data>
+  <data name="Order" xml:space="preserve"><value>Order</value></data>
+  <data name="Page" xml:space="preserve"><value>Page</value></data>
+  <data name="Password" xml:space="preserve"><value>Password</value></data>
+  <data name="PasswordRequirements" xml:space="preserve"><value>Minimum 10 characters with upper/lowercase letters and digits.</value></data>
+  <data name="PathContains" xml:space="preserve"><value>Path Contains</value></data>
+  <data name="PendingInvite" xml:space="preserve"><value>Pending Invite</value></data>
+  <data name="PermissionMatrix" xml:space="preserve"><value>Permission Matrix</value></data>
+  <data name="Permissions" xml:space="preserve"><value>Permissions</value></data>
+  <data name="PermissionsLower" xml:space="preserve"><value>permissions</value></data>
+  <data name="PerPage" xml:space="preserve"><value>Per page</value></data>
+  <data name="Phone" xml:space="preserve"><value>Phone</value></data>
+  <data name="PhoneNumber" xml:space="preserve"><value>Phone Number</value></data>
+  <data name="PhoneWhatsApp" xml:space="preserve"><value>Phone / WhatsApp</value></data>
+  <data name="Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="Profile" xml:space="preserve"><value>Profile</value></data>
+  <data name="ProfileDetails" xml:space="preserve"><value>Profile Details</value></data>
+  <data name="ProtectedSystemRoleMessage" xml:space="preserve"><value>This is a protected system role. Name, description, and permissions cannot be altered or deleted.</value></data>
+  <data name="RbacRoles" xml:space="preserve"><value>RBAC Roles</value></data>
+  <data name="ReceivedDhaka" xml:space="preserve"><value>Received (Dhaka)</value></data>
+  <data name="RemoveCurrentImage" xml:space="preserve"><value>Remove current image</value></data>
+  <data name="RemoveLogo" xml:space="preserve"><value>Remove Logo</value></data>
+  <data name="ReplaceImage" xml:space="preserve"><value>Replace Image</value></data>
+  <data name="Request" xml:space="preserve"><value>Request</value></data>
+  <data name="RequestId" xml:space="preserve"><value>Request ID</value></data>
+  <data name="Reset" xml:space="preserve"><value>Reset</value></data>
+  <data name="ResetPassword" xml:space="preserve"><value>Reset Password</value></data>
+  <data name="ResetToken" xml:space="preserve"><value>Reset Token</value></data>
+  <data name="ReturnHome" xml:space="preserve"><value>Return Home</value></data>
+  <data name="RightOfText" xml:space="preserve"><value>Right of text</value></data>
+  <data name="Role" xml:space="preserve"><value>Role</value></data>
+  <data name="RoleDescriptionPlaceholder" xml:space="preserve"><value>Short summary of role scope</value></data>
+  <data name="RoleName" xml:space="preserve"><value>Role Name</value></data>
+  <data name="Roles" xml:space="preserve"><value>Roles</value></data>
+  <data name="RolesAndPermissions" xml:space="preserve"><value>Roles &amp; Permissions</value></data>
+  <data name="RolesTakeEffectImmediately" xml:space="preserve"><value>Changes take effect immediately across active sessions.</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="SaveProfile" xml:space="preserve"><value>Save Profile</value></data>
+  <data name="Search" xml:space="preserve"><value>Search</value></data>
+  <data name="SearchCategories" xml:space="preserve"><value>Search Categories</value></data>
+  <data name="SearchCategoriesPlaceholder" xml:space="preserve"><value>Search by name, slug, or description...</value></data>
+  <data name="SearchMessages" xml:space="preserve"><value>Search Messages</value></data>
+  <data name="SearchMessagesPlaceholder" xml:space="preserve"><value>Search by name, email, or message...</value></data>
+  <data name="SearchRoles" xml:space="preserve"><value>Search Roles</value></data>
+  <data name="SearchRolesPlaceholder" xml:space="preserve"><value>Search by role name...</value></data>
+  <data name="SearchStaff" xml:space="preserve"><value>Search Staff</value></data>
+  <data name="SearchStaffPlaceholder" xml:space="preserve"><value>Search by name or email...</value></data>
+  <data name="SectionBodyPlaceholder" xml:space="preserve"><value>Write the section text. Line breaks are preserved.</value></data>
+  <data name="SectionImage" xml:space="preserve"><value>Section Image</value></data>
+  <data name="Sections" xml:space="preserve"><value>Sections</value></data>
+  <data name="SectionTitle" xml:space="preserve"><value>Section Title</value></data>
+  <data name="SelectRoles" xml:space="preserve"><value>Select Roles</value></data>
+  <data name="SendMessage" xml:space="preserve"><value>Send Message</value></data>
+  <data name="SendResetInstructions" xml:space="preserve"><value>Send Reset Instructions</value></data>
+  <data name="SendUsAMessage" xml:space="preserve"><value>Send us a message</value></data>
+  <data name="SetNewPassword" xml:space="preserve"><value>Set New Password</value></data>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="SetupLockNote" xml:space="preserve"><value>This setup page locks permanently after the initial Owner is created.</value></data>
+  <data name="Show" xml:space="preserve"><value>Show</value></data>
+  <data name="Showing" xml:space="preserve"><value>Showing</value></data>
+  <data name="SignedIn" xml:space="preserve"><value>Signed in</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Sign In</value></data>
+  <data name="SignInSubtitle" xml:space="preserve"><value>Sign in to your account to continue</value></data>
+  <data name="SignOut" xml:space="preserve"><value>Sign Out</value></data>
+  <data name="SignUp" xml:space="preserve"><value>Sign Up</value></data>
+  <data name="SiteAndContactSettings" xml:space="preserve"><value>Site &amp; Contact Settings</value></data>
+  <data name="SiteSettings" xml:space="preserve"><value>Site Settings</value></data>
+  <data name="Slug" xml:space="preserve"><value>Slug</value></data>
+  <data name="SlugHelperText" xml:space="preserve"><value>Lowercase letters, numbers, and hyphens only. Auto-generated if empty.</value></data>
+  <data name="SortBy" xml:space="preserve"><value>Sort By</value></data>
+  <data name="SquareIconNote" xml:space="preserve"><value>Square icon · shown with business name</value></data>
+  <data name="Staff" xml:space="preserve"><value>Staff</value></data>
+  <data name="StaffAccounts" xml:space="preserve"><value>Staff Accounts</value></data>
+  <data name="StaffAssignedLower" xml:space="preserve"><value>staff assigned</value></data>
+  <data name="StaffManagement" xml:space="preserve"><value>Staff Management</value></data>
+  <data name="StaffMember" xml:space="preserve"><value>Staff Member</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Submit" xml:space="preserve"><value>Submit</value></data>
+  <data name="Summary" xml:space="preserve"><value>Summary</value></data>
+  <data name="SupportEmail" xml:space="preserve"><value>Support Email</value></data>
+  <data name="System" xml:space="preserve"><value>System</value></data>
+  <data name="SystemProtected" xml:space="preserve"><value>System Protected</value></data>
+  <data name="TaglineShortDescription" xml:space="preserve"><value>Tagline / Short Description</value></data>
+  <data name="TimeDhaka" xml:space="preserve"><value>Time (Dhaka)</value></data>
+  <data name="To Date" xml:space="preserve"><value>To Date</value></data>
+  <data name="Total" xml:space="preserve"><value>total</value></data>
+  <data name="Type" xml:space="preserve"><value>Type</value></data>
+  <data name="UpdateCategoryDetails" xml:space="preserve"><value>Update category details.</value></data>
+  <data name="UpdatePassword" xml:space="preserve"><value>Update Password</value></data>
+  <data name="UploadBrandLogo" xml:space="preserve"><value>Upload Brand Logo</value></data>
+  <data name="ViewAuditLog" xml:space="preserve"><value>View Audit Log</value></data>
+  <data name="ViewErrorLogs" xml:space="preserve"><value>View Error Logs</value></data>
+  <data name="ViewRole" xml:space="preserve"><value>View Role</value></data>
+  <data name="ViewSystemRole" xml:space="preserve"><value>View System Role</value></data>
+  <data name="Visible" xml:space="preserve"><value>Visible</value></data>
+  <data name="VisibleOnAboutPage" xml:space="preserve"><value>Visible on About page</value></data>
+  <data name="Visitor" xml:space="preserve"><value>Visitor</value></data>
+  <data name="WelcomeBack" xml:space="preserve"><value>Welcome back</value></data>
+  <data name="WhatsApp" xml:space="preserve"><value>WhatsApp</value></data>
+  <data name="WhatsAppNumber" xml:space="preserve"><value>WhatsApp Number</value></data>
+  <data name="YourName" xml:space="preserve"><value>Your Name</value></data>
+  <data name="ZeroUnhandledErrorsDesc" xml:space="preserve"><value>Zero unhandled 5xx application failures match the selected window.</value></data>
+  <data name="AcceptInviteSubtitle" xml:space="preserve"><value>Enter your invitation token and set a password (minimum 10 characters).</value></data>
+  <data name="AcceptStaffInvitation" xml:space="preserve"><value>Accept Staff Invitation</value></data>
+  <data name="AccountActivation" xml:space="preserve"><value>Account Activation</value></data>
+  <data name="ActivateAccount" xml:space="preserve"><value>Activate Account</value></data>
+  <data name="ActivateStaffAccount" xml:space="preserve"><value>Activate Staff Account</value></data>
+  <data name="Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="BackToErrorLogs" xml:space="preserve"><value>Back to Error Logs</value></data>
+  <data name="CategoryDetails" xml:space="preserve"><value>Category details</value></data>
+  <data name="ErrorLogDetail" xml:space="preserve"><value>Error Log Detail</value></data>
+  <data name="ExceptionType" xml:space="preserve"><value>Exception Type</value></data>
+  <data name="Feature" xml:space="preserve"><value>Feature</value></data>
+  <data name="InvitationToken" xml:space="preserve"><value>Invitation Token</value></data>
+  <data name="OtherActions" xml:space="preserve"><value>Other Actions</value></data>
+  <data name="RedactedQuery" xml:space="preserve"><value>Redacted Query</value></data>
+  <data name="SelectAll" xml:space="preserve"><value>Select All</value></data>
+  <data name="SelectedLower" xml:space="preserve"><value>selected</value></data>
+  <data name="StackTrace" xml:space="preserve"><value>Stack Trace</value></data>
+  <data name="UpdatedDhaka" xml:space="preserve"><value>Updated (Dhaka)</value></data>
+  <data name="View" xml:space="preserve"><value>View</value></data>
+</root>

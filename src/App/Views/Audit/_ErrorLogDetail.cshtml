@@ -12,7 +12,7 @@
         </div>
         @if (isHtmx)
         {
-            <button type="button" data-modal-close="true" class="ts-modal-close" aria-label="Close" title="Close">
+            <button type="button" data-modal-close="true" class="ts-modal-close" aria-label="@L["Close"]" title="@L["Close"]">
                 <span class="ts-modal-close-dot">
                     <partial name="_Icon" model="@("x")" />
                 </span>
@@ -22,32 +22,32 @@
 
     <dl class="grid grid-cols-1 gap-2 rounded-lg border border-[var(--ts-border)] bg-[var(--ts-surface-muted)] p-3 text-xs sm:grid-cols-2">
         <div>
-            <dt class="font-semibold text-[var(--ts-text-muted)]">Request ID</dt>
+            <dt class="font-semibold text-[var(--ts-text-muted)]">@L["RequestId"]</dt>
             <dd class="mt-0.5 font-mono text-[var(--ts-text)] break-all">@Model.RequestId</dd>
         </div>
         <div>
-            <dt class="font-semibold text-[var(--ts-text-muted)]">Client IP</dt>
+            <dt class="font-semibold text-[var(--ts-text-muted)]">@L["ClientIp"]</dt>
             <dd class="mt-0.5 font-mono text-[var(--ts-text)]">@(Model.ClientIp ?? "-")</dd>
         </div>
         <div>
-            <dt class="font-semibold text-[var(--ts-text-muted)]">Exception Type</dt>
+            <dt class="font-semibold text-[var(--ts-text-muted)]">@L["ExceptionType"]</dt>
             <dd class="mt-0.5 font-mono text-red-700 break-all">@Model.ExceptionType</dd>
         </div>
         <div>
-            <dt class="font-semibold text-[var(--ts-text-muted)]">Redacted Query</dt>
+            <dt class="font-semibold text-[var(--ts-text-muted)]">@L["RedactedQuery"]</dt>
             <dd class="mt-0.5 font-mono text-[var(--ts-text)] break-all">@(Model.QueryString ?? "-")</dd>
         </div>
     </dl>
 
     <div>
-        <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--ts-text-muted)]">Message</h3>
+        <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--ts-text-muted)]">@L["Message"]</h3>
         <p class="mt-1 text-sm font-medium text-red-800 break-words">@Model.Message</p>
     </div>
 
     @if (!string.IsNullOrWhiteSpace(Model.StackTrace))
     {
         <div>
-            <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--ts-text-muted)]">Stack Trace</h3>
+            <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--ts-text-muted)]">@L["StackTrace"]</h3>
             <pre class="mt-1 max-h-64 overflow-auto rounded-lg border border-[var(--ts-border)] bg-zinc-950 p-3 font-mono text-xs text-zinc-200">@Model.StackTrace</pre>
         </div>
     }
@@ -55,7 +55,7 @@
     @if (isHtmx)
     {
         <div class="flex justify-end pt-2">
-            <partial name="_Button" model="@ButtonModel.Cancel(closeModal: true, label: "Close")" />
+            <partial name="_Button" model="@ButtonModel.Cancel(closeModal: true, label: L["Close"])" />
         </div>
     }
 </div>

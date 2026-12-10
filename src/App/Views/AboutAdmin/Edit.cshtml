@@ -1,8 +1,8 @@
 @model TavoSoft.App.ViewModels.About.AboutSectionFormViewModel
 @{
-    ViewData["Title"] = "Edit About Section";
+    ViewData["Title"] = L["EditAboutSection"].Value;
     Layout = "_AdminLayout";
 }
 
-<partial name="_PageHeader" model="@(new PageHeaderModel(Title: "Edit About Section", BackHref: "/admin/about", BackLabel: "Sections"))" />
+<partial name="_PageHeader" model="@(new PageHeaderModel(Title: L["EditAboutSection"], BackHref: "/admin/about", BackLabel: L["Sections"]))" />
 <partial name="_Form" model="Model" />

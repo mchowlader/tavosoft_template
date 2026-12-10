@@ -1,0 +1,23 @@
+@using System.Globalization
+@{
+    string currentCulture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    bool isBangla = string.Equals(currentCulture, "bn", StringComparison.OrdinalIgnoreCase);
+    string nextCulture = isBangla ? "en" : "bn";
+    string toggleLabel = isBangla ? "বাং" : "En";
+    string returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+    string ariaLabel = isBangla ? "Switch language to English" : "বাংলা ভাষায় পরিবর্তন করুন";
+}
+
+<form method="post" action="/culture/set" class="inline-flex items-center">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="culture" value="@nextCulture" />
+    <input type="hidden" name="returnUrl" value="@returnUrl" />
+    <button type="submit"
+            data-language-toggle="true"
+            data-current-lang="@(isBangla ? "bn" : "en")"
+            title="@ariaLabel"
+            aria-label="@ariaLabel"
+            class="ts-lang-toggle">
+        @toggleLabel
+    </button>
+</form>

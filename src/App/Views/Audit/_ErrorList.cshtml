@@ -14,10 +14,10 @@
 @if (Model.ErrorPage.Items.Count == 0)
 {
     <partial name="_EmptyState" model="@(new EmptyStateModel(
-        Title: "No Error Logs Found",
+        Title: L["NoErrorLogsFound"],
         Description: string.IsNullOrWhiteSpace(Model.RequestId) && string.IsNullOrWhiteSpace(Model.PathContains)
-            ? "Zero unhandled 5xx application failures match the selected window."
-            : "No error log records matched your filter."))" />
+            ? L["ZeroUnhandledErrorsDesc"].Value
+            : L["NoErrorLogsMatchedDesc"].Value))" />
 }
 else
 {
@@ -46,11 +46,11 @@ else
             <table class="ts-table">
                 <thead class="ts-thead">
                     <tr>
-                        <th class="px-4 py-3">Time (Dhaka)</th>
-                        <th class="px-4 py-3">Request</th>
-                        <th class="px-4 py-3">Exception</th>
-                        <th class="px-4 py-3">Request ID</th>
-                        <th class="px-4 py-3 text-right">Details</th>
+                        <th class="px-4 py-3">@L["TimeDhaka"]</th>
+                        <th class="px-4 py-3">@L["Request"]</th>
+                        <th class="px-4 py-3">@L["Exception"]</th>
+                        <th class="px-4 py-3">@L["RequestId"]</th>
+                        <th class="px-4 py-3 text-right">@L["Details"]</th>
                     </tr>
                 </thead>
                 <tbody class="ts-tbody">

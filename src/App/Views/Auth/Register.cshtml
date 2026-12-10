@@ -1,13 +1,13 @@
 @model TavoSoft.App.ViewModels.Auth.RegisterViewModel
 @{
-    ViewData["Title"] = "Sign Up";
+    ViewData["Title"] = L["SignUp"].Value;
 }
 
 <div class="mx-auto max-w-md py-6 sm:py-10">
     <div class="ts-card rounded-xl shadow-sm sm:p-8">
         <div class="mb-6 text-center">
-            <h1 class="text-xl font-semibold tracking-tight text-[var(--ts-text)] sm:text-2xl">Create your account</h1>
-            <p class="mt-1 text-xs text-[var(--ts-text-muted)] sm:text-sm">Get started with your free account</p>
+            <h1 class="text-xl font-semibold tracking-tight text-[var(--ts-text)] sm:text-2xl">@L["CreateYourAccount"]</h1>
+            <p class="mt-1 text-xs text-[var(--ts-text-muted)] sm:text-sm">@L["GetStartedFree"]</p>
         </div>
 
         <form method="post" action="/register" class="space-y-4">
@@ -15,49 +15,49 @@
             <partial name="_ValidationSummary" model="@("ModelOnly")" />
 
             <div>
-                <label asp-for="Input.FullName" class="ts-label">Full Name</label>
-                <input asp-for="Input.FullName" class="ts-input" autocomplete="name" required minlength="2" maxlength="150" placeholder="Your full name" />
+                <label asp-for="Input.FullName" class="ts-label">@L["FullName"]</label>
+                <input asp-for="Input.FullName" class="ts-input" autocomplete="name" required minlength="2" maxlength="150" placeholder="@L["FullNamePlaceholder"]" />
                 <span asp-validation-for="Input.FullName" class="ts-field-error"></span>
             </div>
 
             <div>
-                <label asp-for="Input.Email" class="ts-label">Email Address</label>
+                <label asp-for="Input.Email" class="ts-label">@L["EmailAddress"]</label>
                 <input asp-for="Input.Email" type="email" class="ts-input" autocomplete="email" required maxlength="256" placeholder="you@example.com" />
                 <span asp-validation-for="Input.Email" class="ts-field-error"></span>
             </div>
 
             <div>
-                <label asp-for="Input.PhoneNumber" class="ts-label">Phone Number <span class="font-normal text-[var(--ts-text-muted)]">(optional)</span></label>
+                <label asp-for="Input.PhoneNumber" class="ts-label">@L["PhoneNumber"] <span class="font-normal text-[var(--ts-text-muted)]">(@L["Optional"])</span></label>
                 <input asp-for="Input.PhoneNumber" type="tel" class="ts-input" autocomplete="tel" maxlength="30" placeholder="+88017..." />
                 <span asp-validation-for="Input.PhoneNumber" class="ts-field-error"></span>
             </div>
 
             <div>
-                <label asp-for="Input.Password" class="ts-label">Password</label>
+                <label asp-for="Input.Password" class="ts-label">@L["Password"]</label>
                 <div class="relative">
                     <input asp-for="Input.Password" type="password" class="ts-input pr-16" autocomplete="new-password" required minlength="10" maxlength="128" />
                     <button type="button" data-password-toggle="Input_Password" aria-pressed="false" class="absolute inset-y-0 right-0 flex min-w-[44px] items-center px-3 text-xs font-medium text-[var(--ts-text-muted)] hover:text-[var(--ts-text)]">
-                        Show
+                        @L["Show"]
                     </button>
                 </div>
                 <p class="mt-1 text-xs text-[var(--ts-text-muted)]">
-                    Minimum 10 characters with upper/lowercase letters and digits.
+                    @L["PasswordRequirements"]
                 </p>
                 <span asp-validation-for="Input.Password" class="ts-field-error"></span>
             </div>
 
             <div>
-                <label asp-for="Input.ConfirmPassword" class="ts-label">Confirm Password</label>
+                <label asp-for="Input.ConfirmPassword" class="ts-label">@L["ConfirmPassword"]</label>
                 <input asp-for="Input.ConfirmPassword" type="password" class="ts-input" autocomplete="new-password" required minlength="10" maxlength="128" />
                 <span asp-validation-for="Input.ConfirmPassword" class="ts-field-error"></span>
             </div>
 
-            <partial name="_Button" model="@(new ButtonModel("Sign Up", ButtonVariant.Primary, ButtonSize.Standard, Type: "submit", Icon: "save", CssClass: "w-full"))" />
+            <partial name="_Button" model="@(new ButtonModel(L["SignUp"], ButtonVariant.Primary, ButtonSize.Standard, Type: "submit", Icon: "save", CssClass: "w-full"))" />
         </form>
 
         <div class="mt-5 border-t border-[var(--ts-border)] pt-4 text-center text-sm text-[var(--ts-text-muted)]">
-            Already registered?
-            <a href="/login" class="ts-link inline-flex min-h-[44px] items-center px-1">Sign In</a>
+            @L["AlreadyRegistered"]
+            <a href="/login" class="ts-link inline-flex min-h-[44px] items-center px-1">@L["SignIn"]</a>
         </div>
     </div>
 </div>

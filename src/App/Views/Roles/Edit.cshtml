@@ -2,19 +2,19 @@
 @{
     bool isSystem = Model.Role?.IsSystem == true;
     bool isReadOnly = Model.IsReadOnly || isSystem;
-    ViewData["Title"] = isReadOnly ? $"View Role — {Model.Role?.Name}" : $"Edit Role — {Model.Role?.Name}";
+    ViewData["Title"] = isReadOnly ? $"{L["ViewRole"]} — {Model.Role?.Name}" : $"{L["EditRole"]} — {Model.Role?.Name}";
     Layout = "_AdminLayout";
 }
 
 <partial name="_PageHeader" model="@(new PageHeaderModel(
-    Title: isSystem ? $"View System Role — {Model.Role?.Name}" : (isReadOnly ? $"View Role — {Model.Role?.Name}" : $"Edit Role — {Model.Role?.Name}"),
+    Title: isSystem ? $"{L["ViewSystemRole"]} — {Model.Role?.Name}" : (isReadOnly ? $"{L["ViewRole"]} — {Model.Role?.Name}" : $"{L["EditRole"]} — {Model.Role?.Name}"),
     BackHref: "/admin/roles",
-    BackLabel: "Back to Roles"))" />
+    BackLabel: L["BackToRoles"]))" />
 
 @if (isSystem)
 {
     <div class="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900" role="status">
-        This is a protected system role. Name, description, and permissions cannot be altered or deleted.
+        @L["ProtectedSystemRoleMessage"]
     </div>
 }
 
@@ -27,13 +27,13 @@
             @if (isReadOnly)
             {
                 <div>
-                    <span class="ts-label">Role Name</span>
+                    <span class="ts-label">@L["RoleName"]</span>
                     <div class="rounded-md border border-[var(--ts-border)] bg-[var(--ts-surface-muted)] px-3.5 py-2.5 text-base font-medium text-[var(--ts-text)]">
                         @(Model.Role?.Name ?? string.Empty)
                     </div>
                 </div>
                 <div>
-                    <span class="ts-label">Description</span>
+                    <span class="ts-label">@L["Description"]</span>
                     <div class="rounded-md border border-[var(--ts-border)] bg-[var(--ts-surface-muted)] px-3.5 py-2.5 text-base text-[var(--ts-text)]">
                         @(string.IsNullOrWhiteSpace(Model.Role?.Description) ? "—" : Model.Role.Description)
                     </div>
@@ -42,13 +42,13 @@
             else
             {
                 <div>
-                    <label asp-for="Input.Name" class="ts-label">Role Name</label>
+                    <label asp-for="Input.Name" class="ts-label">@L["RoleName"]</label>
                     <input asp-for="Input.Name" class="ts-input" required minlength="2" maxlength="64" />
                     <span asp-validation-for="Input.Name" class="ts-field-error"></span>
                 </div>
 
                 <div>
-                    <label asp-for="Input.Description" class="ts-label">Description</label>
+                    <label asp-for="Input.Description" class="ts-label">@L["Description"]</label>
                     <input asp-for="Input.Description" class="ts-input" maxlength="300" />
                     <span asp-validation-for="Input.Description" class="ts-field-error"></span>
                 </div>
@@ -62,7 +62,7 @@
     @if (!isReadOnly)
     {
         <partial name="_FormActions" model="@(new FormActionsModel(
-            SubmitLabel: "Save",
+            SubmitLabel: L["Save"],
             SubmitIcon: "save",
             CancelHref: "/admin/roles"))" />
     }

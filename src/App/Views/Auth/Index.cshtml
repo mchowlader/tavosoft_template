@@ -1,7 +1,7 @@
 @model TavoSoft.App.ViewModels.Auth.LandingViewModel
 @inject TavoSoft.App.Features.Settings.GetSiteSettingsHandler SiteSettingsHandler
 @{
-    ViewData["Title"] = "Home";
+    ViewData["Title"] = L["Home"].Value;
     bool isAuthenticated = User.Identity?.IsAuthenticated == true;
     bool isStaff = User.IsStaffUser();
     var site = await SiteSettingsHandler.HandleAsync(Context.RequestAborted);
@@ -19,20 +19,20 @@
             <div class="flex flex-wrap items-center gap-2.5 shrink-0">
                 @if (!Model.IsBootstrapped)
                 {
-                    <partial name="_Button" model="@(new ButtonModel("Initial Owner Setup", ButtonVariant.Primary, ButtonSize.Standard, Href: "/setup", FullWidthOnMobile: true))" />
+                    <partial name="_Button" model="@(new ButtonModel(L["InitialOwnerSetup"], ButtonVariant.Primary, ButtonSize.Standard, Href: "/setup", FullWidthOnMobile: true))" />
                 }
                 @if (isAuthenticated)
                 {
                     @if (isStaff)
                     {
-                        <partial name="_Button" model="@(new ButtonModel("Admin Console", ButtonVariant.Primary, ButtonSize.Standard, Href: "/admin", Icon: "shield", FullWidthOnMobile: true))" />
+                        <partial name="_Button" model="@(new ButtonModel(L["AdminConsole"], ButtonVariant.Primary, ButtonSize.Standard, Href: "/admin", Icon: "shield", FullWidthOnMobile: true))" />
                     }
-                    <partial name="_Button" model="@(new ButtonModel("My Account", ButtonVariant.Secondary, ButtonSize.Standard, Href: "/account", Icon: "users", FullWidthOnMobile: true))" />
+                    <partial name="_Button" model="@(new ButtonModel(L["MyAccount"], ButtonVariant.Secondary, ButtonSize.Standard, Href: "/account", Icon: "users", FullWidthOnMobile: true))" />
                 }
                 else if (!string.IsNullOrEmpty(waDigits))
                 {
                     <a href="https://wa.me/@waDigits" target="_blank" rel="noopener noreferrer" class="ts-btn-primary w-full sm:w-auto">
-                        WhatsApp: @site.WhatsAppNumber
+                        @L["WhatsApp"]: @site.WhatsAppNumber
                     </a>
                 }
             </div>
@@ -41,28 +41,28 @@
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div class="ts-card">
-            <h2 class="text-sm font-semibold text-[var(--ts-text)]">Custom Web Applications</h2>
+            <h2 class="text-sm font-semibold text-[var(--ts-text)]">@L["HomeCardWebAppsTitle"]</h2>
             <p class="mt-1.5 text-xs leading-relaxed text-[var(--ts-text-muted)]">
-                Fast, secure business portals and management systems tailored to your workflow.
+                @L["HomeCardWebAppsDesc"]
             </p>
         </div>
         <div class="ts-card">
-            <h2 class="text-sm font-semibold text-[var(--ts-text)]">E-Commerce &amp; Orders</h2>
+            <h2 class="text-sm font-semibold text-[var(--ts-text)]">@L["HomeCardEcommerceTitle"]</h2>
             <p class="mt-1.5 text-xs leading-relaxed text-[var(--ts-text-muted)]">
-                Mobile-first storefronts, order tracking, and automated customer notifications.
+                @L["HomeCardEcommerceDesc"]
             </p>
         </div>
         <div class="ts-card">
-            <h2 class="text-sm font-semibold text-[var(--ts-text)]">Inventory Automation</h2>
+            <h2 class="text-sm font-semibold text-[var(--ts-text)]">@L["HomeCardInventoryTitle"]</h2>
             <p class="mt-1.5 text-xs leading-relaxed text-[var(--ts-text-muted)]">
-                Real-time stock control, role-based staff access, and clear audit trails.
+                @L["HomeCardInventoryDesc"]
             </p>
         </div>
     </div>
 
     <div class="ts-card flex flex-col gap-2 text-xs text-[var(--ts-text-muted)] sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <span class="font-medium text-[var(--ts-text)]">Contact:</span> @site.SupportEmail
+            <span class="font-medium text-[var(--ts-text)]">@L["Contact"]:</span> @site.SupportEmail
             @if (!string.IsNullOrWhiteSpace(site.Address))
             {
                 <span class="mx-2" aria-hidden="true">|</span>
@@ -71,7 +71,7 @@
         </div>
         @if (!string.IsNullOrEmpty(waDigits))
         {
-            <a href="https://wa.me/@waDigits" target="_blank" rel="noopener noreferrer" class="ts-link">Chat on WhatsApp</a>
+            <a href="https://wa.me/@waDigits" target="_blank" rel="noopener noreferrer" class="ts-link">@L["ChatOnWhatsApp"]</a>
         }
     </div>
 </section>

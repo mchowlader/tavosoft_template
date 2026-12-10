@@ -15,11 +15,11 @@
 @if (Model.CategoriesPage.Items.Count == 0)
 {
     <partial name="_EmptyState" model="@(new EmptyStateModel(
-        Title: "No Categories Found",
+        Title: L["NoCategoriesFound"],
         Description: string.IsNullOrWhiteSpace(Model.Search) && !Model.IsActive.HasValue
-            ? "Create your first category to organize items cleanly."
-            : "No categories matched your active filters.",
-        ActionLabel: Model.CanCreate ? "Create" : null,
+            ? L["CreateFirstCategoryDesc"].Value
+            : L["NoCategoriesMatchedDesc"].Value,
+        ActionLabel: Model.CanCreate ? L["Create"].Value : null,
         ActionHref: Model.CanCreate ? "/admin/categories/create" : null,
         ActionUseModal: true))" />
 }
@@ -36,7 +36,7 @@ else
                         <p class="truncate font-mono text-xs text-[var(--ts-text-muted)]">/@item.Slug</p>
                     </div>
                     <span class="@(item.IsActive ? "ts-badge-success" : "ts-badge-neutral") shrink-0">
-                        @(item.IsActive ? "Active" : "Inactive")
+                        @(item.IsActive ? L["Active"] : L["Inactive"])
                     </span>
                 </div>
 
@@ -46,8 +46,8 @@ else
                 }
 
                 <div class="ts-num flex flex-wrap items-center gap-2 text-xs text-[var(--ts-text-muted)]">
-                    <span class="ts-badge-neutral">Order: @item.DisplayOrder</span>
-                    <span>Created: @DhakaTime.FormatDisplay(item.CreatedAtUtc)</span>
+                    <span class="ts-badge-neutral">@L["Order"]: @item.DisplayOrder</span>
+                    <span>@L["Created"]: @DhakaTime.FormatDisplay(item.CreatedAtUtc)</span>
                 </div>
 
                 <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
@@ -79,12 +79,12 @@ else
             <table class="ts-table">
                 <thead class="ts-thead">
                     <tr>
-                        <th class="px-4 py-3">Category</th>
-                        <th class="px-4 py-3">Slug</th>
-                        <th class="px-4 py-3">Order</th>
-                        <th class="px-4 py-3">Status</th>
-                        <th class="px-4 py-3">Created (Dhaka)</th>
-                        <th class="px-4 py-3 text-right">Actions</th>
+                        <th class="px-4 py-3">@L["Category"]</th>
+                        <th class="px-4 py-3">@L["Slug"]</th>
+                        <th class="px-4 py-3">@L["Order"]</th>
+                        <th class="px-4 py-3">@L["Status"]</th>
+                        <th class="px-4 py-3">@L["CreatedDhaka"]</th>
+                        <th class="px-4 py-3 text-right">@L["Actions"]</th>
                     </tr>
                 </thead>
                 <tbody class="ts-tbody">

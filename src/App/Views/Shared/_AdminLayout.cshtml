@@ -4,7 +4,7 @@
 @inject TavoSoft.App.Common.Security.IPermissionService PermissionService
 @{
     string csrfToken = Antiforgery.GetAndStoreTokens(Context).RequestToken ?? string.Empty;
-    string pageTitle = ViewData["Title"] as string ?? "Admin Console";
+    string pageTitle = ViewData["Title"] as string ?? L["AdminConsole"].Value;
     string userEmail = User.FindFirstValue(ClaimTypes.Email) ?? User.Identity?.Name ?? "Staff";
     string displayName = (await UserManager.GetUserAsync(User))?.FullName ?? userEmail;
     var site = await SiteSettingsHandler.HandleAsync(Context.RequestAborted);
@@ -14,7 +14,7 @@
     bool sidebarCollapsed = string.Equals(Context.Request.Cookies["ts_sidebar"], "collapsed", StringComparison.Ordinal);
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -66,9 +66,9 @@
                 </a>
                 <form method="post" action="/logout">
                     @Html.AntiForgeryToken()
-                    <button type="submit" title="Sign Out" aria-label="Sign Out" class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-[var(--ts-border-strong)] bg-[var(--ts-surface)] px-3 py-2 text-sm font-medium text-[var(--ts-text)] transition-colors hover:bg-[var(--ts-sidebar-hover-bg)]">
+                    <button type="submit" title="@L["SignOut"]" aria-label="@L["SignOut"]" class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-[var(--ts-border-strong)] bg-[var(--ts-surface)] px-3 py-2 text-sm font-medium text-[var(--ts-text)] transition-colors hover:bg-[var(--ts-sidebar-hover-bg)]">
                         <partial name="_Icon" model="@("logout")" />
-                        <span>Sign Out</span>
+                        <span>@L["SignOut"]</span>
                     </button>
                 </form>
             </div>
@@ -87,12 +87,15 @@
                         <partial name="_Icon" model="@("menu")" />
                     </button>
                     <span class="truncate text-sm font-semibold text-[var(--ts-text)]">@pageTitle</span>
-                    @if (canViewContacts)
-                    {
-                        <a href="/admin/contacts" class="ts-topbar-icon" title="Notifications &amp; Inquiries" aria-label="Notifications">
-                            <partial name="_Icon" model="@("bell")" />
-                        </a>
-                    }
+                    <div class="flex shrink-0 items-center gap-1.5">
+                        <partial name="_LanguageSwitcher" />
+                        @if (canViewContacts)
+                        {
+                            <a href="/admin/contacts" class="ts-topbar-icon" title="@L["Notifications"]" aria-label="@L["Notifications"]">
+                                <partial name="_Icon" model="@("bell")" />
+                            </a>
+                        }
+                    </div>
                 </div>
             </header>
 
@@ -109,9 +112,10 @@
                     </button>
                     <span class="text-sm font-semibold text-[var(--ts-text)]">@pageTitle</span>
                 </div>
-                <div class="flex items-center">
+                <div class="flex items-center gap-2">
+                    <partial name="_LanguageSwitcher" />
                     <details class="relative" data-dropdown="true">
-                        <summary class="ts-topbar-icon cursor-pointer list-none" title="Profile" aria-label="Profile menu">
+                        <summary class="ts-topbar-icon cursor-pointer list-none" title="@L["Profile"]" aria-label="@L["Profile"]">
                             <partial name="_Icon" model="@("user")" />
                         </summary>
                         <div class="absolute right-0 z-40 mt-2 w-56 rounded-xl border border-[var(--ts-border)] bg-[var(--ts-surface)] p-1.5 shadow-lg">
@@ -121,20 +125,20 @@
                             </div>
                             <a href="/account" class="mt-1 flex min-h-[40px] items-center gap-2 rounded-lg px-3 py-2 text-sm text-[var(--ts-text)] hover:bg-[var(--ts-surface-muted)]">
                                 <partial name="_Icon" model="@("user")" />
-                                <span>Profile</span>
+                                <span>@L["Profile"]</span>
                             </a>
                             @if (canViewContacts)
                             {
                                 <a href="/admin/contacts" class="flex min-h-[40px] items-center gap-2 rounded-lg px-3 py-2 text-sm text-[var(--ts-text)] hover:bg-[var(--ts-surface-muted)]">
                                     <partial name="_Icon" model="@("bell")" />
-                                    <span>Notifications</span>
+                                    <span>@L["Notifications"]</span>
                                 </a>
                             }
                             <form method="post" action="/logout" class="mt-1 border-t border-[var(--ts-border)] pt-1">
                                 @Html.AntiForgeryToken()
                                 <button type="submit" class="flex min-h-[40px] w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-red-700 hover:bg-red-50">
                                     <partial name="_Icon" model="@("logout")" />
-                                    <span>Sign Out</span>
+                                    <span>@L["SignOut"]</span>
                                 </button>
                             </form>
                         </div>
@@ -155,24 +159,24 @@
         <div class="flex items-stretch justify-around px-2">
             <a href="/admin" class="@(Context.Request.Path.Value == "/admin" ? "ts-bottom-nav-item-active" : "ts-bottom-nav-item")">
                 <partial name="_Icon" model="@("dashboard")" />
-                <span>Dashboard</span>
+                <span>@L["Dashboard"]</span>
             </a>
             @if (canViewStaff)
             {
                 <a href="/admin/staff" class="@(Context.Request.Path.StartsWithSegments("/admin/staff", StringComparison.OrdinalIgnoreCase) ? "ts-bottom-nav-item-active" : "ts-bottom-nav-item")">
                     <partial name="_Icon" model="@("users")" />
-                    <span>Staff</span>
+                    <span>@L["Staff"]</span>
                 </a>
             }
             <a href="/account" class="@(Context.Request.Path.StartsWithSegments("/account", StringComparison.OrdinalIgnoreCase) ? "ts-bottom-nav-item-active" : "ts-bottom-nav-item")">
                 <partial name="_Icon" model="@("user")" />
-                <span>Profile</span>
+                <span>@L["Profile"]</span>
             </a>
             <form method="post" action="/logout" class="flex flex-1">
                 @Html.AntiForgeryToken()
                 <button type="submit" class="ts-bottom-nav-item w-full">
                     <partial name="_Icon" model="@("logout")" />
-                    <span>Sign Out</span>
+                    <span>@L["SignOut"]</span>
                 </button>
             </form>
         </div>

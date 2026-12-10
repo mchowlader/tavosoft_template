@@ -18,7 +18,7 @@
 else
 {
     <div class="mt-6 grid grid-cols-2 gap-2.5 border-t border-[var(--ts-border)] pt-4 sm:flex sm:items-center sm:justify-end">
-        <partial name="_Button" model="@ButtonModel.Cancel(Model.CancelHref, Model.IsModal, Model.CancelLabel)" />
+        <partial name="_Button" model="@ButtonModel.Cancel(Model.CancelHref, Model.IsModal, L[Model.CancelLabel])" />
         <partial name="_Button" model="@(new ButtonModel(
             Label: Model.SubmitLabel,
             Variant: Model.SubmitVariant,

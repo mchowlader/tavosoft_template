@@ -1,14 +1,14 @@
 @model TavoSoft.App.ViewModels.Roles.RolesIndexViewModel
 @{
-    ViewData["Title"] = "Roles & Permissions";
+    ViewData["Title"] = L["RolesAndPermissions"].Value;
     Layout = "_AdminLayout";
 }
 
 <partial name="_PageHeader" model="@(new PageHeaderModel(
-    Title: "Roles & Permissions",
+    Title: L["RolesAndPermissions"],
     BackHref: "/admin",
-    BackLabel: "Dashboard",
-    ActionLabel: Model.CanCreate ? "Create" : null,
+    BackLabel: L["Dashboard"],
+    ActionLabel: Model.CanCreate ? L["Create"].Value : null,
     ActionHref: Model.CanCreate ? "/admin/roles/create" : null))" />
 
 <form method="get"
@@ -19,15 +19,15 @@
       class="ts-card mb-5">
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
         <div class="sm:col-span-9">
-            <label for="roles-search" class="ts-label">Search Roles</label>
-            <input id="roles-search" name="Search" value="@Model.Search" maxlength="64" class="ts-input" placeholder="Search by role name..." />
+            <label for="roles-search" class="ts-label">@L["SearchRoles"]</label>
+            <input id="roles-search" name="Search" value="@Model.Search" maxlength="64" class="ts-input" placeholder="@L["SearchRolesPlaceholder"]" />
             <span asp-validation-for="Search" class="ts-field-error"></span>
         </div>
         <div class="flex gap-2 sm:col-span-3">
-            <partial name="_Button" model="@(ButtonModel.Filter() with { CssClass = "flex-1" })" />
+            <partial name="_Button" model="@(ButtonModel.Filter(L["Filter"]) with { CssClass = "flex-1" })" />
             @if (!string.IsNullOrWhiteSpace(Model.Search))
             {
-                <partial name="_Button" model="@ButtonModel.Reset("/admin/roles")" />
+                <partial name="_Button" model="@ButtonModel.Reset("/admin/roles", L["Reset"])" />
             }
         </div>
     </div>

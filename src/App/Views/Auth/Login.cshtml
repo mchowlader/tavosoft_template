@@ -1,13 +1,13 @@
 @model TavoSoft.App.ViewModels.Auth.LoginViewModel
 @{
-    ViewData["Title"] = "Sign In";
+    ViewData["Title"] = L["SignIn"].Value;
 }
 
 <div class="mx-auto max-w-md py-6 sm:py-10">
     <div class="ts-card rounded-xl shadow-sm sm:p-8">
         <div class="mb-6 text-center">
-            <h1 class="text-xl font-semibold tracking-tight text-[var(--ts-text)] sm:text-2xl">Welcome back</h1>
-            <p class="mt-1 text-xs text-[var(--ts-text-muted)] sm:text-sm">Sign in to your account to continue</p>
+            <h1 class="text-xl font-semibold tracking-tight text-[var(--ts-text)] sm:text-2xl">@L["WelcomeBack"]</h1>
+            <p class="mt-1 text-xs text-[var(--ts-text-muted)] sm:text-sm">@L["SignInSubtitle"]</p>
         </div>
 
         <form method="post" action="/login" class="space-y-4">
@@ -16,20 +16,20 @@
             <partial name="_ValidationSummary" model="@("ModelOnly")" />
 
             <div>
-                <label asp-for="Input.Email" class="ts-label">Email Address</label>
+                <label asp-for="Input.Email" class="ts-label">@L["EmailAddress"]</label>
                 <input asp-for="Input.Email" type="email" class="ts-input" autocomplete="email" required maxlength="256" placeholder="you@example.com" />
                 <span asp-validation-for="Input.Email" class="ts-field-error"></span>
             </div>
 
             <div>
                 <div class="mb-1 flex items-center justify-between gap-2">
-                    <label asp-for="Input.Password" class="text-sm font-medium text-[var(--ts-text)]">Password</label>
-                    <a href="/forgot-password" class="ts-link inline-flex min-h-[44px] items-center px-1 text-xs">Forgot password?</a>
+                    <label asp-for="Input.Password" class="text-sm font-medium text-[var(--ts-text)]">@L["Password"]</label>
+                    <a href="/forgot-password" class="ts-link inline-flex min-h-[44px] items-center px-1 text-xs">@L["ForgotPasswordLink"]</a>
                 </div>
                 <div class="relative">
                     <input asp-for="Input.Password" type="password" class="ts-input pr-16" autocomplete="current-password" required minlength="1" maxlength="128" />
                     <button type="button" data-password-toggle="Input_Password" aria-pressed="false" class="absolute inset-y-0 right-0 flex min-w-[44px] items-center px-3 text-xs font-medium text-[var(--ts-text-muted)] hover:text-[var(--ts-text)]">
-                        Show
+                        @L["Show"]
                     </button>
                 </div>
                 <span asp-validation-for="Input.Password" class="ts-field-error"></span>
@@ -37,15 +37,15 @@
 
             <label class="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-sm text-[var(--ts-text)]">
                 <input asp-for="Input.RememberMe" type="checkbox" class="ts-checkbox" />
-                <span>Keep me signed in on this device</span>
+                <span>@L["KeepMeSignedIn"]</span>
             </label>
 
-            <partial name="_Button" model="@(new ButtonModel("Sign In", ButtonVariant.Primary, ButtonSize.Standard, Type: "submit", Icon: "login", CssClass: "w-full"))" />
+            <partial name="_Button" model="@(new ButtonModel(L["SignIn"], ButtonVariant.Primary, ButtonSize.Standard, Type: "submit", Icon: "login", CssClass: "w-full"))" />
         </form>
 
         <div class="mt-5 border-t border-[var(--ts-border)] pt-3 text-center text-sm text-[var(--ts-text-muted)]">
-            New user?
-            <a href="/register" class="ts-link inline-flex min-h-[44px] items-center px-1">Create an account</a>
+            @L["NewUserPrompt"]
+            <a href="/register" class="ts-link inline-flex min-h-[44px] items-center px-1">@L["CreateAnAccount"]</a>
         </div>
     </div>
 </div>

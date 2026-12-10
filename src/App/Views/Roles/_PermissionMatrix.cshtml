@@ -22,8 +22,8 @@
 <div class="ts-card" data-perm-matrix="true">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
-            <h2 class="text-base font-semibold text-[var(--ts-text)]">Permission Matrix</h2>
-            <span class="ts-badge-neutral ts-num" data-perm-count="true">@selectedCount / @totalPermissions selected</span>
+            <h2 class="text-base font-semibold text-[var(--ts-text)]">@L["PermissionMatrix"]</h2>
+            <span class="ts-badge-neutral ts-num" data-perm-count="true">@selectedCount / @totalPermissions @L["SelectedLower"]</span>
         </div>
 
         @if (!Model.IsReadOnly)
@@ -32,20 +32,20 @@
                 <input type="checkbox"
                        data-perm-select-all="true"
                        class="ts-checkbox" />
-                <span>Select All</span>
+                <span>@L["SelectAll"]</span>
             </label>
         }
     </div>
 
     <div class="overflow-hidden rounded-lg border border-[var(--ts-border)] bg-[var(--ts-surface)]">
         <div class="hidden md:grid md:grid-cols-[11rem_4rem_4.5rem_4.5rem_4.5rem_4.5rem_1fr] items-center border-b border-[var(--ts-border)] bg-[var(--ts-surface-muted)] px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--ts-text-muted)]">
-            <div>Feature</div>
-            <div class="text-center">All</div>
-            <div class="text-center">View</div>
-            <div class="text-center">Create</div>
-            <div class="text-center">Edit</div>
-            <div class="text-center">Delete</div>
-            <div class="pl-2">Other Actions</div>
+            <div>@L["Feature"]</div>
+            <div class="text-center">@L["All"]</div>
+            <div class="text-center">@L["View"]</div>
+            <div class="text-center">@L["Create"]</div>
+            <div class="text-center">@L["Edit"]</div>
+            <div class="text-center">@L["Delete"]</div>
+            <div class="pl-2">@L["OtherActions"]</div>
         </div>
 
         <div class="divide-y divide-[var(--ts-border)]">
@@ -83,7 +83,7 @@
                                            data-perm-row-all="@group.Feature"
                                            aria-label="Select all @featureLabel permissions"
                                            class="ts-checkbox" />
-                                    <span class="md:hidden">All</span>
+                                    <span class="md:hidden">@L["All"]</span>
                                 </label>
                             }
                         </div>

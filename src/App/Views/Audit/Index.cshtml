@@ -1,10 +1,10 @@
 @model TavoSoft.App.ViewModels.Audit.AuditIndexViewModel
 @{
-    ViewData["Title"] = "Audit Logs";
+    ViewData["Title"] = L["Audit Logs"].Value;
     Layout = "_AdminLayout";
 }
 
-<partial name="_PageHeader" model="@(new PageHeaderModel("Audit Timeline", BackHref: "/admin", BackLabel: "Dashboard"))" />
+<partial name="_PageHeader" model="@(new PageHeaderModel(L["AuditTimeline"], BackHref: "/admin", BackLabel: L["Dashboard"]))" />
 
 <form method="get"
       action="/admin/audit"
@@ -14,19 +14,19 @@
       class="ts-card mb-5">
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:items-end">
         <div>
-            <label for="audit-action" class="ts-label">Action</label>
+            <label for="audit-action" class="ts-label">@L["Action"]</label>
             <input id="audit-action" name="Action" value="@Model.ActionFilter" maxlength="100" class="ts-input" placeholder="auth.login" />
             <span asp-validation-for="ActionFilter" class="ts-field-error"></span>
         </div>
 
         <div>
-            <label for="audit-entity" class="ts-label">Entity Type</label>
+            <label for="audit-entity" class="ts-label">@L["EntityType"]</label>
             <input id="audit-entity" name="EntityType" value="@Model.EntityType" maxlength="100" class="ts-input" placeholder="e.g. User, Role" />
             <span asp-validation-for="EntityType" class="ts-field-error"></span>
         </div>
 
         <div>
-            <label for="audit-ip" class="ts-label">Client IP</label>
+            <label for="audit-ip" class="ts-label">@L["ClientIp"]</label>
             <input id="audit-ip" name="ClientIp" value="@Model.ClientIp" maxlength="64" class="ts-input" placeholder="203.0.113.10" />
             <span asp-validation-for="ClientIp" class="ts-field-error"></span>
         </div>
@@ -34,8 +34,8 @@
         <partial name="_DateRangeFilter" model="@(new DateRangeFilterModel(Model.FromDate, Model.ToDate))" />
 
         <div class="flex gap-2">
-            <partial name="_Button" model="@(ButtonModel.Filter() with { CssClass = "flex-1" })" />
-            <partial name="_Button" model="@ButtonModel.Reset("/admin/audit")" />
+            <partial name="_Button" model="@(ButtonModel.Filter(L["Filter"]) with { CssClass = "flex-1" })" />
+            <partial name="_Button" model="@ButtonModel.Reset("/admin/audit", L["Reset"])" />
         </div>
     </div>
 </form>

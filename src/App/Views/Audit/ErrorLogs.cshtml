@@ -1,10 +1,10 @@
 @model TavoSoft.App.ViewModels.Audit.ErrorLogsIndexViewModel
 @{
-    ViewData["Title"] = "Application Error Logs";
+    ViewData["Title"] = L["ApplicationErrorLogs"].Value;
     Layout = "_AdminLayout";
 }
 
-<partial name="_PageHeader" model="@(new PageHeaderModel("Application Error Logs", BackHref: "/admin", BackLabel: "Dashboard"))" />
+<partial name="_PageHeader" model="@(new PageHeaderModel(L["ApplicationErrorLogs"], BackHref: "/admin", BackLabel: L["Dashboard"]))" />
 
 <form method="get"
       action="/admin/logs"
@@ -14,13 +14,13 @@
       class="ts-card mb-5">
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
         <div>
-            <label for="log-request-id" class="ts-label">Request ID</label>
+            <label for="log-request-id" class="ts-label">@L["RequestId"]</label>
             <input id="log-request-id" name="RequestId" value="@Model.RequestId" maxlength="128" class="ts-input font-mono" placeholder="Correlation ID..." />
             <span asp-validation-for="RequestId" class="ts-field-error"></span>
         </div>
 
         <div>
-            <label for="log-path" class="ts-label">Path Contains</label>
+            <label for="log-path" class="ts-label">@L["PathContains"]</label>
             <input id="log-path" name="PathContains" value="@Model.PathContains" maxlength="200" class="ts-input" placeholder="/orders..." />
             <span asp-validation-for="PathContains" class="ts-field-error"></span>
         </div>
@@ -28,8 +28,8 @@
         <partial name="_DateRangeFilter" model="@(new DateRangeFilterModel(Model.FromDate, Model.ToDate))" />
 
         <div class="flex gap-2">
-            <partial name="_Button" model="@(ButtonModel.Filter("Search") with { CssClass = "flex-1" })" />
-            <partial name="_Button" model="@ButtonModel.Reset("/admin/logs")" />
+            <partial name="_Button" model="@(ButtonModel.Filter(L["Search"]) with { CssClass = "flex-1" })" />
+            <partial name="_Button" model="@ButtonModel.Reset("/admin/logs", L["Reset"])" />
         </div>
     </div>
 </form>

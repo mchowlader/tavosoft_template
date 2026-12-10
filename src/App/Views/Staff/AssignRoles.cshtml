@@ -1,14 +1,14 @@
 @model TavoSoft.App.ViewModels.Staff.StaffAssignRolesViewModel
 @{
-    ViewData["Title"] = "Assign Staff Roles";
+    ViewData["Title"] = L["AssignStaffRoles"].Value;
     Layout = "_AdminLayout";
 }
 
 <partial name="_PageHeader" model="@(new PageHeaderModel(
-    Title: $"Assign Roles — {Model.Staff?.FullName}",
+    Title: $"{L["AssignRoles"]} — {Model.Staff?.FullName}",
     Subtitle: Model.Staff?.Email,
     BackHref: "/admin/staff",
-    BackLabel: "Back to Staff"))" />
+    BackLabel: L["BackToStaff"]))" />
 
 <div class="mx-auto max-w-2xl">
     <div class="ts-card">
@@ -17,9 +17,9 @@
             <partial name="_ValidationSummary" model="@("ModelOnly")" />
 
             <div>
-                <span class="ts-label">Select Roles</span>
+                <span class="ts-label">@L["SelectRoles"]</span>
                 <p class="mb-3 text-xs text-[var(--ts-text-muted)]">
-                    Changes take effect immediately across active sessions.
+                    @L["RolesTakeEffectImmediately"]
                 </p>
 
                 <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -37,7 +37,7 @@
                                     <span class="font-medium text-[var(--ts-text)]">@role.Name</span>
                                     @if (role.IsSystem)
                                     {
-                                        <span class="ts-badge-warning">System</span>
+                                        <span class="ts-badge-warning">@L["System"]</span>
                                     }
                                 </span>
                                 @if (!string.IsNullOrWhiteSpace(role.Description))
@@ -52,7 +52,7 @@
             </div>
 
             <partial name="_FormActions" model="@(new FormActionsModel(
-                SubmitLabel: "Save",
+                SubmitLabel: L["Save"],
                 SubmitIcon: "save",
                 CancelHref: "/admin/staff"))" />
         </form>

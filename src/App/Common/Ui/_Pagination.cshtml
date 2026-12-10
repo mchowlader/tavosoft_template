@@ -14,26 +14,26 @@
             @if (Model.IsOutOfRange)
             {
                 <p class="ts-num text-sm text-[var(--ts-text-muted)]">
-                    Page <span class="font-semibold text-[var(--ts-text)]">@Model.Page</span> of <span class="font-semibold text-[var(--ts-text)]">@Model.TotalPages</span>
-                    (<span class="font-semibold text-[var(--ts-text)]">@Model.TotalCount</span> total)
+                    @L["Page"] <span class="font-semibold text-[var(--ts-text)]">@Model.Page</span> @L["Of"] <span class="font-semibold text-[var(--ts-text)]">@Model.TotalPages</span>
+                    (<span class="font-semibold text-[var(--ts-text)]">@Model.TotalCount</span> @L["Total"])
                 </p>
             }
             else
             {
                 <p class="ts-num text-sm text-[var(--ts-text-muted)]">
-                    Showing <span class="font-semibold text-[var(--ts-text)]">@Model.StartItem</span>&ndash;<span class="font-semibold text-[var(--ts-text)]">@Model.EndItem</span>
-                    of <span class="font-semibold text-[var(--ts-text)]">@Model.TotalCount</span>
+                    @L["Showing"] <span class="font-semibold text-[var(--ts-text)]">@Model.StartItem</span>&ndash;<span class="font-semibold text-[var(--ts-text)]">@Model.EndItem</span>
+                    @L["Of"] <span class="font-semibold text-[var(--ts-text)]">@Model.TotalCount</span>
                     @if (showControls)
                     {
-                        <span>(Page <span class="font-semibold text-[var(--ts-text)]">@Model.Page</span> of <span class="font-semibold text-[var(--ts-text)]">@Model.TotalPages</span>)</span>
+                        <span>(@L["Page"] <span class="font-semibold text-[var(--ts-text)]">@Model.Page</span> @L["Of"] <span class="font-semibold text-[var(--ts-text)]">@Model.TotalPages</span>)</span>
                     }
                 </p>
             }
 
             @if (showControls)
             {
-                <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Items per page">
-                    <span class="text-xs font-medium text-[var(--ts-text-muted)]">Per page</span>
+                <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="@L["PerPage"]">
+                    <span class="text-xs font-medium text-[var(--ts-text-muted)]">@L["PerPage"]</span>
                     @foreach (int size in pageSizeOptions)
                     {
                         bool isSelectedSize = Model.SafePageSize == size;
@@ -75,12 +75,12 @@
                            hx-target="@Model.HtmxTarget"
                            hx-push-url="true"
                            class="ts-btn-primary px-3">
-                            Back to Page 1
+                            @L["BackToPage1"]
                         </a>
                     }
                     else
                     {
-                        <a href="@firstUrl" class="ts-btn-primary px-3">Back to Page 1</a>
+                        <a href="@firstUrl" class="ts-btn-primary px-3">@L["BackToPage1"]</a>
                     }
                 }
 
@@ -94,17 +94,17 @@
                            hx-target="@Model.HtmxTarget"
                            hx-push-url="true"
                            class="ts-btn-secondary px-3">
-                            Previous
+                            @L["Previous"]
                         </a>
                     }
                     else
                     {
-                        <a href="@prevUrl" class="ts-btn-secondary px-3">Previous</a>
+                        <a href="@prevUrl" class="ts-btn-secondary px-3">@L["Previous"]</a>
                     }
                 }
                 else
                 {
-                    <span aria-disabled="true" class="ts-btn-secondary px-3 opacity-50 cursor-not-allowed">Previous</span>
+                    <span aria-disabled="true" class="ts-btn-secondary px-3 opacity-50 cursor-not-allowed">@L["Previous"]</span>
                 }
 
                 @for (int p = startPage; p <= endPage; p++)
@@ -143,17 +143,17 @@
                            hx-target="@Model.HtmxTarget"
                            hx-push-url="true"
                            class="ts-btn-secondary px-3">
-                            Next
+                            @L["Next"]
                         </a>
                     }
                     else
                     {
-                        <a href="@nextUrl" class="ts-btn-secondary px-3">Next</a>
+                        <a href="@nextUrl" class="ts-btn-secondary px-3">@L["Next"]</a>
                     }
                 }
                 else
                 {
-                    <span aria-disabled="true" class="ts-btn-secondary px-3 opacity-50 cursor-not-allowed">Next</span>
+                    <span aria-disabled="true" class="ts-btn-secondary px-3 opacity-50 cursor-not-allowed">@L["Next"]</span>
                 }
             </div>
         }

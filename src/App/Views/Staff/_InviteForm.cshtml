@@ -6,8 +6,8 @@
 @if (isHtmx)
 {
     <partial name="_ModalHeader" model="@(new ModalHeaderModel(
-        Title: "Invite Staff",
-        Subtitle: "Send a secure 24-hour invitation link.",
+        Title: L["InviteStaff"],
+        Subtitle: L["InviteStaffSubtitle"],
         Icon: "users"))" />
 }
 
@@ -22,13 +22,13 @@
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-            <label asp-for="Input.FullName" class="ts-label">Full Name</label>
-            <input asp-for="Input.FullName" class="ts-input" autocomplete="name" required minlength="2" maxlength="150" placeholder="Staff full name" />
+            <label asp-for="Input.FullName" class="ts-label">@L["FullName"]</label>
+            <input asp-for="Input.FullName" class="ts-input" autocomplete="name" required minlength="2" maxlength="150" placeholder="@L["FullNamePlaceholder"]" />
             <span asp-validation-for="Input.FullName" class="ts-field-error"></span>
         </div>
 
         <div>
-            <label asp-for="Input.Email" class="ts-label">Email Address</label>
+            <label asp-for="Input.Email" class="ts-label">@L["EmailAddress"]</label>
             <input asp-for="Input.Email" type="email" class="ts-input" autocomplete="email" required maxlength="256" placeholder="staff@company.com" />
             <span asp-validation-for="Input.Email" class="ts-field-error"></span>
         </div>
@@ -37,7 +37,7 @@
     @if (Model.CanAssignRoles && Model.AvailableRoles.Count > 0)
     {
         <div>
-            <span class="ts-label">Initial Roles <span class="font-normal text-[var(--ts-text-muted)]">(optional)</span></span>
+            <span class="ts-label">@L["InitialRoles"] <span class="font-normal text-[var(--ts-text-muted)]">(@L["Optional"])</span></span>
             <div class="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 @foreach (var role in Model.AvailableRoles)
                 {
@@ -51,7 +51,7 @@
                         <span class="min-w-0 flex-1 font-medium text-[var(--ts-text)]">@role.Name</span>
                         @if (role.IsSystem)
                         {
-                            <span class="ts-badge-warning">System</span>
+                            <span class="ts-badge-warning">@L["System"]</span>
                         }
                     </label>
                 }
@@ -61,7 +61,7 @@
     }
 
     <partial name="_FormActions" model="@(new FormActionsModel(
-        SubmitLabel: "Invite",
+        SubmitLabel: L["Invite"],
         SubmitIcon: "save",
         CancelHref: "/admin/staff",
         IsModal: isHtmx))" />

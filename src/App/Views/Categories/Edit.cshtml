@@ -1,13 +1,13 @@
 @model TavoSoft.App.ViewModels.Categories.CategoryFormViewModel
 @{
-    ViewData["Title"] = "Edit Category";
+    ViewData["Title"] = L["EditCategory"].Value;
     Layout = "_AdminLayout";
 }
 
 <partial name="_PageHeader" model="@(new PageHeaderModel(
-    Title: $"Edit Category — {Model.Input.Name}",
+    Title: $"{L["EditCategory"]} — {Model.Input.Name}",
     BackHref: "/admin/categories",
-    BackLabel: "Back to Categories"))" />
+    BackLabel: L["BackToCategories"]))" />
 
 <div class="mx-auto max-w-xl">
     <div class="ts-card">

@@ -6,6 +6,14 @@
 
 > **Founder & Architect Lock Rule:** Stay strictly inside the active Phase. Do NOT add client-specific business modules (E-commerce, Inventory, Clinic, etc.) into the core template, and do NOT pull deferred enterprise complexity into Phases 1–4. Every Phase requires `0 warnings`, 100% passing real-PostgreSQL tests, and a PASS from an independent Black-Box QA subagent before moving on.
 
+## Section Index (Read Only Needed Range)
+- Live Phase Tracker: `L19-L28`
+- Phase 1 — Core Foundation & Real PostgreSQL Harness: `L33-L43`
+- Phase 2 — Identity, Onboarding, Dynamic RBAC & Audit: `L46-L63`
+- Phase 3 — Mobile-App-Feel UI Shell & Admin Screens: `L66-L82`
+- Phase 4 — Golden Reference Feature (`Categories`) & Sign-Off: `L85-L97`
+- Explicitly Deferred Scope: `L100-L106`
+
 ---
 
 ## Live Phase Tracker

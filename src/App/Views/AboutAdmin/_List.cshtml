@@ -8,9 +8,9 @@
 @if (Model.SectionsPage.Items.Count == 0)
 {
     <partial name="_EmptyState" model="@(new EmptyStateModel(
-        Title: "No Custom Sections Yet",
-        Description: "The About page currently shows the default showcase. Add your first section to replace it with your own content.",
-        ActionLabel: Model.CanCreate ? "Add Section" : null,
+        Title: L["NoCustomSectionsYet"],
+        Description: L["NoCustomSectionsDesc"],
+        ActionLabel: Model.CanCreate ? L["AddSection"].Value : null,
         ActionHref: Model.CanCreate ? "/admin/about/create" : null))" />
 }
 else
@@ -27,7 +27,7 @@ else
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="ts-badge-neutral ts-num">#@item.DisplayOrder</span>
                         <h2 class="truncate text-base font-semibold text-[var(--ts-text)]">@item.Title</h2>
-                        <span class="@(item.IsActive ? "ts-badge-success" : "ts-badge-neutral")">@(item.IsActive ? "Visible" : "Hidden")</span>
+                        <span class="@(item.IsActive ? "ts-badge-success" : "ts-badge-neutral")">@(item.IsActive ? L["Visible"] : L["Hidden"])</span>
                         @if (!string.IsNullOrWhiteSpace(item.ImagePath))
                         {
                             <span class="ts-badge-neutral">Image @item.ImageAlignment</span>

@@ -1,14 +1,14 @@
 @model TavoSoft.App.ViewModels.Categories.CategoriesIndexViewModel
 @{
-    ViewData["Title"] = "Categories";
+    ViewData["Title"] = L["Categories"].Value;
     Layout = "_AdminLayout";
 }
 
 <partial name="_PageHeader" model="@(new PageHeaderModel(
-    Title: "Categories",
+    Title: L["Categories"],
     BackHref: "/admin",
-    BackLabel: "Dashboard",
-    ActionLabel: Model.CanCreate ? "Create" : null,
+    BackLabel: L["Dashboard"],
+    ActionLabel: Model.CanCreate ? L["Create"].Value : null,
     ActionHref: Model.CanCreate ? "/admin/categories/create" : null,
     ActionUseModal: true))" />
 

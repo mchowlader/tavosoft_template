@@ -6,8 +6,10 @@ using TavoSoft.App.Common.Security;
 using TavoSoft.App.Common.Ui;
 using TavoSoft.App.Data.Entities;
 using TavoSoft.App.Features.Auth;
+using TavoSoft.App.Features.Settings;
 using TavoSoft.App.ViewModels.Auth;
 using TavoSoft.Contracts.Features.Auth;
+using TavoSoft.Contracts.Features.Settings;
 
 namespace TavoSoft.App.Controllers;
 
@@ -86,8 +88,16 @@ public sealed class AuthController : Controller
     [AllowAnonymous]
     [AllowAnonymousJustification("Public visitor/customer self-registration page.")]
     [EnableRateLimiting(RateLimitingExtensions.AuthPolicy)]
-    public IActionResult Register()
+    public async Task<IActionResult> Register(
+        [FromServices] GetSiteSettingsHandler siteSettingsHandler,
+        CancellationToken cancellationToken)
     {
+        SiteSettingsDto site = await siteSettingsHandler.HandleAsync(cancellationToken);
+        if (!site.AllowPublicRegistration)
+        {
+            return NotFound();
+        }
+
         if (User.Identity?.IsAuthenticated == true)
         {
             return Redirect("/account");
@@ -102,9 +112,15 @@ public sealed class AuthController : Controller
     [EnableRateLimiting(RateLimitingExtensions.AuthPolicy)]
     public async Task<IActionResult> Register(
         [Bind(Prefix = "Input")] RegisterInput input,
+        [FromServices] GetSiteSettingsHandler siteSettingsHandler,
         [FromServices] RegisterVisitorHandler registerVisitorHandler,
         CancellationToken cancellationToken)
     {
+        SiteSettingsDto site = await siteSettingsHandler.HandleAsync(cancellationToken);
+        if (!site.AllowPublicRegistration)
+        {
+            return NotFound();
+        }
         if (!ModelState.IsValid)
         {
             return View(new RegisterViewModel { Input = input });

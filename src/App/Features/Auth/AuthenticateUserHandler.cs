@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using TavoSoft.App.Common.Results;
 using TavoSoft.App.Common.Security;
+using TavoSoft.App.Common.Time;
+using TavoSoft.App.Data;
 using TavoSoft.App.Data.Entities;
 using TavoSoft.App.Features.Audit;
 using TavoSoft.Contracts.Common.Validation;
@@ -13,10 +16,12 @@ namespace TavoSoft.App.Features.Auth;
 /// UserType is NEVER read from LoginRequest; the caller specifies expectedUserType per route/flow.
 /// </summary>
 public sealed class AuthenticateUserHandler(
+    AppDbContext dbContext,
     UserManager<AppUser> userManager,
     IPasswordHasher<AppUser> passwordHasher,
     IPermissionService permissionService,
-    IAuditWriter auditWriter)
+    IAuditWriter auditWriter,
+    IClock clock)
 {
     private const string GenericInvalidCredentialsMessage = "Invalid email or password.";
     private static readonly AppUser DummyUser = new() { Id = Guid.Empty, Email = "dummy@example.invalid" };
@@ -98,6 +103,11 @@ public sealed class AuthenticateUserHandler(
         }
 
         await userManager.ResetAccessFailedCountAsync(user);
+
+        DateTimeOffset loginTime = clock.UtcNow;
+        await dbContext.Users
+            .Where(u => u.Id == user.Id)
+            .ExecuteUpdateAsync(s => s.SetProperty(u => u.LastLoginAtUtc, loginTime), cancellationToken);
 
         string[] permissions = user.UserType == UserType.Staff
             ? (await permissionService.GetEffectivePermissionsAsync(user.Id, cancellationToken))

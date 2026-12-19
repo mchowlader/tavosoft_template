@@ -10,7 +10,7 @@ namespace TavoSoft.App.Features.Auth;
 
 public sealed class ChangePasswordHandler(
     UserManager<AppUser> userManager,
-    IEmailSender emailSender,
+    IEmailOutbox emailOutbox,
     IAuditWriter auditWriter)
 {
     public async Task<Result> HandleAsync(
@@ -50,21 +50,14 @@ public sealed class ChangePasswordHandler(
         // SecurityStamp is automatically rotated by Identity ChangePasswordAsync, invalidating other sessions.
         if (!string.IsNullOrWhiteSpace(user.Email))
         {
-            try
-            {
-                await emailSender.SendAsync(
-                    EmailTemplateBuilder.BuildNotificationEmail(
-                        toEmail: user.Email,
-                        subject: "Security Alert: Password Changed",
-                        greeting: $"Hello {user.FullName},",
-                        bodyLine: "Your TavoSoft account password was changed and other active sessions were signed out.",
-                        securityFooter: "If you did not make this change, reset your password or contact your administrator immediately."),
-                    cancellationToken);
-            }
-            catch (Exception ex) when (ex is not OutOfMemoryException)
-            {
-                // SmtpEmailSender logs the delivery error; password change already committed.
-            }
+            await emailOutbox.EnqueueAndTrySendAsync(
+                EmailTemplateBuilder.BuildNotificationEmail(
+                    toEmail: user.Email,
+                    subject: "Security Alert: Password Changed",
+                    greeting: $"Hello {user.FullName},",
+                    bodyLine: "Your TavoSoft account password was changed and other active sessions were signed out.",
+                    securityFooter: "If you did not make this change, reset your password or contact your administrator immediately."),
+                cancellationToken);
         }
 
         await auditWriter.WriteAsync(

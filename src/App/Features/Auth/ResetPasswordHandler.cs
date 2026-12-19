@@ -20,7 +20,7 @@ public sealed class ResetPasswordHandler(
     AppDbContext dbContext,
     UserManager<AppUser> userManager,
     TransactionRunner transactionRunner,
-    IEmailSender emailSender,
+    IEmailOutbox emailOutbox,
     IAuditWriter auditWriter,
     IClock clock)
 {
@@ -121,21 +121,14 @@ public sealed class ResetPasswordHandler(
 
         if (!string.IsNullOrWhiteSpace(target.Email))
         {
-            try
-            {
-                await emailSender.SendAsync(
-                    EmailTemplateBuilder.BuildNotificationEmail(
-                        toEmail: target.Email,
-                        subject: "Security Alert: Password Reset Completed",
-                        greeting: "Hello,",
-                        bodyLine: "Your TavoSoft password has been reset successfully and all previous sessions have been signed out. You can now sign in with your new password.",
-                        securityFooter: "If you did not authorize this reset, contact your administrator immediately."),
-                    cancellationToken);
-            }
-            catch (Exception ex) when (ex is not OutOfMemoryException)
-            {
-                // SmtpEmailSender logs the delivery error; password reset already committed.
-            }
+            await emailOutbox.EnqueueAndTrySendAsync(
+                EmailTemplateBuilder.BuildNotificationEmail(
+                    toEmail: target.Email,
+                    subject: "Security Alert: Password Reset Completed",
+                    greeting: "Hello,",
+                    bodyLine: "Your TavoSoft password has been reset successfully and all previous sessions have been signed out. You can now sign in with your new password.",
+                    securityFooter: "If you did not authorize this reset, contact your administrator immediately."),
+                cancellationToken);
         }
 
         await auditWriter.WriteAsync(

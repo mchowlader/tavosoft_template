@@ -306,4 +306,47 @@
   <data name="StackTrace" xml:space="preserve"><value>Stack Trace</value></data>
   <data name="UpdatedDhaka" xml:space="preserve"><value>Updated (Dhaka)</value></data>
   <data name="View" xml:space="preserve"><value>View</value></data>
+  <data name="CustomerDirectory" xml:space="preserve"><value>Customer Directory</value></data>
+  <data name="Customers" xml:space="preserve"><value>Customers</value></data>
+  <data name="Customer" xml:space="preserve"><value>Customer</value></data>
+  <data name="CustomerDetails" xml:space="preserve"><value>Customer Details</value></data>
+  <data name="BackToCustomers" xml:space="preserve"><value>Back to Customers</value></data>
+  <data name="SearchCustomers" xml:space="preserve"><value>Search Customers</value></data>
+  <data name="SearchCustomersPlaceholder" xml:space="preserve"><value>Name, email, or phone</value></data>
+  <data name="NoCustomersFound" xml:space="preserve"><value>No customers found</value></data>
+  <data name="NoCustomersYetDesc" xml:space="preserve"><value>Registered visitors and customers will appear here.</value></data>
+  <data name="NoCustomersMatchedDesc" xml:space="preserve"><value>Try clearing your search or status filter.</value></data>
+  <data name="Registered" xml:space="preserve"><value>Registered</value></data>
+  <data name="LastLogin" xml:space="preserve"><value>Last Login</value></data>
+  <data name="Never" xml:space="preserve"><value>Never</value></data>
+  <data name="Disable" xml:space="preserve"><value>Disable</value></data>
+  <data name="Enable" xml:space="preserve"><value>Enable</value></data>
+  <data name="AllowPublicRegistrationLabel" xml:space="preserve"><value>Allow Public Customer Registration</value></data>
+  <data name="AllowPublicRegistrationHelp" xml:space="preserve"><value>When unchecked, the public /register sign-up page and login registration prompt are disabled immediately.</value></data>
+  <data name="ThirdPartyApiLogs" xml:space="preserve"><value>3rd-Party API Logs</value></data>
+  <data name="ThirdPartyApiLogDetail" xml:space="preserve"><value>3rd-Party API Log Detail</value></data>
+  <data name="BackToApiLogs" xml:space="preserve"><value>Back to 3rd-Party API Logs</value></data>
+  <data name="ActiveSmsProvider" xml:space="preserve"><value>Active SMS Provider</value></data>
+  <data name="SendTestSms" xml:space="preserve"><value>Send Test SMS</value></data>
+  <data name="TestSmsFailed" xml:space="preserve"><value>Test SMS failed (request and response saved to logs)</value></data>
+  <data name="TestSmsDispatched" xml:space="preserve"><value>Test SMS dispatched</value></data>
+  <data name="ApiLogSearchPlaceholder" xml:space="preserve"><value>Phone, Ref ID, Request ID, endpoint...</value></data>
+  <data name="ApiName" xml:space="preserve"><value>API / Provider</value></data>
+  <data name="Success" xml:space="preserve"><value>Success</value></data>
+  <data name="Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="NoApiLogsFound" xml:space="preserve"><value>No 3rd-party API logs found</value></data>
+  <data name="NoApiLogsYetDesc" xml:space="preserve"><value>Outbound SMS/gateway calls and inbound webhooks will be recorded here automatically.</value></data>
+  <data name="NoApiLogsMatchedDesc" xml:space="preserve"><value>No API call records matched your active search or filters.</value></data>
+  <data name="Target" xml:space="preserve"><value>Target</value></data>
+  <data name="TargetAndReference" xml:space="preserve"><value>Target / Ref ID</value></data>
+  <data name="Actor" xml:space="preserve"><value>User / Correlation</value></data>
+  <data name="Duration" xml:space="preserve"><value>Duration</value></data>
+  <data name="ExternalReference" xml:space="preserve"><value>External Reference ID</value></data>
+  <data name="ErrorDetails" xml:space="preserve"><value>Error Details</value></data>
+  <data name="RequestPayload" xml:space="preserve"><value>Request Headers &amp; Payload (Sanitized)</value></data>
+  <data name="ResponsePayload" xml:space="preserve"><value>Response Headers &amp; Payload (Sanitized)</value></data>
+  <data name="RecipientPhone" xml:space="preserve"><value>Recipient Mobile Number</value></data>
+  <data name="TestSmsHelpText" xml:space="preserve"><value>Uses the configured Sms:Provider and records both request and response in 3rd-Party API Logs.</value></data>
+  <data name="RecipientPhoneRequired" xml:space="preserve"><value>Recipient mobile number is required.</value></data>
+  <data name="SmsMessageRequired" xml:space="preserve"><value>SMS message text is required.</value></data>
 </root>

@@ -15,7 +15,7 @@ namespace TavoSoft.App.Features.Contacts;
 public sealed class SubmitContactHandler(
     AppDbContext dbContext,
     GetSiteSettingsHandler siteSettingsHandler,
-    IEmailSender emailSender,
+    IEmailOutbox emailOutbox,
     IAuditWriter auditWriter,
     IRequestContext requestContext)
 {
@@ -56,21 +56,15 @@ public sealed class SubmitContactHandler(
         string safeName = WebUtility.HtmlEncode(trimmedName);
         string safeBrand = WebUtility.HtmlEncode(site.BusinessName);
 
-        bool welcomeEmailSent = true;
-        try
-        {
-            await emailSender.SendAsync(
-                new EmailMessage(
-                    ToEmail: trimmedEmail,
-                    Subject: $"Thank you for contacting {site.BusinessName}",
-                    Body: $"Dear {trimmedName},\n\nThank you for reaching out to {site.BusinessName}. We have received your message and a representative will contact you shortly.\n\nBest regards,\n{site.BusinessName}",
-                    HtmlBody: $"<p>Dear {safeName},</p><p>Thank you for reaching out to <strong>{safeBrand}</strong>. We have received your message and a representative will contact you shortly.</p><p>Best regards,<br/>{safeBrand}</p>"),
-                cancellationToken);
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            welcomeEmailSent = false;
-        }
+        EmailOutboxDispatchResult dispatch = await emailOutbox.EnqueueAndTrySendAsync(
+            new EmailMessage(
+                ToEmail: trimmedEmail,
+                Subject: $"Thank you for contacting {site.BusinessName}",
+                Body: $"Dear {trimmedName},\n\nThank you for reaching out to {site.BusinessName}. We have received your message and a representative will contact you shortly.\n\nBest regards,\n{site.BusinessName}",
+                HtmlBody: $"<p>Dear {safeName},</p><p>Thank you for reaching out to <strong>{safeBrand}</strong>. We have received your message and a representative will contact you shortly.</p><p>Best regards,<br/>{safeBrand}</p>"),
+            cancellationToken);
+
+        bool welcomeEmailSent = dispatch.SentImmediately;
 
         await auditWriter.WriteAsync(
             action: welcomeEmailSent ? "contact.submitted" : "contact.submitted_email_failed",

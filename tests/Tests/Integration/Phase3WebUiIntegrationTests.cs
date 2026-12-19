@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using TavoSoft.App.Common.Storage;
 using TavoSoft.App.Data;
 using TavoSoft.App.Data.Entities;
 using TavoSoft.Tests.Infrastructure;
@@ -1286,10 +1287,8 @@ public sealed partial class Phase3WebUiIntegrationTests(RealPostgresFixture post
             Assert.False(string.IsNullOrWhiteSpace(logo1Path));
             Assert.StartsWith("/uploads/branding/logo-wide-", logo1Path, StringComparison.Ordinal);
 
-            string webRoot = Path.Combine(
-                factory.Services.GetRequiredService<Microsoft.AspNetCore.Hosting.IWebHostEnvironment>().ContentRootPath,
-                "wwwroot");
-            string brandingDir = Path.Combine(webRoot, "uploads", "branding");
+            IFileStorage fileStorage = factory.Services.GetRequiredService<IFileStorage>();
+            string brandingDir = Path.Combine(fileStorage.PublicRootPath, "branding");
             string logo1DiskPath = Path.Combine(brandingDir, Path.GetFileName(logo1Path));
             filesToCleanup.Add(logo1DiskPath);
             Assert.True(File.Exists(logo1DiskPath), "Initial logo file must exist on disk.");

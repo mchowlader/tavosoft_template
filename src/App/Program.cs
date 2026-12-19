@@ -14,9 +14,9 @@ builder.WebHost.ConfigureKestrel(options =>
 
 builder.AddAppSerilog();
 builder.Services.AddAppPlatform(builder.Configuration, builder.Environment);
-builder.Services.AddPhase2Features();
-builder.Services.AddPhase3Features();
-builder.Services.AddPhase4Features();
+builder.Services.AddIdentityAndAdminFeatures();
+builder.Services.AddReferenceCatalogFeatures();
+builder.Services.AddPublicSiteFeatures();
 
 WebApplication app = builder.Build();
 
@@ -24,7 +24,8 @@ await app.ApplyAutoMigrationsIfEnabledAsync();
 await app.SyncPermissionsAtStartupAsync();
 
 app.UseAppPlatform();
-app.UsePhase3MenuRegistry();
-app.UsePhase4MenuRegistry();
+app.UseCoreAdminMenuRegistry();
+app.UseReferenceCatalogMenuRegistry();
+app.UsePublicSiteMenuRegistry();
 
 await app.RunAsync();

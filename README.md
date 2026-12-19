@@ -72,3 +72,36 @@ dotnet list TavoSoft.slnx package --vulnerable --include-transitive
 
 - **Development (default):** When `Email:Host` is empty, `ConsoleEmailSender` prints the full email—including the 24-hour staff invite link (`/staff/accept-invite?token=...`) and 30-minute password reset link (`/reset-password?token=...`)—directly to the application console/logs.
 - **Production / Staging:** Configure `Email:Host`, `Email:Port`, `Email:UseSsl`, `Email:UserName`, `Email:Password`, `Email:FromAddress`, and `Email:PublicBaseUrl` via environment variables or user-secrets (see `.env.example`) to send via `SmtpEmailSender`.
+
+## Starting a New Client Project from This Template
+
+Option A — PowerShell bootstrap script (zero extra setup):
+```powershell
+.\scripts\new-client.ps1 -ProjectName AcmeErp -DestinationPath D:\Projects\AcmeErp
+```
+
+Option B — `.NET` template engine (`.template.config/template.json`):
+```powershell
+dotnet new install .
+dotnet new tavosoft-platform -n AcmeErp -o D:\Projects\AcmeErp
+```
+
+## Production Deployment & Database Migrations
+
+1. Build a standalone EF Core migration bundle (since `Database__AutoMigrate` is locked to `false` in Production):
+   ```powershell
+   .\scripts\build-migration-bundle.ps1 -TargetRuntime linux-x64 -SelfContained
+   ```
+2. Apply migrations against your PostgreSQL database, then start the production container stack behind Nginx/Caddy:
+   ```powershell
+   docker compose -f docker-compose.prod.yml up -d --build
+   ```
+
+## Day-1 Reusable Business Primitives
+
+- **CSV Export (`TavoSoft.App.Common.Export.CsvExportWriter`):** Streaming RFC 4180 writer with UTF-8 BOM (Bengali Excel-safe) and automatic CSV formula-injection neutralization.
+- **Bangladesh Formatters (`TavoSoft.Contracts.Common.Formatting`):** `BangladeshPhone.TryNormalize(...)` (supports `01X`, `+880`, and Bengali digits) and deterministic Lakh/Crore `BangladeshMoney.FormatBdt(...)` shared across web and future `.NET MAUI` clients.
+- **Print-Ready Layouts (`src/App/Styles/input.css`):** Built-in `@media print` utilities (`.ts-print-hide`, `.ts-print-only`, `.ts-print-sheet`, `.ts-print-break-avoid`) for clean invoices and reports.
+- **Application-Scoped File Storage (`IFileStorage`):** Automatically creates `<Storage:RootPath>/<ApplicationName>/{public,private}` outside the publish directory on startup (safe if already present) for public assets (`/uploads/*`) and permission-gated private files.
+- **Customer Admin & Signup Toggle:** `/admin/customers` directory (`customers.view`, `customers.disable`) with last-login tracking, plus a live database-backed **Allow Public Customer Registration** toggle in `/admin/settings` (`Auth:AllowPublicRegistration` provides the initial default before first save).
+- **Encrypted Email Outbox & Maintenance Worker:** DataProtection-encrypted `email_outbox` with `PlatformMaintenanceWorker` (`BackgroundService`) exponential backoff retry, dead-letter handling, and automated expired-token/log cleanup (designed for single-instance VPS deployments with in-memory RBAC cache and rate limiter).

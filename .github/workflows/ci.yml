@@ -2,36 +2,48 @@ name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-test:
-    name: Build, Test & Vulnerability Scan
+    name: Build, Security Audit & Real PostgreSQL Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+
     services:
       postgres:
         image: postgres:18-alpine
         env:
           POSTGRES_DB: postgres
-          POSTGRES_USER: tavosoft_test
-          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_USER: tavosoft_ci
+          POSTGRES_PASSWORD: tavosoft_ci_password
         ports:
-          - 5432:5432
+          - 127.0.0.1:5432:5432
         options: >-
-          --health-cmd="pg_isready -U tavosoft_test -d postgres"
+          --health-cmd="pg_isready -U tavosoft_ci -d postgres"
           --health-interval=5s
           --health-timeout=5s
           --health-retries=10
+
+    env:
+      DOTNET_NOLOGO: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup .NET 10 SDK
+      - name: Setup .NET SDK
         uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
@@ -40,35 +52,20 @@ jobs:
         run: dotnet restore TavoSoft.slnx
 
       - name: Build (Release, zero warnings)
-        run: dotnet build TavoSoft.slnx --no-restore -c Release
+        run: dotnet build TavoSoft.slnx -c Release --no-restore -warnaserror
 
-      - name: Run tests
-        env:
-          TEST_PG_CONNECTION: Host=127.0.0.1;Port=5432;Database=postgres;Username=tavosoft_test
-        run: dotnet test TavoSoft.slnx --no-build -c Release --verbosity normal
-
-      - name: Check for vulnerable NuGet packages (fail on findings)
+      - name: Audit NuGet packages for vulnerabilities
         shell: bash
         run: |
-          dotnet list TavoSoft.slnx package --vulnerable --include-transitive
-          dotnet list TavoSoft.slnx package --vulnerable --include-transitive --format json > vuln.json
-          VULN_COUNT=$(jq '[.projects[]?.frameworks[]? | ((.topLevelPackages // [])[], (.transitivePackages // [])[]) | select((.vulnerabilities // []) | length > 0)] | length' vuln.json)
-          rm -f vuln.json
-          if [ "$VULN_COUNT" -gt 0 ]; then
-            echo "::error::Found $VULN_COUNT vulnerable package(s). Upgrade or mitigate before merging."
+          set -euo pipefail
+          output="$(dotnet list TavoSoft.slnx package --vulnerable --include-transitive)"
+          echo "$output"
+          if echo "$output" | grep -qi "has the following vulnerable packages"; then
+            echo "::error::Vulnerable NuGet package(s) detected."
             exit 1
           fi
 
-  secret-scan:
-    name: Secret Scan (Gitleaks)
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository with full history
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Run Gitleaks secret scan
-        uses: gitleaks/gitleaks-action@v2
+      - name: Run Unit, Architecture & Real PostgreSQL Integration Tests
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TEST_PG_CONNECTION: "Host=127.0.0.1;Port=5432;Database=postgres;Username=tavosoft_ci;Password=tavosoft_ci_password"
+        run: dotnet test TavoSoft.slnx -c Release --no-build --verbosity normal

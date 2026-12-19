@@ -1,0 +1,43 @@
+@model TavoSoft.App.ViewModels.Audit.TestSmsFormViewModel
+@{
+    bool isHtmx = Context.Request.IsHtmxRequest();
+    const string postUrl = "/admin/api-logs/test-sms";
+}
+
+@if (isHtmx)
+{
+    <partial name="_ModalHeader" model="@(new ModalHeaderModel(
+        Title: L["SendTestSms"].Value,
+        Subtitle: $"{L["ActiveSmsProvider"]}: {Model.ActiveSmsProvider}",
+        Icon: "send"))" />
+}
+
+<form method="post"
+      action="@postUrl"
+      hx-post="@(isHtmx ? postUrl : null)"
+      hx-target="@(isHtmx ? "#app-modal-body" : null)"
+      hx-swap="@(isHtmx ? "innerHTML" : null)"
+      class="space-y-4">
+    @Html.AntiForgeryToken()
+
+    <partial name="_ValidationSummary" model="@("ModelOnly")" />
+
+    <div>
+        <label asp-for="Input.PhoneNumber" class="ts-label">@L["RecipientPhone"]</label>
+        <input asp-for="Input.PhoneNumber" class="ts-input font-mono" required maxlength="24" placeholder="01712345678" />
+        <p class="mt-1 text-xs text-[var(--ts-text-muted)]">@L["TestSmsHelpText"]</p>
+        <span asp-validation-for="Input.PhoneNumber" class="ts-field-error"></span>
+    </div>
+
+    <div>
+        <label asp-for="Input.Message" class="ts-label">@L["Message"]</label>
+        <textarea asp-for="Input.Message" rows="3" class="ts-textarea" required minlength="2" maxlength="480"></textarea>
+        <span asp-validation-for="Input.Message" class="ts-field-error"></span>
+    </div>
+
+    <partial name="_FormActions" model="@(new FormActionsModel(
+        SubmitLabel: L["SendTestSms"].Value,
+        SubmitIcon: "send",
+        CancelHref: "/admin/api-logs",
+        IsModal: isHtmx))" />
+</form>

@@ -154,7 +154,6 @@ public static class IdentitySecurityExtensions
         services.AddSingleton<IAuthorizationHandler, PermissionAuthorizationHandler>();
 
         services.AddScoped<IWebSignInService, WebSignInService>();
-        services.AddScoped<ISmsSender, ConsoleSmsSender>();
 
         return services;
     }

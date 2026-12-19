@@ -1,0 +1,15 @@
+@model TavoSoft.App.ViewModels.Customers.CustomerDetailViewModel
+@{
+    ViewData["Title"] = L["CustomerDetails"].Value;
+    Layout = "_AdminLayout";
+}
+
+<partial name="_PageHeader" model="@(new PageHeaderModel(
+    Title: L["CustomerDetails"],
+    Subtitle: Model.Customer.Email,
+    BackHref: "/admin/customers",
+    BackLabel: L["BackToCustomers"]))" />
+
+<div class="ts-card max-w-xl">
+    <partial name="_Detail" model="Model" />
+</div>

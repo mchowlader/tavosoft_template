@@ -19,6 +19,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<SiteSetting> SiteSettings => Set<SiteSetting>();
     public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
     public DbSet<AboutSection> AboutSections => Set<AboutSection>();
+    public DbSet<EmailOutboxItem> EmailOutbox => Set<EmailOutboxItem>();
+    public DbSet<ThirdPartyApiLog> ThirdPartyApiLogs => Set<ThirdPartyApiLog>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

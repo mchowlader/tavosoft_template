@@ -13,6 +13,7 @@ public sealed class SiteSetting : IAuditableEntity
     public string? AboutContent { get; set; } = "We build reliable, mobile-first web applications, e-commerce platforms, and inventory automation systems for growing businesses.";
     public string? LogoPath { get; set; }
     public string? CopyrightText { get; set; }
+    public bool AllowPublicRegistration { get; set; } = true;
 
     // Optimistic concurrency token backed by PostgreSQL system column 'xmin'.
     public uint RowVersion { get; set; }

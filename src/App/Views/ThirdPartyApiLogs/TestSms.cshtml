@@ -1,0 +1,15 @@
+@model TavoSoft.App.ViewModels.Audit.TestSmsFormViewModel
+@{
+    ViewData["Title"] = L["SendTestSms"].Value;
+    Layout = "_AdminLayout";
+}
+
+<partial name="_PageHeader" model="@(new PageHeaderModel(
+    Title: L["SendTestSms"],
+    Subtitle: $"{L["ActiveSmsProvider"]}: {Model.ActiveSmsProvider}",
+    BackHref: "/admin/api-logs",
+    BackLabel: L["BackToApiLogs"]))" />
+
+<div class="ts-card max-w-xl">
+    <partial name="_TestSmsForm" model="Model" />
+</div>

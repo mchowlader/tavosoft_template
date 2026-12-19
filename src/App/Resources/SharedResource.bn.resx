@@ -306,4 +306,47 @@
   <data name="StackTrace" xml:space="preserve"><value>স্ট্যাক ট্রেস</value></data>
   <data name="UpdatedDhaka" xml:space="preserve"><value>হালনাগাদ (ঢাকা)</value></data>
   <data name="View" xml:space="preserve"><value>দেখুন</value></data>
+  <data name="CustomerDirectory" xml:space="preserve"><value>কাস্টমার তালিকা</value></data>
+  <data name="Customers" xml:space="preserve"><value>কাস্টমার</value></data>
+  <data name="Customer" xml:space="preserve"><value>কাস্টমার</value></data>
+  <data name="CustomerDetails" xml:space="preserve"><value>কাস্টমার বিবরণ</value></data>
+  <data name="BackToCustomers" xml:space="preserve"><value>কাস্টমার তালিকায় ফিরুন</value></data>
+  <data name="SearchCustomers" xml:space="preserve"><value>কাস্টমার খুঁজুন</value></data>
+  <data name="SearchCustomersPlaceholder" xml:space="preserve"><value>নাম, ইমেইল বা ফোন নম্বর</value></data>
+  <data name="NoCustomersFound" xml:space="preserve"><value>কোনো কাস্টমার পাওয়া যায়নি</value></data>
+  <data name="NoCustomersYetDesc" xml:space="preserve"><value>নিবন্ধিত ভিজিটর ও কাস্টমারদের তথ্য এখানে দেখা যাবে।</value></data>
+  <data name="NoCustomersMatchedDesc" xml:space="preserve"><value>অনুসন্ধান বা স্ট্যাটাস ফিল্টার পরিবর্তন করে চেষ্টা করুন।</value></data>
+  <data name="Registered" xml:space="preserve"><value>নিবন্ধিত</value></data>
+  <data name="LastLogin" xml:space="preserve"><value>সর্বশেষ লগইন</value></data>
+  <data name="Never" xml:space="preserve"><value>কখনো নয়</value></data>
+  <data name="Disable" xml:space="preserve"><value>নিষ্ক্রিয় করুন</value></data>
+  <data name="Enable" xml:space="preserve"><value>সক্রিয় করুন</value></data>
+  <data name="AllowPublicRegistrationLabel" xml:space="preserve"><value>পাবলিক কাস্টমার রেজিস্ট্রেশন চালু রাখুন</value></data>
+  <data name="AllowPublicRegistrationHelp" xml:space="preserve"><value>টিক তুলে দিলে পাবলিক /register পেজ ও সাইন-আপ লিংক তাৎক্ষণিকভাবে বন্ধ হয়ে যাবে।</value></data>
+  <data name="ThirdPartyApiLogs" xml:space="preserve"><value>থার্ড-পার্টি API লগ</value></data>
+  <data name="ThirdPartyApiLogDetail" xml:space="preserve"><value>থার্ড-পার্টি API লগ বিস্তারিত</value></data>
+  <data name="BackToApiLogs" xml:space="preserve"><value>API লগে ফিরুন</value></data>
+  <data name="ActiveSmsProvider" xml:space="preserve"><value>সক্রিয় SMS প্রোভাইডার</value></data>
+  <data name="SendTestSms" xml:space="preserve"><value>টেস্ট SMS পাঠান</value></data>
+  <data name="TestSmsFailed" xml:space="preserve"><value>টেস্ট SMS ব্যর্থ হয়েছে (রিকোয়েস্ট ও রেসপন্স লগে সংরক্ষিত হয়েছে)</value></data>
+  <data name="TestSmsDispatched" xml:space="preserve"><value>টেস্ট SMS পাঠানো হয়েছে</value></data>
+  <data name="ApiLogSearchPlaceholder" xml:space="preserve"><value>ফোন নম্বর, রেফারেন্স আইডি, রিকোয়েস্ট আইডি...</value></data>
+  <data name="ApiName" xml:space="preserve"><value>API / প্রোভাইডার</value></data>
+  <data name="Success" xml:space="preserve"><value>সফল</value></data>
+  <data name="Failed" xml:space="preserve"><value>ব্যর্থ</value></data>
+  <data name="NoApiLogsFound" xml:space="preserve"><value>কোনো থার্ড-পার্টি API লগ পাওয়া যায়নি</value></data>
+  <data name="NoApiLogsYetDesc" xml:space="preserve"><value>যেকোনো Outbound SMS/গেটওয়ে কল এবং Inbound ওয়েবহুক অটোমেটিক এখানে সংরক্ষিত হবে।</value></data>
+  <data name="NoApiLogsMatchedDesc" xml:space="preserve"><value>নির্বাচিত অনুসন্ধান বা ফিল্টারের সাথে কোনো API রেকর্ড মেলেনি।</value></data>
+  <data name="Target" xml:space="preserve"><value>টার্গেট</value></data>
+  <data name="TargetAndReference" xml:space="preserve"><value>টার্গেট / রেফারেন্স আইডি</value></data>
+  <data name="Actor" xml:space="preserve"><value>ইউজার / কোরিলেশন</value></data>
+  <data name="Duration" xml:space="preserve"><value>সময়কাল</value></data>
+  <data name="ExternalReference" xml:space="preserve"><value>এক্সটার্নাল রেফারেন্স আইডি</value></data>
+  <data name="ErrorDetails" xml:space="preserve"><value>ত্রুটির বিবরণ</value></data>
+  <data name="RequestPayload" xml:space="preserve"><value>রিকোয়েস্ট হেডার ও পে-লোড (সুরক্ষিত)</value></data>
+  <data name="ResponsePayload" xml:space="preserve"><value>রেসপন্স হেডার ও পে-লোড (সুরক্ষিত)</value></data>
+  <data name="RecipientPhone" xml:space="preserve"><value>প্রাপকের মোবাইল নম্বর</value></data>
+  <data name="TestSmsHelpText" xml:space="preserve"><value>কনফিগার করা Sms:Provider ব্যবহার করে পাঠাবে এবং রিকোয়েস্ট ও রেসপন্স দুটোই থার্ড-পার্টি API লগে সেভ করবে।</value></data>
+  <data name="RecipientPhoneRequired" xml:space="preserve"><value>প্রাপকের মোবাইল নম্বর আবশ্যক।</value></data>
+  <data name="SmsMessageRequired" xml:space="preserve"><value>SMS বার্তার টেক্সট আবশ্যক।</value></data>
 </root>

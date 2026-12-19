@@ -63,12 +63,18 @@ public sealed class AuthorizationMatrixTests
         AssertHasPolicy(routeEndpoints, "/admin/staff/resend-invite", $"{PermissionPolicyNames.Prefix}staff.create");
         AssertHasPolicy(routeEndpoints, "/admin/staff/{id:guid}/edit", $"{PermissionPolicyNames.Prefix}staff.edit");
         AssertHasPolicy(routeEndpoints, "/admin/staff/toggle-status", $"{PermissionPolicyNames.Prefix}staff.disable");
+        AssertHasPolicy(routeEndpoints, "/admin/customers", $"{PermissionPolicyNames.Prefix}customers.view");
+        AssertHasPolicy(routeEndpoints, "/admin/customers/{id:guid}", $"{PermissionPolicyNames.Prefix}customers.view");
+        AssertHasPolicy(routeEndpoints, "/admin/customers/toggle-status", $"{PermissionPolicyNames.Prefix}customers.disable");
         AssertHasPolicy(routeEndpoints, "/admin/roles", $"{PermissionPolicyNames.Prefix}roles.view");
         AssertHasPolicy(routeEndpoints, "/admin/roles/{id:guid}", $"{PermissionPolicyNames.Prefix}roles.view");
         AssertHasPolicy(routeEndpoints, "/admin/roles/create", $"{PermissionPolicyNames.Prefix}roles.create");
         AssertHasPolicy(routeEndpoints, "/admin/roles/delete", $"{PermissionPolicyNames.Prefix}roles.delete");
         AssertHasPolicy(routeEndpoints, "/admin/audit", $"{PermissionPolicyNames.Prefix}audit.view");
         AssertHasPolicy(routeEndpoints, "/admin/logs", $"{PermissionPolicyNames.Prefix}logs.view");
+        AssertHasPolicy(routeEndpoints, "/admin/api-logs", $"{PermissionPolicyNames.Prefix}logs.view");
+        AssertHasPolicy(routeEndpoints, "/admin/api-logs/{id:guid}", $"{PermissionPolicyNames.Prefix}logs.view");
+        AssertHasPolicy(routeEndpoints, "/admin/api-logs/test-sms", $"{PermissionPolicyNames.Prefix}settings.edit");
         AssertHasPolicy(routeEndpoints, "/admin/categories", $"{PermissionPolicyNames.Prefix}categories.view");
         AssertHasPolicy(routeEndpoints, "/admin/categories/create", $"{PermissionPolicyNames.Prefix}categories.create");
         AssertHasPolicy(routeEndpoints, "/admin/categories/{id:guid}/edit", $"{PermissionPolicyNames.Prefix}categories.edit");

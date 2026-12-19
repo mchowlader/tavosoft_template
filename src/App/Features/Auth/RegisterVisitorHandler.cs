@@ -6,8 +6,10 @@ using TavoSoft.App.Common.Time;
 using TavoSoft.App.Data;
 using TavoSoft.App.Data.Entities;
 using TavoSoft.App.Features.Audit;
+using TavoSoft.App.Features.Settings;
 using TavoSoft.Contracts.Common.Validation;
 using TavoSoft.Contracts.Features.Auth;
+using TavoSoft.Contracts.Features.Settings;
 
 namespace TavoSoft.App.Features.Auth;
 
@@ -17,9 +19,10 @@ namespace TavoSoft.App.Features.Auth;
 public sealed class RegisterVisitorHandler(
     UserManager<AppUser> userManager,
     IPasswordHasher<AppUser> passwordHasher,
-    IEmailSender emailSender,
+    IEmailOutbox emailOutbox,
     IAuditWriter auditWriter,
-    IClock clock)
+    IClock clock,
+    GetSiteSettingsHandler siteSettingsHandler)
 {
     private static readonly AppUser DummyUser = new() { Id = Guid.Empty, Email = "dummy@example.invalid" };
 
@@ -28,6 +31,14 @@ public sealed class RegisterVisitorHandler(
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
+
+        SiteSettingsDto site = await siteSettingsHandler.HandleAsync(cancellationToken);
+        if (!site.AllowPublicRegistration)
+        {
+            return Result.Fail<Guid>(AppError.Forbidden(
+                "auth.registration_disabled",
+                "Public registration is disabled for this workspace."));
+        }
 
         IReadOnlyDictionary<string, string[]> errors = DtoValidator.Validate(request);
         if (errors.Count > 0)
@@ -110,20 +121,13 @@ public sealed class RegisterVisitorHandler(
                 }));
         }
 
-        try
-        {
-            await emailSender.SendAsync(
-                EmailTemplateBuilder.BuildNotificationEmail(
-                    toEmail: email,
-                    subject: "Welcome to TavoSoft",
-                    greeting: $"Hello {user.FullName},",
-                    bodyLine: "Your TavoSoft account has been created successfully. You can now sign in with your email and password."),
-                cancellationToken);
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            // SmtpEmailSender logs the delivery error; registration already committed so do not fail with 500 or skip audit.
-        }
+        await emailOutbox.EnqueueAndTrySendAsync(
+            EmailTemplateBuilder.BuildNotificationEmail(
+                toEmail: email,
+                subject: "Welcome to TavoSoft",
+                greeting: $"Hello {user.FullName},",
+                bodyLine: "Your TavoSoft account has been created successfully. You can now sign in with your email and password."),
+            cancellationToken);
 
         await auditWriter.WriteAsync(
             action: "auth.register",

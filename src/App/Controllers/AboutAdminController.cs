@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using TavoSoft.App.Common.Results;
 using TavoSoft.App.Common.Security;
+using TavoSoft.App.Common.Storage;
 using TavoSoft.App.Common.Ui;
 using TavoSoft.App.Features.About;
 using TavoSoft.App.ViewModels.About;
@@ -72,7 +73,7 @@ public sealed class AboutAdminController : Controller
     [RequirePermission(AboutPermissions.Create)]
     public async Task<IActionResult> Create(
         [Bind(Prefix = nameof(AboutSectionFormViewModel.Input))] AboutSectionFormInput input,
-        [FromServices] AboutImageStorageService imageStorage,
+        [FromServices] IFileStorage fileStorage,
         [FromServices] CreateAboutSectionHandler createHandler,
         CancellationToken cancellationToken)
     {
@@ -82,16 +83,26 @@ public sealed class AboutAdminController : Controller
         }
 
         string? uploadedPath = null;
-        if (input.ImageFile is not null && input.ImageFile.Length > 0)
+        if (input.ImageFile is not null && (input.ImageFile.Length > 0 || !string.IsNullOrWhiteSpace(input.ImageFile.FileName)))
         {
-            Result<string> upload = await imageStorage.SaveImageAsync(input.ImageFile, cancellationToken);
+            await using Stream imageStream = input.ImageFile.OpenReadStream();
+            Result<StoredFileResult> upload = await fileStorage.SaveAsync(
+                new SaveFileRequest(
+                    Content: imageStream,
+                    FileName: input.ImageFile.FileName,
+                    Category: "about",
+                    Visibility: StorageVisibility.Public,
+                    Preset: FileValidationPreset.Image,
+                    ErrorFieldName: "ImageFile",
+                    FileNamePrefix: "about"),
+                cancellationToken);
             if (upload.IsFailure)
             {
                 ModelState.ApplyAppError(upload.Error!, fieldPrefix: nameof(AboutSectionFormViewModel.Input));
                 return View("Create", new AboutSectionFormViewModel { IsEdit = false, Input = input });
             }
 
-            uploadedPath = upload.Value;
+            uploadedPath = upload.Value.PublicUrl;
         }
 
         Result<Guid> result = await createHandler.HandleAsync(
@@ -109,7 +120,7 @@ public sealed class AboutAdminController : Controller
 
         if (result.IsFailure)
         {
-            imageStorage.DeleteImageIfSafe(uploadedPath);
+            fileStorage.DeleteIfExists(uploadedPath, StorageVisibility.Public);
             ModelState.ApplyAppError(result.Error!);
             return View("Create", new AboutSectionFormViewModel { IsEdit = false, Input = input });
         }
@@ -156,7 +167,7 @@ public sealed class AboutAdminController : Controller
         Guid id,
         [Bind(Prefix = nameof(AboutSectionFormViewModel.Input))] AboutSectionFormInput input,
         [FromServices] GetAboutSectionHandler getHandler,
-        [FromServices] AboutImageStorageService imageStorage,
+        [FromServices] IFileStorage fileStorage,
         [FromServices] UpdateAboutSectionHandler updateHandler,
         CancellationToken cancellationToken)
     {
@@ -180,16 +191,26 @@ public sealed class AboutAdminController : Controller
         }
 
         string? uploadedPath = null;
-        if (input.ImageFile is not null && input.ImageFile.Length > 0)
+        if (input.ImageFile is not null && (input.ImageFile.Length > 0 || !string.IsNullOrWhiteSpace(input.ImageFile.FileName)))
         {
-            Result<string> upload = await imageStorage.SaveImageAsync(input.ImageFile, cancellationToken);
+            await using Stream imageStream = input.ImageFile.OpenReadStream();
+            Result<StoredFileResult> upload = await fileStorage.SaveAsync(
+                new SaveFileRequest(
+                    Content: imageStream,
+                    FileName: input.ImageFile.FileName,
+                    Category: "about",
+                    Visibility: StorageVisibility.Public,
+                    Preset: FileValidationPreset.Image,
+                    ErrorFieldName: "ImageFile",
+                    FileNamePrefix: "about"),
+                cancellationToken);
             if (upload.IsFailure)
             {
                 ModelState.ApplyAppError(upload.Error!, fieldPrefix: nameof(AboutSectionFormViewModel.Input));
                 return View("Edit", Failed());
             }
 
-            uploadedPath = upload.Value;
+            uploadedPath = upload.Value.PublicUrl;
         }
 
         Result<UpdateAboutSectionResult> result = await updateHandler.HandleAsync(
@@ -210,7 +231,7 @@ public sealed class AboutAdminController : Controller
 
         if (result.IsFailure)
         {
-            imageStorage.DeleteImageIfSafe(uploadedPath);
+            fileStorage.DeleteIfExists(uploadedPath, StorageVisibility.Public);
             if (result.Error!.Kind == ErrorKind.NotFound)
             {
                 return NotFound();
@@ -220,7 +241,7 @@ public sealed class AboutAdminController : Controller
             return View("Edit", Failed());
         }
 
-        imageStorage.DeleteImageIfSafe(result.Value.ReplacedOrRemovedImagePath);
+        fileStorage.DeleteIfExists(result.Value.ReplacedOrRemovedImagePath, StorageVisibility.Public);
 
         this.SetFlashSuccess($"About section '{result.Value.Section.Title}' updated.");
         return Redirect("/admin/about");
@@ -231,7 +252,7 @@ public sealed class AboutAdminController : Controller
     public async Task<IActionResult> Delete(
         [FromForm] Guid id,
         [FromForm] uint rowVersion,
-        [FromServices] AboutImageStorageService imageStorage,
+        [FromServices] IFileStorage fileStorage,
         [FromServices] DeleteAboutSectionHandler deleteHandler,
         CancellationToken cancellationToken)
     {
@@ -245,7 +266,7 @@ public sealed class AboutAdminController : Controller
         }
         else
         {
-            imageStorage.DeleteImageIfSafe(result.Value);
+            fileStorage.DeleteIfExists(result.Value, StorageVisibility.Public);
             this.SetFlashSuccess("About section deleted.");
         }
 

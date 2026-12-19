@@ -1,0 +1,60 @@
+@model TavoSoft.App.ViewModels.Customers.CustomerDetailViewModel
+@{
+    bool isHtmx = Context.Request.IsHtmxRequest();
+    var c = Model.Customer;
+}
+
+@if (isHtmx)
+{
+    <partial name="_ModalHeader" model="@(new ModalHeaderModel(
+        Title: L["CustomerDetails"],
+        Subtitle: c.Email,
+        Icon: "users"))" />
+}
+
+<dl class="divide-y divide-[var(--ts-border)] text-sm">
+    <div class="flex items-center justify-between gap-4 py-2.5">
+        <dt class="text-[var(--ts-text-muted)]">@L["FullName"]</dt>
+        <dd class="font-medium text-[var(--ts-text)] text-right">@c.FullName</dd>
+    </div>
+    <div class="flex items-center justify-between gap-4 py-2.5">
+        <dt class="text-[var(--ts-text-muted)]">@L["Email"]</dt>
+        <dd class="font-medium text-[var(--ts-text)] text-right break-all">@c.Email</dd>
+    </div>
+    <div class="flex items-center justify-between gap-4 py-2.5">
+        <dt class="text-[var(--ts-text-muted)]">@L["Phone"]</dt>
+        <dd class="ts-num font-medium text-[var(--ts-text)] text-right">@(string.IsNullOrWhiteSpace(c.PhoneNumber) ? "—" : c.PhoneNumber)</dd>
+    </div>
+    <div class="flex items-center justify-between gap-4 py-2.5">
+        <dt class="text-[var(--ts-text-muted)]">@L["Status"]</dt>
+        <dd>
+            <span class="@(c.IsActive ? "ts-badge-success" : "ts-badge-danger")">
+                @(c.IsActive ? L["Active"] : L["Disabled"])
+            </span>
+        </dd>
+    </div>
+    <div class="flex items-center justify-between gap-4 py-2.5">
+        <dt class="text-[var(--ts-text-muted)]">@L["Registered"]</dt>
+        <dd class="ts-num text-[var(--ts-text)] text-right">@DhakaTime.FormatDisplay(c.CreatedAtUtc)</dd>
+    </div>
+    <div class="flex items-center justify-between gap-4 py-2.5">
+        <dt class="text-[var(--ts-text-muted)]">@L["LastLogin"]</dt>
+        <dd class="ts-num text-[var(--ts-text)] text-right">@(c.LastLoginAtUtc.HasValue ? DhakaTime.FormatDisplay(c.LastLoginAtUtc.Value) : L["Never"].Value)</dd>
+    </div>
+</dl>
+
+@if (Model.CanToggleStatus)
+{
+    string confirmMsg = c.IsActive
+        ? $"Disable {c.FullName} and revoke active sessions?"
+        : $"Re-enable {c.FullName}?";
+    string toggleLabel = c.IsActive ? L["Disable"].Value : L["Enable"].Value;
+    <div class="mt-5 flex justify-end border-t border-[var(--ts-border)] pt-4">
+        <form method="post" action="/admin/customers/toggle-status" data-confirm-message="@confirmMsg">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="CustomerUserId" value="@c.Id" />
+            <input type="hidden" name="IsActive" value="@(!c.IsActive ? "true" : "false")" />
+            <partial name="_Button" model="@(new ButtonModel(toggleLabel, c.IsActive ? ButtonVariant.Danger : ButtonVariant.Primary, ButtonSize.Standard, Type: "submit", Icon: c.IsActive ? "lock" : "save"))" />
+        </form>
+    </div>
+}

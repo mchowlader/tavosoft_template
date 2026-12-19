@@ -1,0 +1,55 @@
+@model TavoSoft.App.ViewModels.Audit.ThirdPartyApiLogsIndexViewModel
+@{
+    ViewData["Title"] = L["ThirdPartyApiLogs"].Value;
+    Layout = "_AdminLayout";
+}
+
+<partial name="_PageHeader" model="@(new PageHeaderModel(
+    Title: L["ThirdPartyApiLogs"],
+    Subtitle: $"{L["ActiveSmsProvider"]}: {Model.ActiveSmsProvider}",
+    BackHref: "/admin",
+    BackLabel: L["Dashboard"],
+    ActionLabel: Model.CanSendTestSms ? L["SendTestSms"].Value : null,
+    ActionHref: Model.CanSendTestSms ? "/admin/api-logs/test-sms" : null,
+    ActionUseModal: true))" />
+
+<form method="get"
+      action="/admin/api-logs"
+      hx-get="/admin/api-logs"
+      hx-target="#api-logs-list-region"
+      hx-push-url="true"
+      class="ts-card mb-5">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:items-end">
+        <div>
+            <label for="api-log-search" class="ts-label">@L["Search"]</label>
+            <input id="api-log-search" name="Search" value="@Model.Search" maxlength="128" class="ts-input" placeholder="@L["ApiLogSearchPlaceholder"]" />
+            <span asp-validation-for="Search" class="ts-field-error"></span>
+        </div>
+
+        <div>
+            <label for="api-log-name" class="ts-label">@L["ApiName"]</label>
+            <input id="api-log-name" name="ApiName" value="@Model.ApiName" maxlength="100" class="ts-input font-mono" placeholder="Sms.SmsNetBd..." />
+            <span asp-validation-for="ApiName" class="ts-field-error"></span>
+        </div>
+
+        <div>
+            <label for="api-log-status" class="ts-label">@L["Status"]</label>
+            <select id="api-log-status" name="IsSuccess" class="ts-select">
+                <option value="">@L["All"]</option>
+                <option value="true" selected="@(Model.IsSuccess == true)">@L["Success"]</option>
+                <option value="false" selected="@(Model.IsSuccess == false)">@L["Failed"]</option>
+            </select>
+        </div>
+
+        <partial name="_DateRangeFilter" model="@(new DateRangeFilterModel(Model.FromDate, Model.ToDate))" />
+
+        <div class="flex gap-2">
+            <partial name="_Button" model="@(ButtonModel.Filter(L["Search"]) with { CssClass = "flex-1" })" />
+            <partial name="_Button" model="@ButtonModel.Reset("/admin/api-logs", L["Reset"])" />
+        </div>
+    </div>
+</form>
+
+<div id="api-logs-list-region">
+    <partial name="_List" model="Model" />
+</div>

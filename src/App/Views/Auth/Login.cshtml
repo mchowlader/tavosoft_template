@@ -1,6 +1,8 @@
 @model TavoSoft.App.ViewModels.Auth.LoginViewModel
+@inject TavoSoft.App.Features.Settings.GetSiteSettingsHandler SiteSettingsHandler
 @{
     ViewData["Title"] = L["SignIn"].Value;
+    var site = await SiteSettingsHandler.HandleAsync(Context.RequestAborted);
 }
 
 <div class="mx-auto max-w-md py-6 sm:py-10">
@@ -43,9 +45,12 @@
             <partial name="_Button" model="@(new ButtonModel(L["SignIn"], ButtonVariant.Primary, ButtonSize.Standard, Type: "submit", Icon: "login", CssClass: "w-full"))" />
         </form>
 
-        <div class="mt-5 border-t border-[var(--ts-border)] pt-3 text-center text-sm text-[var(--ts-text-muted)]">
-            @L["NewUserPrompt"]
-            <a href="/register" class="ts-link inline-flex min-h-[44px] items-center px-1">@L["CreateAnAccount"]</a>
-        </div>
+        @if (site.AllowPublicRegistration)
+        {
+            <div class="mt-5 border-t border-[var(--ts-border)] pt-3 text-center text-sm text-[var(--ts-text-muted)]">
+                @L["NewUserPrompt"]
+                <a href="/register" class="ts-link inline-flex min-h-[44px] items-center px-1">@L["CreateAnAccount"]</a>
+            </div>
+        }
     </div>
 </div>

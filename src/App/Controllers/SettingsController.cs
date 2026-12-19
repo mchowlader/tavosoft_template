@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using TavoSoft.App.Common.Results;
 using TavoSoft.App.Common.Security;
+using TavoSoft.App.Common.Storage;
 using TavoSoft.App.Common.Ui;
 using TavoSoft.App.Features.Settings;
 using TavoSoft.App.ViewModels.Settings;
@@ -33,6 +34,7 @@ public sealed class SettingsController : Controller
                 Address = dto.Address,
                 AboutContent = dto.AboutContent,
                 CopyrightText = dto.CopyrightText,
+                AllowPublicRegistration = dto.AllowPublicRegistration,
                 LogoPath = dto.LogoPath,
                 RowVersion = dto.RowVersion
             }
@@ -46,7 +48,7 @@ public sealed class SettingsController : Controller
     public async Task<IActionResult> Update(
         [Bind(Prefix = nameof(SiteSettingsViewModel.Input))] SiteSettingsInput input,
         [FromServices] GetSiteSettingsHandler getHandler,
-        [FromServices] LogoStorageService logoStorage,
+        [FromServices] IFileStorage fileStorage,
         [FromServices] UpdateSiteSettingsHandler updateHandler,
         CancellationToken cancellationToken)
     {
@@ -60,9 +62,20 @@ public sealed class SettingsController : Controller
         }
 
         string? newUploadedLogoPath = null;
-        if (input.LogoFile is not null && input.LogoFile.Length > 0)
+        if (input.LogoFile is not null && (input.LogoFile.Length > 0 || !string.IsNullOrWhiteSpace(input.LogoFile.FileName)))
         {
-            Result<string> uploadResult = await logoStorage.SaveLogoAsync(input.LogoFile, cancellationToken);
+            await using Stream logoStream = input.LogoFile.OpenReadStream();
+            Result<StoredFileResult> uploadResult = await fileStorage.SaveAsync(
+                new SaveFileRequest(
+                    Content: logoStream,
+                    FileName: input.LogoFile.FileName,
+                    Category: "branding",
+                    Visibility: StorageVisibility.Public,
+                    Preset: FileValidationPreset.Image,
+                    ErrorFieldName: "LogoFile",
+                    FileNamePrefix: "logo",
+                    ClassifyImageOrientation: true),
+                cancellationToken);
             if (uploadResult.IsFailure)
             {
                 input.LogoPath = current.LogoPath;
@@ -71,7 +84,7 @@ public sealed class SettingsController : Controller
                 return View("Index", new SiteSettingsViewModel { CanEdit = true, Input = input });
             }
 
-            newUploadedLogoPath = uploadResult.Value;
+            newUploadedLogoPath = uploadResult.Value.PublicUrl;
         }
 
         Result<SiteSettingsDto> result = await updateHandler.HandleAsync(
@@ -84,6 +97,7 @@ public sealed class SettingsController : Controller
                 Address = input.Address,
                 AboutContent = input.AboutContent,
                 CopyrightText = input.CopyrightText,
+                AllowPublicRegistration = input.AllowPublicRegistration,
                 LogoPath = newUploadedLogoPath,
                 RowVersion = input.RowVersion
             },
@@ -93,7 +107,7 @@ public sealed class SettingsController : Controller
         {
             if (newUploadedLogoPath is not null)
             {
-                logoStorage.DeleteLogoIfSafe(newUploadedLogoPath);
+                fileStorage.DeleteIfExists(newUploadedLogoPath, StorageVisibility.Public);
             }
 
             SiteSettingsDto latest = await getHandler.HandleAsync(cancellationToken);
@@ -106,7 +120,7 @@ public sealed class SettingsController : Controller
         if (newUploadedLogoPath is not null
             && !string.Equals(current.LogoPath, newUploadedLogoPath, StringComparison.OrdinalIgnoreCase))
         {
-            logoStorage.DeleteLogoIfSafe(current.LogoPath);
+            fileStorage.DeleteIfExists(current.LogoPath, StorageVisibility.Public);
         }
 
         this.SetFlashSuccess("Site and contact settings updated.");
@@ -118,7 +132,7 @@ public sealed class SettingsController : Controller
     public async Task<IActionResult> RemoveLogo(
         [FromForm] uint rowVersion,
         [FromServices] RemoveSiteLogoHandler removeHandler,
-        [FromServices] LogoStorageService logoStorage,
+        [FromServices] IFileStorage fileStorage,
         CancellationToken cancellationToken)
     {
         Result<string?> result = await removeHandler.HandleAsync(
@@ -133,7 +147,7 @@ public sealed class SettingsController : Controller
 
         if (!string.IsNullOrWhiteSpace(result.Value))
         {
-            logoStorage.DeleteLogoIfSafe(result.Value);
+            fileStorage.DeleteIfExists(result.Value, StorageVisibility.Public);
         }
 
         this.SetFlashSuccess("Brand logo removed.");

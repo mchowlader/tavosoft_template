@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using TavoSoft.App.Common.Storage;
 using TavoSoft.App.Data;
 using TavoSoft.App.Data.Entities;
 using TavoSoft.Tests.Infrastructure;
@@ -141,10 +142,10 @@ public sealed partial class AboutAndFooterIntegrationTests
             Assert.False(string.IsNullOrWhiteSpace(uploadedImagePath));
             Assert.StartsWith("/uploads/about/about-", uploadedImagePath, StringComparison.Ordinal);
 
-            string webRoot = Path.Combine(
-                factory.Services.GetRequiredService<Microsoft.AspNetCore.Hosting.IWebHostEnvironment>().ContentRootPath,
-                "wwwroot");
-            filesToCleanup.Add(Path.Combine(webRoot, "uploads", "about", Path.GetFileName(uploadedImagePath)));
+            IFileStorage fileStorage = factory.Services.GetRequiredService<IFileStorage>();
+            string uploadedDiskPath = Path.Combine(fileStorage.PublicRootPath, "about", Path.GetFileName(uploadedImagePath));
+            filesToCleanup.Add(uploadedDiskPath);
+            Assert.True(File.Exists(uploadedDiskPath));
 
             HttpResponseMessage imageResp = await anonClient.GetAsync(new Uri(uploadedImagePath, UriKind.Relative));
             Assert.Equal(HttpStatusCode.OK, imageResp.StatusCode);

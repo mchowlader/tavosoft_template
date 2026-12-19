@@ -72,8 +72,14 @@ public sealed class AppTestFactory(
     int publicRateLimit = 120,
     string environmentName = "Testing",
     string allowedHosts = "*",
-    string? dataProtectionKeysPath = null) : WebApplicationFactory<AppAssembly>
+    string? dataProtectionKeysPath = null,
+    bool allowPublicRegistration = true) : WebApplicationFactory<AppAssembly>
 {
+    private readonly string _tempStorageRoot = Path.Combine(
+        Path.GetTempPath(),
+        "tavosoft-tests-storage",
+        Guid.NewGuid().ToString("N"));
+
     internal const string TestRemoteIpHeader = "X-Test-Remote-Ip";
 
     public FakeEmailSender EmailSink { get; } = new();
@@ -99,6 +105,9 @@ public sealed class AppTestFactory(
                     ? "true"
                     : "false",
                 ["Logging:DisableFileSink"] = "true",
+                ["Auth:AllowPublicRegistration"] = allowPublicRegistration ? "true" : "false",
+                ["Maintenance:EnableBackgroundWorker"] = "false",
+                ["Storage:RootPath"] = _tempStorageRoot,
                 ["DataProtection:KeysPath"] = dataProtectionKeysPath ?? string.Empty,
                 ["Proxy:KnownNetworks:0"] = "10.10.0.0/24",
                 ["Proxy:ForwardLimit"] = "1",
@@ -216,5 +225,29 @@ public sealed class AppTestFactory(
                     .RequirePermission(StaffPermissions.View);
             });
         };
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        if (disposing)
+        {
+            TryDeleteDirectory(_tempStorageRoot);
+        }
+    }
+
+    private static void TryDeleteDirectory(string path)
+    {
+        try
+        {
+            if (Directory.Exists(path))
+            {
+                Directory.Delete(path, recursive: true);
+            }
+        }
+        catch
+        {
+            // Ignore transient test-host file lock cleanup failures.
+        }
     }
 }

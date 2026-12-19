@@ -1,7 +1,7 @@
-# TavoSoft Design System — "Graphite & Paper" (Anti-AI-Slop Standard)
+# TavoSoft Design System — "Crisp Slate & Emerald" (Anti-AI-Slop Standard)
 
 **Status:** LOCKED for `TavoSoft.Platform` Core Template & Client Projects  
-**Stylesheet Source of Truth:** `src/App/Styles/input.css` (compiled to `src/App/wwwroot/css/app.css`)  
+**Stylesheet Source of Truth:** `src/App/Styles/input.css` (compiled to `src/App/wwwroot/css/app.css`, including `@media print` report/invoice utilities)  
 **Shared UI Kit:** `src/App/Common/Ui/`  
 **Layouts:** `src/App/Views/Shared/`
 

@@ -1,0 +1,90 @@
+@model TavoSoft.Contracts.Features.Audit.ThirdPartyApiLogDetailDto
+@{
+    bool isHtmx = Context.Request.IsHtmxRequest();
+}
+
+<div class="space-y-4">
+    <div class="flex items-start justify-between gap-3">
+        <div>
+            <div class="flex flex-wrap items-center gap-1.5">
+                @if (Model.IsSuccess)
+                {
+                    <span class="ts-badge-success">@L["Success"] @(Model.ResponseStatusCode?.ToString() ?? string.Empty)</span>
+                }
+                else
+                {
+                    <span class="ts-badge-danger">@L["Failed"] @(Model.ErrorCode ?? Model.ResponseStatusCode?.ToString() ?? string.Empty)</span>
+                }
+                <span class="ts-badge-neutral">@Model.Direction</span>
+                <span class="ts-badge-neutral">@(Model.DurationMs) ms</span>
+            </div>
+            <h2 class="mt-2 font-mono text-base font-semibold text-[var(--ts-text)] break-all">@Model.ApiName · @Model.Operation</h2>
+            <p class="mt-0.5 font-mono text-xs text-[var(--ts-text-muted)] break-all">@Model.HttpMethod @Model.Endpoint</p>
+            <p class="ts-num mt-0.5 text-xs text-[var(--ts-text-muted)]">@DhakaTime.FormatDisplay(Model.OccurredAtUtc)</p>
+        </div>
+        @if (isHtmx)
+        {
+            <button type="button" data-modal-close="true" class="ts-modal-close" aria-label="@L["Close"]" title="@L["Close"]">
+                <span class="ts-modal-close-dot">
+                    <partial name="_Icon" model="@("x")" />
+                </span>
+            </button>
+        }
+    </div>
+
+    <dl class="grid grid-cols-1 gap-2 rounded-lg border border-[var(--ts-border)] bg-[var(--ts-surface-muted)] p-3 text-xs sm:grid-cols-2">
+        <div>
+            <dt class="font-semibold text-[var(--ts-text-muted)]">@L["Target"]</dt>
+            <dd class="mt-0.5 font-mono text-[var(--ts-text)] break-all">@(Model.TargetIdentifier ?? "-")</dd>
+        </div>
+        <div>
+            <dt class="font-semibold text-[var(--ts-text-muted)]">@L["ExternalReference"]</dt>
+            <dd class="mt-0.5 font-mono text-[var(--ts-text)] break-all">@(Model.ExternalReferenceId ?? "-")</dd>
+        </div>
+        <div>
+            <dt class="font-semibold text-[var(--ts-text-muted)]">@L["Actor"]</dt>
+            <dd class="mt-0.5 text-[var(--ts-text)] break-all">@(Model.ActorEmail ?? Model.ActorUserId?.ToString() ?? L["System"].Value)</dd>
+        </div>
+        <div>
+            <dt class="font-semibold text-[var(--ts-text-muted)]">@L["ClientIp"]</dt>
+            <dd class="mt-0.5 font-mono text-[var(--ts-text)]">@(Model.ClientIp ?? "-")</dd>
+        </div>
+        <div class="sm:col-span-2">
+            <dt class="font-semibold text-[var(--ts-text-muted)]">@L["RequestId"]</dt>
+            <dd class="mt-0.5 font-mono text-[var(--ts-text)] break-all">@Model.CorrelationId</dd>
+        </div>
+    </dl>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--ts-text-muted)]">@L["ErrorDetails"]</h3>
+            <p class="mt-1 text-sm font-medium text-red-800 break-words">@(Model.ErrorCode is not null ? $"[{Model.ErrorCode}] " : string.Empty)@Model.ErrorMessage</p>
+        </div>
+    }
+
+    <div>
+        <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--ts-text-muted)]">@L["RequestPayload"]</h3>
+        @if (!string.IsNullOrWhiteSpace(Model.RequestHeaders))
+        {
+            <pre class="mt-1 max-h-28 overflow-auto rounded-lg border border-[var(--ts-border)] bg-[var(--ts-surface-muted)] p-2.5 font-mono text-xs text-[var(--ts-text-muted)]">@Model.RequestHeaders</pre>
+        }
+        <pre class="mt-1 max-h-48 overflow-auto rounded-lg border border-[var(--ts-border)] bg-zinc-950 p-3 font-mono text-xs text-zinc-200">@(Model.RequestPayload ?? "-")</pre>
+    </div>
+
+    <div>
+        <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--ts-text-muted)]">@L["ResponsePayload"]</h3>
+        @if (!string.IsNullOrWhiteSpace(Model.ResponseHeaders))
+        {
+            <pre class="mt-1 max-h-28 overflow-auto rounded-lg border border-[var(--ts-border)] bg-[var(--ts-surface-muted)] p-2.5 font-mono text-xs text-[var(--ts-text-muted)]">@Model.ResponseHeaders</pre>
+        }
+        <pre class="mt-1 max-h-56 overflow-auto rounded-lg border border-[var(--ts-border)] bg-zinc-950 p-3 font-mono text-xs text-zinc-200">@(Model.ResponsePayload ?? "-")</pre>
+    </div>
+
+    @if (isHtmx)
+    {
+        <div class="flex justify-end pt-2">
+            <partial name="_Button" model="@ButtonModel.Cancel(closeModal: true, label: L["Close"])" />
+        </div>
+    }
+</div>

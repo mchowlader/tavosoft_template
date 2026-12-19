@@ -1,0 +1,70 @@
+# Production Docker Compose stack (bind to localhost behind Nginx/Caddy TLS reverse proxy).
+# Supply all secrets via .env or host environment variables; NEVER commit .env.
+# Before first start or schema upgrades, apply migrations with the EF migration bundle
+# (see scripts/build-migration-bundle.ps1) because Database__AutoMigrate is locked to false.
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    volumes:
+      - tavosoft_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - internal
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: "8080"
+      AllowedHosts: ${AllowedHosts:?AllowedHosts is required (no wildcard '*')}
+      Database__ConnectionString: ${Database__ConnectionString:?Database__ConnectionString is required}
+      Database__AutoMigrate: "false"
+      DataProtection__ApplicationName: ${DataProtection__ApplicationName:-TavoSoft.Platform}
+      DataProtection__KeysPath: /var/lib/tavosoft/dpkeys
+      Storage__RootPath: /var/lib/tavosoft/uploads
+      Proxy__ForwardLimit: ${Proxy__ForwardLimit:-1}
+      Proxy__KnownProxies__0: ${Proxy__KnownProxies__0:-127.0.0.1}
+      Email__Host: ${Email__Host:-}
+      Email__Port: ${Email__Port:-587}
+      Email__UseSsl: ${Email__UseSsl:-true}
+      Email__UserName: ${Email__UserName:-}
+      Email__Password: ${Email__Password:-}
+      Email__FromAddress: ${Email__FromAddress:-}
+      Email__FromName: ${Email__FromName:-TavoSoft}
+      Email__PublicBaseUrl: ${Email__PublicBaseUrl:-}
+    volumes:
+      - tavosoft_dpkeys:/var/lib/tavosoft/dpkeys
+      - tavosoft_uploads:/var/lib/tavosoft/uploads
+      - tavosoft_logs:/var/log/tavosoft
+    networks:
+      - internal
+
+volumes:
+  tavosoft_pg_data:
+  tavosoft_dpkeys:
+  tavosoft_uploads:
+  tavosoft_logs:
+
+networks:
+  internal:
+    driver: bridge

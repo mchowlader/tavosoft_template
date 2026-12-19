@@ -49,6 +49,7 @@ public sealed class UpdateSiteSettingsHandler(
         entity.Address = string.IsNullOrWhiteSpace(request.Address) ? null : request.Address.Trim();
         entity.AboutContent = string.IsNullOrWhiteSpace(request.AboutContent) ? null : request.AboutContent.Trim();
         entity.CopyrightText = string.IsNullOrWhiteSpace(request.CopyrightText) ? null : request.CopyrightText.Trim();
+        entity.AllowPublicRegistration = request.AllowPublicRegistration;
         if (!string.IsNullOrWhiteSpace(request.LogoPath))
         {
             string trimmedLogoPath = request.LogoPath.Trim();
@@ -87,6 +88,7 @@ public sealed class UpdateSiteSettingsHandler(
             entity.AboutContent,
             entity.LogoPath,
             entity.CopyrightText,
-            entity.RowVersion));
+            entity.RowVersion,
+            entity.AllowPublicRegistration));
     }
 }

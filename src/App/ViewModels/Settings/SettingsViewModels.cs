@@ -37,6 +37,8 @@ public sealed class SiteSettingsInput
     [StringLength(200, ErrorMessage = "Copyright text cannot exceed 200 characters.")]
     public string? CopyrightText { get; set; }
 
+    public bool AllowPublicRegistration { get; set; } = true;
+
     public string? LogoPath { get; set; }
     public IFormFile? LogoFile { get; set; }
 

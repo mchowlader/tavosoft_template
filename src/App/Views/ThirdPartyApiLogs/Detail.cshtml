@@ -1,0 +1,15 @@
+@model TavoSoft.Contracts.Features.Audit.ThirdPartyApiLogDetailDto
+@{
+    ViewData["Title"] = L["ThirdPartyApiLogDetail"].Value;
+    Layout = "_AdminLayout";
+}
+
+<partial name="_PageHeader" model="@(new PageHeaderModel(
+    Title: L["ThirdPartyApiLogDetail"],
+    Subtitle: $"{Model.ApiName} / {Model.Operation}",
+    BackHref: "/admin/api-logs",
+    BackLabel: L["BackToApiLogs"]))" />
+
+<div class="ts-card">
+    <partial name="_Detail" model="Model" />
+</div>

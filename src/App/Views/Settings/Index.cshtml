@@ -137,6 +137,16 @@
             <span asp-validation-for="Input.CopyrightText" class="ts-field-error"></span>
         </div>
 
+        <div class="rounded-lg border border-[var(--ts-border)] bg-[var(--ts-surface-muted)] p-4">
+            <label class="flex min-h-[44px] cursor-pointer items-start gap-3">
+                <input asp-for="Input.AllowPublicRegistration" type="checkbox" class="ts-checkbox mt-0.5" disabled="@(!Model.CanEdit)" />
+                <span class="space-y-0.5">
+                    <span class="block text-sm font-semibold text-[var(--ts-text)]">@L["AllowPublicRegistrationLabel"]</span>
+                    <span class="block text-xs text-[var(--ts-text-muted)]">@L["AllowPublicRegistrationHelp"]</span>
+                </span>
+            </label>
+        </div>
+
         @if (Model.CanEdit)
         {
             <partial name="_FormActions" model="@(new FormActionsModel(

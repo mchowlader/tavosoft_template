@@ -1,0 +1,152 @@
+@model TavoSoft.App.ViewModels.Audit.ThirdPartyApiLogsIndexViewModel
+@{
+    Dictionary<string, string?> queryParams = new(StringComparer.Ordinal)
+    {
+        ["ApiName"] = Model.ApiName,
+        ["Direction"] = Model.Direction,
+        ["IsSuccess"] = Model.IsSuccess?.ToString().ToLowerInvariant(),
+        ["Search"] = Model.Search,
+        ["FromDate"] = Model.FromDate?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
+        ["ToDate"] = Model.ToDate?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)
+    };
+}
+
+<partial name="_ValidationSummary" model="@("All")" />
+
+@if (Model.LogPage.Items.Count == 0)
+{
+    <partial name="_EmptyState" model="@(new EmptyStateModel(
+        Title: L["NoApiLogsFound"],
+        Description: string.IsNullOrWhiteSpace(Model.Search) && string.IsNullOrWhiteSpace(Model.ApiName) && !Model.IsSuccess.HasValue
+            ? L["NoApiLogsYetDesc"].Value
+            : L["NoApiLogsMatchedDesc"].Value))" />
+}
+else
+{
+    <!-- Mobile Card Stack (< md) -->
+    <div class="space-y-3 md:hidden">
+        @foreach (var item in Model.LogPage.Items)
+        {
+            <article class="ts-card space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        @if (item.IsSuccess)
+                        {
+                            <span class="ts-badge-success">@L["Success"] @(item.ResponseStatusCode?.ToString() ?? string.Empty)</span>
+                        }
+                        else
+                        {
+                            <span class="ts-badge-danger">@L["Failed"] @(item.ErrorCode ?? item.ResponseStatusCode?.ToString() ?? string.Empty)</span>
+                        }
+                        <span class="ts-badge-neutral">@item.Direction</span>
+                    </div>
+                    <span class="ts-num text-xs text-[var(--ts-text-muted)]">@DhakaTime.FormatDisplay(item.OccurredAtUtc)</span>
+                </div>
+
+                <div>
+                    <p class="font-mono text-sm font-semibold text-[var(--ts-text)]">@item.ApiName <span class="font-normal text-[var(--ts-text-muted)]">/ @item.Operation</span></p>
+                    <p class="truncate font-mono text-xs text-[var(--ts-text-muted)]">@item.HttpMethod @item.Endpoint</p>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(item.TargetIdentifier) || !string.IsNullOrWhiteSpace(item.ExternalReferenceId))
+                {
+                    <p class="font-mono text-xs text-[var(--ts-text)]">
+                        @if (!string.IsNullOrWhiteSpace(item.TargetIdentifier))
+                        {
+                            <span>@L["Target"]: @item.TargetIdentifier</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(item.ExternalReferenceId))
+                        {
+                            <span class="ml-2 text-[var(--ts-text-muted)]">Ref: @item.ExternalReferenceId</span>
+                        }
+                    </p>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(item.ErrorMessage))
+                {
+                    <p class="line-clamp-2 text-xs text-red-700">@item.ErrorMessage</p>
+                }
+
+                <div class="flex items-center justify-between pt-1">
+                    <span class="ts-num text-xs text-[var(--ts-text-muted)]">@(item.ActorEmail ?? L["System"].Value) · @(item.DurationMs)ms</span>
+                    <partial name="_Button" model="@ButtonModel.ViewIcon($"/admin/api-logs/{item.Id}", useModal: true, label: L["Details"])" />
+                </div>
+            </article>
+        }
+    </div>
+
+    <!-- Desktop Table (>= md) -->
+    <div class="ts-table-wrap">
+        <div class="overflow-x-auto">
+            <table class="ts-table">
+                <thead class="ts-thead">
+                    <tr>
+                        <th class="px-4 py-3">@L["TimeDhaka"]</th>
+                        <th class="px-4 py-3">@L["ApiName"]</th>
+                        <th class="px-4 py-3">@L["Status"]</th>
+                        <th class="px-4 py-3">@L["TargetAndReference"]</th>
+                        <th class="px-4 py-3">@L["Actor"]</th>
+                        <th class="px-4 py-3 text-right">@L["Duration"]</th>
+                        <th class="px-4 py-3 text-right">@L["Details"]</th>
+                    </tr>
+                </thead>
+                <tbody class="ts-tbody">
+                    @foreach (var item in Model.LogPage.Items)
+                    {
+                        <tr class="ts-tr">
+                            <td class="ts-num px-4 py-3 whitespace-nowrap text-xs text-[var(--ts-text-muted)]">
+                                @DhakaTime.FormatDisplay(item.OccurredAtUtc)
+                            </td>
+                            <td class="px-4 py-3 max-w-xs">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="ts-badge-neutral">@item.Direction</span>
+                                    <span class="font-mono text-xs font-semibold text-[var(--ts-text)]">@item.ApiName</span>
+                                </div>
+                                <div class="mt-0.5 truncate font-mono text-xs text-[var(--ts-text-muted)]">@item.Operation · @item.HttpMethod</div>
+                            </td>
+                            <td class="px-4 py-3 max-w-xs">
+                                @if (item.IsSuccess)
+                                {
+                                    <span class="ts-badge-success">@L["Success"] @(item.ResponseStatusCode?.ToString() ?? string.Empty)</span>
+                                }
+                                else
+                                {
+                                    <span class="ts-badge-danger">@L["Failed"] @(item.ErrorCode ?? item.ResponseStatusCode?.ToString() ?? string.Empty)</span>
+                                    @if (!string.IsNullOrWhiteSpace(item.ErrorMessage))
+                                    {
+                                        <div class="mt-0.5 truncate text-xs text-red-700">@item.ErrorMessage</div>
+                                    }
+                                }
+                            </td>
+                            <td class="px-4 py-3 font-mono text-xs">
+                                <div class="text-[var(--ts-text)]">@(item.TargetIdentifier ?? "-")</div>
+                                @if (!string.IsNullOrWhiteSpace(item.ExternalReferenceId))
+                                {
+                                    <div class="text-[var(--ts-text-muted)]">Ref: @item.ExternalReferenceId</div>
+                                }
+                            </td>
+                            <td class="px-4 py-3 text-xs">
+                                <div class="text-[var(--ts-text)]">@(item.ActorEmail ?? L["System"].Value)</div>
+                                <div class="truncate font-mono text-[var(--ts-text-muted)]">@item.CorrelationId</div>
+                            </td>
+                            <td class="ts-num px-4 py-3 text-right whitespace-nowrap text-xs text-[var(--ts-text-muted)]">
+                                @(item.DurationMs) ms
+                            </td>
+                            <td class="px-4 py-3 text-right">
+                                <partial name="_Button" model="@ButtonModel.ViewIcon($"/admin/api-logs/{item.Id}", useModal: true, label: L["Details"])" />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<partial name="_Pagination" model="@(new PaginationModel(
+    Model.LogPage.Page,
+    Model.LogPage.PageSize,
+    Model.LogPage.TotalCount,
+    "/admin/api-logs",
+    queryParams,
+    "#api-logs-list-region"))" />

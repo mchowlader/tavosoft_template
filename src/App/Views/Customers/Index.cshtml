@@ -1,0 +1,52 @@
+@model TavoSoft.App.ViewModels.Customers.CustomerIndexViewModel
+@{
+    ViewData["Title"] = L["CustomerDirectory"].Value;
+    Layout = "_AdminLayout";
+}
+
+<partial name="_PageHeader" model="@(new PageHeaderModel(
+    Title: L["CustomerDirectory"],
+    BackHref: "/admin",
+    BackLabel: L["Dashboard"]))" />
+
+<form method="get"
+      action="/admin/customers"
+      hx-get="/admin/customers"
+      hx-target="#customers-list-region"
+      hx-push-url="true"
+      class="ts-card mb-5">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
+        <div class="sm:col-span-5">
+            <label for="customer-search" class="ts-label">@L["SearchCustomers"]</label>
+            <input id="customer-search" name="Search" value="@Model.Search" maxlength="100" class="ts-input" placeholder="@L["SearchCustomersPlaceholder"]" />
+            <span asp-validation-for="Search" class="ts-field-error"></span>
+        </div>
+        <div class="sm:col-span-2">
+            <label for="customer-status" class="ts-label">@L["Status"]</label>
+            <select id="customer-status" name="Status" class="ts-select">
+                <option value="" selected="@(string.IsNullOrWhiteSpace(Model.Status))">@L["All"]</option>
+                <option value="active" selected="@(string.Equals(Model.Status, "active", StringComparison.OrdinalIgnoreCase))">@L["Active"]</option>
+                <option value="disabled" selected="@(string.Equals(Model.Status, "disabled", StringComparison.OrdinalIgnoreCase))">@L["Disabled"]</option>
+            </select>
+        </div>
+        <div class="sm:col-span-2">
+            <label for="customer-sort" class="ts-label">@L["SortBy"]</label>
+            <select id="customer-sort" name="SortBy" class="ts-select">
+                <option value="created" selected="@(Model.SortBy is null or "created")">@L["NewestFirst"]</option>
+                <option value="last_login" selected="@(string.Equals(Model.SortBy, "last_login", StringComparison.OrdinalIgnoreCase))">@L["LastLogin"]</option>
+                <option value="name" selected="@(string.Equals(Model.SortBy, "name", StringComparison.OrdinalIgnoreCase))">@L["Name"]</option>
+            </select>
+        </div>
+        <div class="flex gap-2 sm:col-span-3">
+            <partial name="_Button" model="@(ButtonModel.Filter(L["Filter"]) with { CssClass = "flex-1" })" />
+            @if (!string.IsNullOrWhiteSpace(Model.Search) || !string.IsNullOrWhiteSpace(Model.Status))
+            {
+                <partial name="_Button" model="@ButtonModel.Reset("/admin/customers", L["Reset"])" />
+            }
+        </div>
+    </div>
+</form>
+
+<div id="customers-list-region">
+    <partial name="_List" model="Model" />
+</div>

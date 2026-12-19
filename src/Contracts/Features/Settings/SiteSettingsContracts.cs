@@ -12,7 +12,8 @@ public sealed record SiteSettingsDto(
     string? AboutContent,
     string? LogoPath,
     string? CopyrightText,
-    uint RowVersion)
+    uint RowVersion,
+    bool AllowPublicRegistration = true)
 {
     public static SiteSettingsDto Default => new(
         BusinessName: "TavoSoft",
@@ -23,7 +24,8 @@ public sealed record SiteSettingsDto(
         AboutContent: "We build reliable, mobile-first web applications, e-commerce platforms, and inventory automation systems for growing businesses.",
         LogoPath: null,
         CopyrightText: null,
-        RowVersion: 0);
+        RowVersion: 0,
+        AllowPublicRegistration: true);
 }
 
 public sealed class UpdateSiteSettingsRequest
@@ -56,6 +58,8 @@ public sealed class UpdateSiteSettingsRequest
 
     [StringLength(200, ErrorMessage = "Copyright text cannot exceed 200 characters.")]
     public string? CopyrightText { get; init; }
+
+    public bool AllowPublicRegistration { get; init; } = true;
 
     public uint RowVersion { get; init; }
 }

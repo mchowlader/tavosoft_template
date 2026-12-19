@@ -13,11 +13,14 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.WebEncoders;
 using TavoSoft.App.Common.Errors;
 using TavoSoft.App.Common.Health;
+using TavoSoft.App.Common.Integrations;
+using TavoSoft.App.Common.Jobs;
 using TavoSoft.App.Common.Logging;
 using TavoSoft.App.Common.Notifications;
 using TavoSoft.App.Common.Options;
 using TavoSoft.App.Common.Request;
 using TavoSoft.App.Common.Security;
+using TavoSoft.App.Common.Storage;
 using TavoSoft.App.Common.Time;
 using TavoSoft.App.Common.Ui;
 using TavoSoft.App.Data;
@@ -45,6 +48,7 @@ public static class PlatformExtensions
             .ValidateOnStart();
 
         services.AddAppEmail(configuration, environment);
+        services.AddAppIntegrationsAndSms(configuration, environment);
 
         services.AddOptions<ProxyOptions>()
             .Bind(configuration.GetSection(ProxyOptions.SectionName))
@@ -55,6 +59,23 @@ public static class PlatformExtensions
             .Bind(configuration.GetSection(RateLimitingOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
+
+        services.AddOptions<StorageOptions>()
+            .Bind(configuration.GetSection(StorageOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddOptions<AuthOptions>()
+            .Bind(configuration.GetSection(AuthOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddOptions<MaintenanceOptions>()
+            .Bind(configuration.GetSection(MaintenanceOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddSingleton<IFileStorage, LocalFileStorage>();
 
         Options.DataProtectionOptions dpOptions = configuration.GetSection(Options.DataProtectionOptions.SectionName).Get<Options.DataProtectionOptions>()
             ?? new Options.DataProtectionOptions();
@@ -162,6 +183,9 @@ public static class PlatformExtensions
             .ValidateOnStart();
 
         services.AddScoped<IPublicUrlBuilder, PublicUrlBuilder>();
+        services.AddScoped<IEmailOutbox, EmailOutboxService>();
+        services.AddScoped<MaintenanceCleanupService>();
+        services.AddHostedService<PlatformMaintenanceWorker>();
 
         EmailOptions email = configuration.GetSection(EmailOptions.SectionName).Get<EmailOptions>() ?? new EmailOptions();
         if (!email.IsSmtpConfigured)
@@ -185,6 +209,40 @@ public static class PlatformExtensions
         services.AddScoped<IEmailSender, SmtpEmailSender>();
     }
 
+    private static void AddAppIntegrationsAndSms(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        IHostEnvironment environment)
+    {
+        services.AddSingleton<IThirdPartyApiLogger, ThirdPartyApiLogger>();
+
+        services.AddOptions<SmsOptions>()
+            .Bind(configuration.GetSection(SmsOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        SmsOptions sms = configuration.GetSection(SmsOptions.SectionName).Get<SmsOptions>() ?? new SmsOptions();
+        if (string.Equals(sms.Provider, SmsNetBdProvider.Name, StringComparison.OrdinalIgnoreCase)
+            && string.IsNullOrWhiteSpace(sms.ApiKey)
+            && !environment.IsDevelopment()
+            && !environment.IsEnvironment("Testing"))
+        {
+            throw new InvalidOperationException("Sms:ApiKey is required outside Development when Sms:Provider is 'SmsNetBd'.");
+        }
+
+        services.AddSmsProvider<DatabaseSmsProvider>();
+        services.AddSmsProvider<SmsNetBdProvider>(
+            SmsNetBdProvider.HttpClientName,
+            (sp, client) =>
+            {
+                SmsOptions opts = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<SmsOptions>>().Value;
+                client.Timeout = TimeSpan.FromSeconds(Math.Clamp(opts.TimeoutSeconds, 2, 120));
+            });
+
+        services.AddScoped<ISmsGateway, SmsDispatcher>();
+        services.AddScoped<ISmsSender>(sp => sp.GetRequiredService<ISmsGateway>());
+    }
+
     public static WebApplication UseAppPlatform(this WebApplication app)
     {
         EnsureProductionConfiguration(app);
@@ -203,19 +261,18 @@ public static class PlatformExtensions
 
         app.UseResponseCompression();
 
-        // Serve runtime-uploaded assets (/uploads/*) before routing/rate-limiting so they never consume API/page rate-limit buckets.
-        string webRoot = string.IsNullOrWhiteSpace(app.Environment.WebRootPath)
-            ? Path.Combine(app.Environment.ContentRootPath, "wwwroot")
-            : app.Environment.WebRootPath;
-        string uploadsDir = Path.Combine(webRoot, "uploads");
-        Directory.CreateDirectory(uploadsDir);
+        // Serve runtime-uploaded public assets (/uploads/*) from the app-scoped external storage folder
+        // before routing/rate-limiting so they never consume API/page rate-limit buckets.
+        IFileStorage fileStorage = app.Services.GetRequiredService<IFileStorage>();
+        fileStorage.EnsureDirectoriesExist();
         app.UseStaticFiles(new StaticFileOptions
         {
-            FileProvider = new PhysicalFileProvider(uploadsDir),
+            FileProvider = new PhysicalFileProvider(fileStorage.PublicRootPath),
             RequestPath = "/uploads",
             OnPrepareResponse = ctx =>
             {
                 ctx.Context.Response.Headers.XContentTypeOptions = "nosniff";
+                ctx.Context.Response.Headers.CacheControl = "public, max-age=604800, immutable";
             }
         });
 

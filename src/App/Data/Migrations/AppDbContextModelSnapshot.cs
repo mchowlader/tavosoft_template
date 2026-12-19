@@ -968,6 +968,139 @@ namespace TavoSoft.App.Data.Migrations
                     b.ToTable("site_settings", (string)null);
                 });
 
+            modelBuilder.Entity("TavoSoft.App.Data.Entities.ThirdPartyApiLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("ActorUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_user_id");
+
+                    b.Property<string>("ApiName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("api_name");
+
+                    b.Property<IPAddress>("ClientIp")
+                        .HasColumnType("inet")
+                        .HasColumnName("client_ip");
+
+                    b.Property<string>("CorrelationId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("correlation_id");
+
+                    b.Property<string>("Direction")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("direction");
+
+                    b.Property<int>("DurationMs")
+                        .HasColumnType("integer")
+                        .HasColumnName("duration_ms");
+
+                    b.Property<string>("Endpoint")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("endpoint");
+
+                    b.Property<string>("ErrorCode")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("error_code");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("error_message");
+
+                    b.Property<string>("ExternalReferenceId")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("external_reference_id");
+
+                    b.Property<string>("HttpMethod")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("http_method");
+
+                    b.Property<bool>("IsSuccess")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_success");
+
+                    b.Property<DateTimeOffset>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at_utc");
+
+                    b.Property<string>("Operation")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("operation");
+
+                    b.Property<string>("RequestHeaders")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("request_headers");
+
+                    b.Property<string>("RequestPayload")
+                        .HasMaxLength(16384)
+                        .HasColumnType("character varying(16384)")
+                        .HasColumnName("request_payload");
+
+                    b.Property<string>("ResponseHeaders")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("response_headers");
+
+                    b.Property<string>("ResponsePayload")
+                        .HasMaxLength(16384)
+                        .HasColumnType("character varying(16384)")
+                        .HasColumnName("response_payload");
+
+                    b.Property<int?>("ResponseStatusCode")
+                        .HasColumnType("integer")
+                        .HasColumnName("response_status_code");
+
+                    b.Property<string>("TargetIdentifier")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("target_identifier");
+
+                    b.HasKey("Id")
+                        .HasName("pk_third_party_api_logs");
+
+                    b.HasIndex("ActorUserId")
+                        .HasDatabaseName("ix_third_party_api_logs_actor_user_id");
+
+                    b.HasIndex("CorrelationId")
+                        .HasDatabaseName("ix_third_party_api_logs_correlation_id");
+
+                    b.HasIndex("ExternalReferenceId")
+                        .HasDatabaseName("ix_third_party_api_logs_external_reference_id");
+
+                    b.HasIndex("OccurredAtUtc")
+                        .HasDatabaseName("ix_third_party_api_logs_occurred_at_utc");
+
+                    b.HasIndex("TargetIdentifier")
+                        .HasDatabaseName("ix_third_party_api_logs_target_identifier");
+
+                    b.HasIndex("ApiName", "OccurredAtUtc")
+                        .HasDatabaseName("ix_third_party_api_logs_api_name_occurred_at_utc");
+
+                    b.HasIndex("IsSuccess", "OccurredAtUtc")
+                        .HasDatabaseName("ix_third_party_api_logs_is_success_occurred_at_utc");
+
+                    b.ToTable("third_party_api_logs", (string)null);
+                });
+
             modelBuilder.Entity("TavoSoft.App.Data.Entities.UserActionToken", b =>
                 {
                     b.Property<Guid>("Id")

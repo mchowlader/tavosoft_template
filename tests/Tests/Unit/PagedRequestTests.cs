@@ -6,8 +6,8 @@ namespace TavoSoft.Tests.Unit;
 public sealed class PagedRequestTests
 {
     [Theory]
-    [InlineData(0, 0, 1, 20)]
-    [InlineData(-5, -10, 1, 20)]
+    [InlineData(0, 0, 1, PagedRequest.DefaultPageSize)]
+    [InlineData(-5, -10, 1, PagedRequest.DefaultPageSize)]
     [InlineData(3, 500, 3, 100)]
     [InlineData(2, 50, 2, 50)]
     public void NormalizedValues_ClampPageAndPageSizeSafely(

@@ -15,6 +15,10 @@
   <data name="About" xml:space="preserve"><value>সম্পর্কে</value></data>
   <data name="About Page" xml:space="preserve"><value>সম্পর্কে পেজ</value></data>
   <data name="AboutDefaultIntro" xml:space="preserve"><value>আমরা ক্রমবর্ধমান ব্যবসার জন্য নির্ভরযোগ্য, মোবাইল-ফার্স্ট ওয়েব অ্যাপ্লিকেশন, ই-কমার্স প্ল্যাটফর্ম এবং ইনভেন্টরি অটোমেশন সিস্টেম তৈরি করি।</value></data>
+  <data name="AboutShowcaseBuildTitle" xml:space="preserve"><value>আমরা যা তৈরি করি</value></data>
+  <data name="AboutShowcaseBuildBody" xml:space="preserve"><value>আপনার কাজের ধারা অনুযায়ী বিজনেস ওয়েব অ্যাপ্লিকেশন, কাস্টমার পোর্টাল ও অ্যাডমিন ড্যাশবোর্ড, শুরু থেকেই নিরাপদ ও মোবাইল-ফার্স্টভাবে তৈরি।</value></data>
+  <data name="AboutShowcaseDeliverTitle" xml:space="preserve"><value>আমরা যেভাবে ডেলিভার করি</value></data>
+  <data name="AboutShowcaseDeliverBody" xml:space="preserve"><value>স্পষ্ট স্কোপ, ছোট ছোট ধাপ এবং টেস্ট করা রিলিজ। দ্রুত কার্যকর সফটওয়্যার, স্বচ্ছ অগ্রগতি এবং লঞ্চের পর নির্ভরযোগ্য সাপোর্ট।</value></data>
   <data name="AboutIntroPlaceholder" xml:space="preserve"><value>সম্পর্কে পেজের শীর্ষে প্রদর্শিত সংক্ষিপ্ত পরিচিতি...</value></data>
   <data name="AboutPageIntroSummary" xml:space="preserve"><value>সম্পর্কে পেজ পরিচিতি সারাংশ</value></data>
   <data name="AboutPageSections" xml:space="preserve"><value>সম্পর্কে পেজ সেকশন</value></data>

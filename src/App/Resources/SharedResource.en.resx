@@ -15,6 +15,10 @@
   <data name="About" xml:space="preserve"><value>About</value></data>
   <data name="About Page" xml:space="preserve"><value>About Page</value></data>
   <data name="AboutDefaultIntro" xml:space="preserve"><value>We build reliable, mobile-first web applications, e-commerce platforms, and inventory automation systems for growing businesses.</value></data>
+  <data name="AboutShowcaseBuildTitle" xml:space="preserve"><value>What We Build</value></data>
+  <data name="AboutShowcaseBuildBody" xml:space="preserve"><value>Business web applications, customer portals, and admin dashboards tailored to your workflows, built secure and mobile-first from day one.</value></data>
+  <data name="AboutShowcaseDeliverTitle" xml:space="preserve"><value>How We Deliver</value></data>
+  <data name="AboutShowcaseDeliverBody" xml:space="preserve"><value>Clear scope, short iterations, and tested releases. You get working software early, transparent progress, and reliable support after launch.</value></data>
   <data name="AboutIntroPlaceholder" xml:space="preserve"><value>Short intro shown at the top of the About page...</value></data>
   <data name="AboutPageIntroSummary" xml:space="preserve"><value>About Page Intro Summary</value></data>
   <data name="AboutPageSections" xml:space="preserve"><value>About Page Sections</value></data>

@@ -102,7 +102,8 @@ public sealed partial class ThirdPartyApiAndSmsIntegrationTests
             // 3. Verify row appears in /admin/api-logs (English & Bangla) and Detail page renders full request/response
             HttpResponseMessage listEn = await ownerClient.GetAsync(new Uri("/admin/api-logs?Search=01712345678", UriKind.Relative));
             Assert.Equal(HttpStatusCode.OK, listEn.StatusCode);
-            string listEnHtml = await listEn.Content.ReadAsStringAsync();
+            // Razor's HtmlEncoder always escapes '+' (as &#x2B;), so assert on the decoded text the user actually sees.
+            string listEnHtml = WebUtility.HtmlDecode(await listEn.Content.ReadAsStringAsync());
             Assert.Contains("Sms.Database", listEnHtml, StringComparison.Ordinal);
             Assert.Contains("+8801712345678", listEnHtml, StringComparison.Ordinal);
 
@@ -194,24 +195,30 @@ public sealed partial class ThirdPartyApiAndSmsIntegrationTests
                 AppDbContext outerDb = txScope.ServiceProvider.GetRequiredService<AppDbContext>();
                 ISmsGateway smsGateway = txScope.ServiceProvider.GetRequiredService<ISmsGateway>();
 
-                await using IDbContextTransaction tx = await outerDb.Database.BeginTransactionAsync();
-                outerDb.Categories.Add(new Category
+                // EnableRetryOnFailure forbids raw user transactions; run the outer unit through the execution strategy like TransactionRunner does.
+                IExecutionStrategy strategy = outerDb.Database.CreateExecutionStrategy();
+                await strategy.ExecuteAsync(async () =>
                 {
-                    Id = Guid.CreateVersion7(),
-                    Name = "RolledBackCategory",
-                    Slug = "rolled-back-category",
-                    DisplayOrder = 1,
-                    IsActive = true
+                    outerDb.ChangeTracker.Clear();
+                    await using IDbContextTransaction tx = await outerDb.Database.BeginTransactionAsync();
+                    outerDb.Categories.Add(new Category
+                    {
+                        Id = Guid.CreateVersion7(),
+                        Name = "RolledBackCategory",
+                        Slug = "rolled-back-category",
+                        DisplayOrder = 1,
+                        IsActive = true
+                    });
+                    await outerDb.SaveChangesAsync();
+
+                    Result<SmsSendResult> failRes = await smsGateway.DispatchAsync(
+                        new SmsMessage("01812345678", "Your OTP is 112233"));
+                    Assert.True(failRes.IsFailure);
+                    Assert.Equal("sms.gateway_error.421", failRes.Error!.Code);
+
+                    // Roll back the outer transaction completely
+                    await tx.RollbackAsync();
                 });
-                await outerDb.SaveChangesAsync();
-
-                Result<SmsSendResult> failRes = await smsGateway.DispatchAsync(
-                    new SmsMessage("01812345678", "Your OTP is 112233"));
-                Assert.True(failRes.IsFailure);
-                Assert.Equal("sms.gateway_error.421", failRes.Error!.Code);
-
-                // Roll back the outer transaction completely
-                await tx.RollbackAsync();
             }
 
             // Outer category was rolled back, BUT the 3rd-party API incident log MUST survive with api_key redacted!
